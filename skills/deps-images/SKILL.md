@@ -1,6 +1,6 @@
 ---
 name: deps-images
-description: Survey, scan, upgrade and validate container base images (FROM lines in Dockerfiles, image: in compose files) — finding newer tags on the same line, trivy scans that don't lie, floating vs pinned tags, end-of-life bases, and which image majors need a human (data directories, OS jumps). Use for any base-image update or image CVE fix. Follow deps-policy for what counts as done and how deep to validate.
+description: "Survey, scan, upgrade and validate container base images (FROM lines in Dockerfiles, image: in compose files) — finding newer tags on the same line, trivy scans that don't lie, floating vs pinned tags, end-of-life bases, and which image majors need a human (data directories, OS jumps). Use for any base-image update or image CVE fix. Follow deps-policy for what counts as done and how deep to validate."
 ---
 
 # Container base images
