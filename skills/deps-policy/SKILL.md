@@ -1,0 +1,97 @@
+---
+name: deps-policy
+description: Shared rules for dependency upgrade and security runs in any ecosystem — when a run is done, how deep to validate each package (tier scale), what goes in one MR, how majors and CVEs are handled, and how to compare against main without fooling yourself. Use with an ecosystem skill (deps-bun, deps-go, deps-python-uv, deps-images) whenever upgrading dependencies, clearing advisories, or planning an upgrade sweep. The project's own automation file lists which ecosystem skill covers which part of the repo.
+---
+
+# Dependency policy
+
+The rules every ecosystem skill follows. The ecosystem skill says *how* (commands, lockfiles, overrides);
+this says *what counts as done* and *how much proof*. The project's automation file says *where*: a table of
+units (path → ecosystem skill → work profile → driven checks), plus its MR and board conventions. Validation
+commands always come from the project's work profile, never from these skills.
+
+## Running a job
+
+**deps-run** runs either job on a repo from its units file, in **full** mode (the rules below) or
+**safe-path** mode (only mechanical, same-major changes; the rest escalates).
+
+## Two jobs, no overlap
+
+- **Security run** (daily): every advisory, at any severity, with a published fix ends up in an open MR.
+- **Upgrade run** (weekly, after that day's security run): everything else. It skips anything an open
+  security MR already moves.
+
+## Done
+
+An upgrade run is done when every ecosystem's outdated survey shows only versions held by a release-age gate
+and majors that have a planning issue. A security run is done when every fixable advisory is in an MR and every
+unfixable one is reported (see below). Re-run the survey on the MR branch before reporting done.
+
+## Dry run
+
+A dry run is an audit: follow **deps-audit**, which surveys and reports without changing anything.
+
+## Tiers: how much proof a bump needs
+
+| Tier | Package kind | Floor (after the done-gate: format, lint, typecheck, build, lockfile checks) |
+|---|---|---|
+| 0 · Tooling/types | linters, formatters, compilers, type packages, build and test runners | done-gate only |
+| 1 · Pure logic | routers, validators, ORMs, DB drivers, date/geo/math, shared code | + unit tests of **every** unit that imports it |
+| 2 · UI / render | UI and component libraries, CSS, state/data-fetching libs, canvas/WebGL/map renderers, charts, diagrams | + e2e against a main baseline + before/after screenshots of what it renders |
+| 3 · AI behaviour | LLM SDKs, agent frameworks, embedding/model libs | + an eval pass-rate over N runs (state N); deterministic output (embeddings) can be compared vector-for-vector instead |
+
+Take the higher tier when unsure. Say in the MR when no automated suite covers what a package touches. A tier 3
+bump whose evals can't run where the job runs is held back: list it in the MR with the eval a person must run.
+
+**Effort** (read the changelog first): *trivial* (fixes and additions), *moderate* (deprecations, config or
+peer changes), *breaking* (removed APIs, behaviour changes). Typecheck can't see lookups by string name
+(`icons[name]`, a registry keyed by name): on a major, grep for them and check every name still exists.
+
+## What goes where
+
+- **All minors and patches, every tier: one MR**, one package (or family that moves together) per commit,
+  each validated at its tier in this run. Nothing is deferred to "later this week".
+- **Majors that need no code change** (typically dropping old runtime versions the project doesn't use, or
+  removing a dependency nothing imports): same MR, own commit, validated at tier. One MR means one lockfile
+  and no merge-order conflicts between deps MRs.
+- **Majors that need code changes** to catch up with the changelog: a planning issue, no code. That's a team
+  discussion first. The issue names the files the breaking changes hit, the effort, the validation needed,
+  and what blocks or is blocked by it.
+- **Can't be validated by an agent** (data migrations, live external clients, import pipelines): planning
+  issue naming the check a human must run.
+- **A bump that fails validation gets fixed** in the same MR: the smallest change that brings the code in line,
+  no casts. It leaves the batch only if the fix needs a design decision, and then as a planning issue.
+
+## Security
+
+- Audit at **every severity**, not only moderate and above.
+- **A fixed release exists → take it**, even when it's inside a release-age gate (a known CVE does not wait),
+  and even when it needs a major, the package's own or the parent's that pins it. Make the smallest change that
+  keeps behaviour, in its own MR, validated at tier. The "majors need discussion" rule doesn't apply.
+- **No fixed release** → check whether the project's code reaches the vulnerable API (grep it). Report it either
+  way; if reachable, open an issue to remove or replace the package. Re-check every run.
+
+## Comparing against main honestly
+
+- Run the branch and its main baseline **under the same conditions**: same runtime version, same env files
+  (or none), same test command. Different conditions produced a fake "regression" of 1,600 tests once.
+- Compare failures **by name**, not by count: a branch passes when it adds no failing test main doesn't have.
+- e2e: each side gets its own app instance and its own database. Never run other tests against a shared
+  database during an e2e run; a dropped connection kills the server and fakes failures. Re-run new failures
+  once in isolation before calling them real. `scripts/e2e-fails.ts` turns a Playwright JSON report into a
+  sorted failure list for `comm`.
+- Screenshots: shoot both sides on fresh, identical data, before any e2e run writes to them.
+- Each run writes screenshots and reports to its own fresh directory: a reused one mixes in another run's files.
+
+## MR hygiene
+
+- Bring an open deps MR up to date with main before re-validating (lockfile conflicts are mechanical; manifest
+  conflicts usually mean main already moved the package).
+- A push clears GitLab auto-merge. Say so on the MR; never re-arm it with `glab mr merge` (it merges at once,
+  skipping the pipeline).
+- If any commit changes code (not only manifests and lockfiles), run the project's pre-MR review (e.g.
+  `pr-quality`) before opening it.
+- Write MR and issue bodies to a file and pass `--description "$(cat <file>)"`, then check the body landed
+  (`glab mr view`, `glab issue view`): a heredoc piped into a command that also reads stdin can arrive empty.
+- No AI attribution in commits or MR descriptions. `Refs #n`, never `Closes #n`; with no issue to
+  reference, leave the line out rather than inventing one.
