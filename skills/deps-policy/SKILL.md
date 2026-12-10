@@ -87,11 +87,11 @@ peer changes), *breaking* (removed APIs, behaviour changes). Typecheck can't see
 
 - Bring an open deps MR up to date with main before re-validating (lockfile conflicts are mechanical; manifest
   conflicts usually mean main already moved the package).
-- A push clears GitLab auto-merge. Say so on the MR; never re-arm it with `glab mr merge` (it merges at once,
-  skipping the pipeline).
+- On GitLab a push clears auto-merge. Say so on the MR; never re-arm it with `glab mr merge` (it merges at
+  once, skipping the pipeline).
 - If any commit changes code (not only manifests and lockfiles), run the project's pre-MR review (e.g.
   `pr-quality`) before opening it.
 - Write MR and issue bodies to a file and pass `--description "$(cat <file>)"`, then check the body landed
-  (`glab mr view`, `glab issue view`): a heredoc piped into a command that also reads stdin can arrive empty.
-- No AI attribution in commits or MR descriptions. `Refs #n`, never `Closes #n`; with no issue to
-  reference, leave the line out rather than inventing one.
+  (`glab mr view` / `gh pr view`): a heredoc piped into a command that also reads stdin can arrive empty.
+- No AI attribution in commits or MR descriptions. Reference issues the way the units file says
+  (some repos forbid closing keywords so a person verifies before closing); with no issue to reference, leave the line out rather than inventing one.

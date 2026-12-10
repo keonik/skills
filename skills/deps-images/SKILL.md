@@ -10,7 +10,7 @@ Mechanics only. **deps-policy** decides scope, tiers and what's done.
 ## Survey
 
 - Every `FROM` in every tracked Dockerfile (resolve `ARG` defaults; skip stage aliases), and every third-party
-  `image:` in compose files and CI config (`.gitlab-ci.yml`).
+  `image:` in compose files and CI config (`.gitlab-ci.yml`, `.github/workflows/`).
 - Newer tags on the same line, from Docker Hub:
   `curl -s "https://hub.docker.com/v2/repositories/<ns>/<repo>/tags?page_size=100&ordering=last_updated"`
   (official images use the `library/` namespace). Other OCI registries list tags at
@@ -47,7 +47,7 @@ Mechanics only. **deps-policy** decides scope, tiers and what's done.
   as `/usr/local/bin/gosu`): a newer base tag won't help while upstream keeps that build. Rebuild the same release
   in a build stage with a current toolchain and copy it over the base's path. Compile on the build host for the
   target (`FROM --platform=$BUILDPLATFORM`, `GOARCH=$TARGETARCH`): Go and gcc fault under QEMU. The old copy
-  stays in its lower layer; scanners that read the final filesystem (trivy, Coolify) see only the new one.
+  stays in its lower layer; scanners that read the final filesystem (trivy, a deploy platform's scanner) see only the new one.
 - **End of life**: report any base past its support window even when the scan is clean, citing the vendor's
   published dates (endoflife.date), not memory.
 

@@ -5,7 +5,8 @@ description: Run a scheduled dependency job on one repo — the security run (cl
 
 # Dependency run
 
-One job on one repo, start to finish. The repo's **units file** (`.workflow/automations/deps/units.md`) says
+One job on one repo, start to finish. The repo's **units file** (conventionally `.workflow/automations/deps/units.md`; the repo's AGENTS.md or
+the automation prompt names it) says
 where: base branch, mode, units, validate command, MR conventions. **deps-policy** holds the rules; the
 ecosystem skill each unit names holds the commands. Two jobs:
 
@@ -40,7 +41,7 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
    (`bun install --frozen-lockfile`) on the runtime the units file names. Check: `git status` in the worktree
    is clean and on the new branch.
 3. **Survey.** Run deps-audit steps 3 and 4 for every unit. Drop rows that an open MR already moves
-   (`glab mr list --search deps`, then `glab mr diff <n>`). Check: a list where every row has package, unit,
+   (`glab mr list --search deps` / `gh pr list --search deps`, then read its diff). Check: a list where every row has package, unit,
    installed → target, advisory id (security job), and a class: *safe 1/2/3* or *escalate* with the reason.
 4. **Apply the safe rows**, one package family per commit, then `bun install && bun dedupe`. Commit message:
    `chore(deps): <package> <old> → <new> (<advisory ids, or "patch"/"minor">)`.
@@ -54,7 +55,8 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
    - `local-only` (the request says so): write the MR description to `<scratch>/<repo>-<job>.md`, keep the
      branch, and stop there.
    - Otherwise: `git push -u origin <branch>` and
-     `glab mr create --target-branch <base> --remove-source-branch`, with the title and `Refs` line the units
+     open the MR with the repo's forge CLI (`glab mr create --target-branch <base> --remove-source-branch`,
+     `gh pr create --base <base>`), with the title and `Refs` line the units
      file gives. Stage explicit paths only. No AI attribution in commits or the MR.
 
    The MR description has three parts: **Changes** (package, unit, old → new, advisory, safe kind),
