@@ -11,11 +11,11 @@ npx skills update -g
 
 | Skill | What it does |
 |---|---|
-| `pr` | PR/MR body template: Why, Summary, Evidence, Merge Danger. Forked from mattpocock/skills with Why added; see its CREDITS.md and LICENSE (MIT, Matt Pocock). |
+| `pr` | PR/MR body template: Why, Summary, Evidence, Merge Danger. Forked from mattpocock/skills with Why added; see its CREDITS.md. |
 | `delete-comment` | Clear a scope's comments against a repo's comment ratchet. |
 | `deps-policy` | Rules for dependency runs: done bar, validation tiers, MR shape. |
 | `deps-audit` | Read-only dependency report across ecosystems. |
 | `deps-run` | A security or upgrade job from a repo's units file. |
 | `deps-bun`, `deps-go`, `deps-python-uv`, `deps-images` | One per ecosystem. |
 
-MIT, except `skills/pr`, which keeps Matt Pocock's MIT notice in its own LICENSE.
+MIT. Forked skills credit their authors in their own CREDITS.md.
