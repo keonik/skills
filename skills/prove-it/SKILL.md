@@ -43,9 +43,20 @@ tests missed; finding and fixing them is half the point. A video that still show
 
    Keep demo-only files out of product commits.
 
-6. **Cut.** Trim dead air, speed up waits with a caption saying so, add a start card saying what is shown and what
-   stands in for what, and an end card saying what was real ("Recorded on <model>. Waits sped up 4×."). Proof cuts
-   stay under about a minute; a reel under three.
+6. **Cut** with [scripts/cut.mjs](scripts/cut.mjs). It needs ffmpeg with the `ass` filter: Homebrew's plain `ffmpeg`
+   lacks it, so `brew install ffmpeg-full` if `brew --prefix ffmpeg-full` fails. Write `cut.json` beside the raw take,
+   with times in ms of the raw take:
+   ```json
+   { "raw": "take.webm", "out": "../proof/demo.mp4", "from": 1000, "to": 33700,
+     "steps": [[1000, "1. Add three notes"], [13000, "2. Summarize"]],
+     "waits": [[13790, 22240]],
+     "startCard": "Summarize notes: what this shows", "endCard": "Recorded on <model>.\nWaits sped up 4×." }
+   ```
+   Run `node <skill>/scripts/cut.mjs raw/cut.json`. It trims to `from`–`to`, speeds each wait up 4× with a caption
+   saying so, names each step at the top of the frame, adds 3 s cards, and writes 1440×900 H.264 mp4. The output is
+   byte-identical for the same input, so a caption fix is an edit to `cut.json` and a one-second re-run. The start
+   card says what is shown and what stands in for what; the end card says what was real. Proof cuts stay under about
+   a minute of take; a reel under three.
 
 7. **Deliver.** Read [references/delivery.md](references/delivery.md). The writeup goes in the PR/MR body through
    the `pr` skill's **Evidence** section: the video, a pass/fail table of scenes against criteria, the bugs found and
@@ -62,6 +73,7 @@ Each came from a reviewer rejecting a take.
 - **The subject fills the frame.** Collapse sidebars and panels that are not part of the story. Nothing overlaps the
   controls being used; a clipped control is a product bug.
 - **Followable pace.** A visible cursor, typed text at human speed, a beat (~1.2 s) after each action.
+- **Each step named.** A caption at the top says which step of the story is on screen.
 - **No unexplained waits.** Speed up model thinking and loading, captioned ("Fast-forwarding while the model
   thinks"). Remove freezes.
 - **Show the right product.** When one app drives another, cut between them so the viewer never mistakes which is

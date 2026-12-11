@@ -24,6 +24,12 @@ curl -s -H "Authorization: Bearer $T" --form "file=@demo.mp4" \
 The API has no attachment upload. Ask the user to drag the mp4 into the PR description, or commit it on the branch
 (see below) and link the blob.
 
+## No remote yet
+
+Put the cut and its stills in a `proof/` folder at the repo root, link them from the PR body by relative path
+(`![](proof/demo.mp4)`), and say in the hand-off that they upload when the branch gets a remote. Leave `proof/` and
+`raw/` uncommitted.
+
 ## Docs
 
 For a guide or README, commit the mp4 beside it (`media/<name>.mp4`) and embed it with `![](media/<name>.mp4)`. Keep each

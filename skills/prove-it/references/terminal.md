@@ -32,4 +32,5 @@ Wait@180s /\$ $/
 - Use a demo git identity (`Demo User`) and a demo path (`~/demo`) so no real names reach the screen.
 - To prove where traffic goes, run the demo behind a logging proxy or a polling `lsof`, and end the video on that log.
 
-Check the frames with the commands in [browser.md](browser.md#check-the-frames).
+Slow `Wait` stretches can be sped up and captioned like a browser take: note their start and end times and cut with
+`scripts/cut.mjs` (SKILL.md step 6). Check the frames with the commands in [browser.md](browser.md#check-the-frames).
