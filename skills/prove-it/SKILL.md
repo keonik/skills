@@ -31,11 +31,17 @@ tests missed; finding and fixing them is half the point. A video that still show
    (commands in [references/browser.md](references/browser.md#check-the-frames)). Hold the take to the
    [standards](#standards). Done when every scene shows its criterion and nothing in the frame is broken.
 
-5. **Fix what it found.** For each product bug: a failing regression test, then the fix, then re-record. Report each
-   as symptom, root cause (`file:line`), fix, test. Triage every critique as **product bug** (fix it in this change)
-   or **video-only** (framing, pacing, captions). Video-only work never blocks the merge; it goes in a follow-up
-   branch. Keep demo-only files out of product commits. If main moved, merge it and re-record so the take matches
-   what ships.
+5. **Fix what it found.** Triage every critique as **product bug** or **video-only** (pacing, captions, cards,
+   trims).
+   - Product bug: a failing regression test, then the fix, then re-record. Report each as symptom, root cause
+     (`file:line`), fix, test.
+   - Video-only: re-cut, don't re-record. Keep every raw take and its `marks.json`; the cut is rebuilt from them in
+     seconds, while a re-record re-runs the real stack and gets a different take. Video-only work never blocks the
+     merge; it goes in a follow-up branch.
+   - Re-record only when the product changed, a frame shows a bug, or main moved under the take. If a re-record
+     replays recorded responses (`page.routeFromHAR`) instead of calling the real model, the end card says so.
+
+   Keep demo-only files out of product commits.
 
 6. **Cut.** Trim dead air, speed up waits with a caption saying so, add a start card saying what is shown and what
    stands in for what, and an end card saying what was real ("Recorded on <model>. Waits sped up 4×."). Proof cuts

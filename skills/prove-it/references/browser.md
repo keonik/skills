@@ -34,22 +34,29 @@ ffmpeg -i in.webm -c:v libx264 -pix_fmt yuv420p -crf 26 -preset medium -movflags
 
 ## Captions and cards
 
-Check for text filters first: `ffmpeg -filters | grep -E 'drawtext|subtitles'`. Homebrew's ffmpeg has had neither.
-Without them, render text as a transparent PNG with Chromium (`locator.screenshot({ omitBackground: true })`) and
-overlay it.
+Homebrew's plain `ffmpeg` has no text filters. Use `ffmpeg-full`, which has libass and drawtext. It is keg-only, so
+call it by path:
 
-- Card: `-loop 1 -t 4 -i card.png`.
-- Caption: `overlay=0:H-h`.
+```sh
+brew install ffmpeg-full
+FF="$(brew --prefix ffmpeg-full)/bin/ffmpeg"
+"$FF" -hide_banner -filters | grep -E ' (ass|drawtext) '   # both must be listed
+```
+
+Generate one `captions.ass` from `marks.json` (a `Dialogue` line per mark, timed to the cut, not the raw take) and burn
+it in as the last filter: `-vf ass=captions.ass`. Captions then live in one text file and re-render the same way on
+every cut.
+
+- Card: `-f lavfi -i color=c=black:s=1440x900:d=4` with the card text as an `ass` line or `drawtext`.
 - Before concatenating, normalise every segment: `scale=1440:900,setsar=1,fps=30,format=yuv420p`.
 
 ## Speed up waits
 
-Per mark, trim and speed it, overlay the caption PNG, then concat everything:
+Per mark, trim and speed it, then concat everything and burn in the captions:
 
 ```
 [0:v]trim=start=A:end=B,setpts=(PTS-STARTPTS)/4,fps=30[fast];
-[fast][1:v]overlay=0:H-h[fastcap];
-... concat=n=N:v=1:a=0
+... concat=n=N:v=1:a=0[cut]; [cut]ass=captions.ass
 ```
 
 Keep `fps=30` after `setpts`, or the fast stretch carries four times the frames.
