@@ -12,7 +12,7 @@ npx skills update -g
 | Skill | What it does |
 |---|---|
 | `pr` | PR/MR body template: Why, Summary, Evidence, Merge Danger. Forked from mattpocock/skills with Why added; see its CREDITS.md. |
-| `delete-comment` | Clear a scope's comments against a repo's comment ratchet. |
+| `delete-comment` | Clear a scope's comments against a repo's comment ratchet. Started from a poteto tweet; see its CREDITS.md. |
 | `deps-policy` | Rules for dependency runs: done bar, validation tiers, MR shape. |
 | `deps-audit` | Read-only dependency report across ecosystems. |
 | `deps-run` | A security or upgrade job from a repo's units file. |
