@@ -13,6 +13,9 @@ npx skills update -g
 |---|---|
 | `pr` | PR/MR body template: Why, Summary, Evidence, Merge Danger. Forked from mattpocock/skills with Why added; see its CREDITS.md. |
 | `prove-it` | Record a video proving a change works on the real stack, fix what it exposes, attach it as PR/MR evidence. |
+| `pr-queue` | Work open PRs across repos: survey, merge order, catch up conflicts, follow merges via `gh`. |
+| `prune-branches` | Delete merged, closed and gone branches across repos in one reviewed table. |
+| `register-project` | Wire a repo into the home repo, dependency sweep, portfolio and workspace, or carry a rename through them. |
 | `delete-comment` | Clear a scope's comments against a repo's comment ratchet. Started from a poteto tweet; see its CREDITS.md. |
 | `deps-policy` | Rules for dependency runs: done bar, validation tiers, MR shape. |
 | `deps-audit` | Read-only dependency report across ecosystems. |
