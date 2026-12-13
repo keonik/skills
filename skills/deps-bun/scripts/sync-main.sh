@@ -9,7 +9,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 cd "$(git rev-parse --show-toplevel)"
 pm=$(bash "$here/bun-pin.sh") # the project's Bun
 bun_() { bunx "bun@$pm" "$@"; }
-trunk=${DEPS_BASE:-main} # the branch MRs target; set DEPS_BASE when it isn't main
+trunk=${DEPS_BASE:-main} # the branch PRs target; set DEPS_BASE when it isn't main
 
 if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
 	git fetch -q origin "$trunk"

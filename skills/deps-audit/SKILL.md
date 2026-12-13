@@ -1,6 +1,6 @@
 ---
 name: deps-audit
-description: Read-only dependency audit of a whole repo across every ecosystem (bun, Go, uv, container images) — advisories with their fix path, outdated packages sorted into deps-policy's MR / planning-issue / deferred buckets, drift and lockfile hygiene, and the validation each fix would need — written up as one report. Use when asked to audit dependencies, check dependency health or security posture, do a dry run of a deps run, or plan an upgrade sweep before changing anything.
+description: Read-only dependency audit of a whole repo across every ecosystem (bun, Go, uv, container images) — advisories with their fix path, outdated packages sorted into deps-policy's PR / planning-issue / deferred buckets, drift and lockfile hygiene, and the validation each fix would need — written up as one report. Use when asked to audit dependencies, check dependency health or security posture, do a dry run of a deps run, or plan an upgrade sweep before changing anything.
 ---
 
 # Dependency audit
@@ -14,7 +14,7 @@ The audit is **read-only**. Its only writes are a scratch worktree and a frozen 
 ## 1. Pin what you audit
 
 Audit what ships: `git fetch origin <base>`, then a fresh worktree at `origin/<base>`, where `<base>` is the
-branch MRs target (the units file names it; else `main`). Run every later step inside that worktree, on
+branch PRs target (the units file names it; else `main`). Run every later step inside that worktree, on
 the runtime the project pins (each ecosystem skill says how). Install frozen (`bun install --frozen-lockfile`,
 `uv sync --frozen`) so the survey tools see the real tree. You may try a fix there (`bun update <pkg>`) to
 confirm its fix path; reset it afterwards. Done when the report header can name the base branch and commit.
@@ -38,7 +38,7 @@ image tags and scans (images). Done when every unit has all of them recorded, in
   inferred but didn't try as *(expected)*. Reach: shipped code, dev or build only, or tests only, from the
   dependency path (`bun why`); for no fixed release, also grep whether the project calls the vulnerable API.
 - **Outdated package** → tier (a transitive takes the tier of what consumes it), effort and bucket. Read the changelog for every major and every tier 2–3
-  minor; rate the rest from the version span and mark them *unread*. Buckets: the MR,
+  minor; rate the rest from the version span and mark them *unread*. Buckets: the PR,
   a planning issue (a major needing code changes, or a check only a human can run), or deferred (held by a
   release-age gate). Name the files a major's breaking changes hit.
 - **Drift** → the version to converge on, and whether it belongs in the catalog.
@@ -70,7 +70,7 @@ Return it in the conversation; save it to a file or an issue only when asked.
 | Package | Unit | Severity | Installed → fixed | Fix path | Reach | Tier |
 
 ## Upgrades
-### MR batch (minors and patches, plus majors needing no code)
+### PR batch (minors and patches, plus majors needing no code)
 | Package (one row per family) | Unit | Current → target | Tier | Effort | Changelog or *unread* |
 ### Planning issues
 - <pkg> <current> → <target>: <breaking changes and the files they hit>, effort, validation needed, blocks/blocked by
@@ -84,5 +84,5 @@ Return it in the conversation; save it to a file or an issue only when asked.
 <dedupe state, runtime pin, floating or EOL images, the checks each unit has, coverage gaps>
 
 ## Order of operations
-<security MR → upgrade MR → each planning issue, with what each waits on>
+<security PR → upgrade PR → each planning issue, with what each waits on>
 ```

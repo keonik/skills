@@ -34,7 +34,7 @@ Record each side at 960×1080 in turn, then `[0:v][1:v]hstack=2` before cutting.
 ## Check the frames
 
 ```sh
-FF="$(brew --prefix ffmpeg-full)/bin/ffmpeg"
+FF=${FFMPEG:-ffmpeg}   # macOS: $(brew --prefix ffmpeg-full)/bin/ffmpeg
 "$FF" -i v.mp4 -vf "fps=1/4,scale=400:-1,tile=6x5" -frames:v 1 sheet.png   # contact sheet
 "$FF" -ss 12 -i v.mp4 -frames:v 1 still.png                                 # one still
 "$FF" -i v.mp4 -vf freezedetect=n=0.003:d=1.5 -f null - 2>&1 | grep freeze  # dead air to trim

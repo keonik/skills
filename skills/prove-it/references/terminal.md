@@ -1,6 +1,6 @@
 # Terminal recordings
 
-Use [vhs](https://github.com/charmbracelet/vhs) (`brew install vhs`). Run `vhs validate demo.tape` before
+Use [vhs](https://github.com/charmbracelet/vhs) (`brew install vhs` on macOS; a release binary or `go install github.com/charmbracelet/vhs@latest` on Linux). Run `vhs validate demo.tape` before
 `vhs -q demo.tape`.
 
 ```

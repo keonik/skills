@@ -44,7 +44,7 @@ and production run different Buns and nothing says so.
 - Raise the declared floor to the new version, so a re-lock can't fall back.
 - **Transitive** dep whose fix is inside its parent's range: `bun update <pkg>` re-locks it, lockfile only.
 - **Transitive** dep pinned by a parent: first try bumping the parent within its range; else an override,
-  naming the parent in the MR. An override outranks `bun update`: on an advisory for a package that already
+  naming the parent in the PR. An override outranks `bun update`: on an advisory for a package that already
   has one, raise the override itself to the fixed version (`bun update <pkg>` reports success and changes
   nothing). Scope it to the parent
   (`"overrides": {"<parent>": {"<dep>": "<ver>"}}`) so other consumers keep their own copy; a flat override moves every copy. An override across the parent's declared
@@ -70,7 +70,7 @@ and production run different Buns and nothing says so.
 
 ## Validate
 
-`bash scripts/validate.sh --gate '<cmd>'... <dir>...` runs the following (set `DEPS_BASE=<branch>` when MRs
+`bash scripts/validate.sh --gate '<cmd>'... <dir>...` runs the following (set `DEPS_BASE=<branch>` when PRs
 target a branch other than `main`; `sync-main.sh` reads it too; `--dry-run` prints all of it and runs none):
 - The project's own format check, lint and typecheck: a script by its usual name (`format:check`, `lint`,
   `typecheck`…), else the tool its config names (Biome, ESLint, oxfmt, oxlint), else `bun fmt --check`, `oxlint` and

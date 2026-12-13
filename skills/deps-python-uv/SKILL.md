@@ -26,12 +26,12 @@ supply the gate commands (often `uv run ruff check . && uv run mypy . && uv run 
   a floor keeps the cap, and lifting a cap is the major upgrade itself.
 - Raise the floor to the version you lock, so a re-lock can't fall back.
 - **Transitive** pinned by a parent: `[tool.uv] constraint-dependencies = ["pkg>=fixed"]`, and name the parent
-  in the MR. Prefer the parent's next release that allows the fix.
+  in the PR. Prefer the parent's next release that allows the fix.
 - `uv lock --check` afterwards: the lock must match `pyproject.toml`.
 - Images should install with `uv sync --frozen`, so the lock, not the ranges, decides what ships.
 
 ## Validate
 
 - `uv sync`, then the project's checks (ruff, mypy, pytest), on this branch and on main if anything fails.
-  Note new deprecation warnings from upgraded libraries in the MR.
+  Note new deprecation warnings from upgraded libraries in the PR.
 - `docker build` the image, since a changed lock changes what it installs even if the Dockerfile didn't change.

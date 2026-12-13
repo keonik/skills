@@ -1,6 +1,6 @@
 ---
 name: pr-queue
-description: Work the queue of open PRs and issues across one or many repos — what needs review, what's red, what conflicts, what order to merge in — then catch up the stale ones and keep going as merges land, checking GitHub yourself instead of waiting to be told. Use when asked "what's waiting on me", "what's next", "what order should these merge", to catch up conflicted PRs, or when the user says something merged.
+description: Work the queue of open PRs and issues across one or many repos — what needs review, what's red, what conflicts, what order to merge in — then catch up the stale ones and keep going as merges land, checking GitHub yourself instead of waiting to be told. GitHub only (via `gh`). Use when asked "what's waiting on me", "what's next", "what order should these merge", to catch up conflicted PRs, or when the user says something merged.
 ---
 
 # PR queue
@@ -11,7 +11,8 @@ every table you print.
 
 ## Scope
 
-Default to the current repo. "All my repos" means every repo the home `AGENTS.md` points at that has a GitHub remote.
+Default to the current repo, or the repos passed as arguments. "All my repos" means every repo in the list of repos
+the user keeps (e.g. a top-level `AGENTS.md` that points at them) that has a GitHub remote.
 Print each repo's resolved `owner/name`; a redirect means a renamed repo, so flag the stale pointer. List repos `gh`
 can't read on a "Skipped" line with the error.
 
