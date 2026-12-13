@@ -5,33 +5,46 @@ description: Clear dead git branches — local, remote and worktree-held — acr
 
 # Prune branches
 
-One pass, one table, one approval per batch, covering every repo in scope. The user should never have to say "do the
-same in the next repo".
+One pass, one table, one approval, covering every repo in scope. A branch is offered only when deleting it provably
+loses nothing and breaks nothing; when in doubt it is **live**.
 
 ## Scope
 
-The current repo, or "all" meaning every local checkout the home `AGENTS.md` points at. Run `git fetch --prune` in each
-first.
+The current repo, or "all": the home repo plus every repo the home `AGENTS.md` points at whose path exists on this
+machine. Per repo: `git fetch --prune`, find the default branch (`gh repo view --json defaultBranchRef`), and fetch all
+PRs once (`gh pr list --state all --limit 5000 --json
+number,headRefName,headRefOid,baseRefName,state,url,author,isCrossRepository`). Match branches against that list
+locally, never one `gh` call per branch. Ignore cross-repository PRs except when classing *checkout*.
 
 ## Steps
 
-1. **Classify.** For every local and remote branch other than the default branch, assign exactly one class:
-   - **merged**: `git branch --merged origin/<default>` lists it, or its PR merged
-     (`gh pr list --state merged --head <branch>`). The PR check catches squash and rebase merges.
-   - **closed**: its PR was closed without merging.
-   - **gone**: its upstream was deleted, and it has no commits beyond what was pushed.
-   - **checkout**: a local copy of someone else's PR branch.
-   - **live**: an open PR, or commits that exist nowhere else. Never offered for deletion.
+1. **Classify.** Skip the default branch. One row per branch name, local and `origin/*` alike, with a where column
+   (local, remote, both); when the local and remote tips differ, class each and keep the safer class (safest first: live, checkout, closed, merged). Assign the
+   first class that fits, in this order:
+   1. **live**: an open PR; the base of an open PR; named as a branch in CI or deploy config on the default branch
+      (`git grep -nw <branch> origin/<default> -- .github`, counting only `branches:`, `ref:` or ref comparisons);
+      held by a tool-managed worktree (`~/orca/workspaces/`, `~/.t3/worktrees/`, `.claude/worktrees/`, or any
+      worktree outside the repo's parent folder); a remote-only branch with no PR.
+   2. **merged**: a merged PR whose `headRefOid` equals the tip, or the tip is in the default branch
+      (`git for-each-ref --merged origin/<default> refs/heads refs/remotes/origin`).
+   3. **closed**: a PR closed unmerged whose `headRefOid` equals the tip.
+   4. **checkout**: a local branch whose PR is cross-repository or authored by someone else. Delete locally only.
+   5. **live**: anything else.
 
-   Mark a branch checked out in any worktree (`git worktree list`) as **held**. Done when every branch has a class.
+   A branch with a PR that lands in the final *live* class (its tip matches no PR head and is not in the default
+   branch) is also **at risk**: show what it holds with `git log --oneline origin/<default>..<branch> --not <newest
+   PR's headRefOid>`, dropping `--not …` when that commit isn't local. Done when every branch has a class.
 
-2. **Present.** One table across all repos: repo, branch, class, last commit date, PR URL, held. Put `closed` and
-   `gone` branches with unpushed commits in their own section, showing what would be lost (`git log
-   origin/<default>..<branch> --oneline`). Ask for one approval, which may exclude rows. Repos the home `AGENTS.md`
-   marks as public or shared get their own approval line for remote deletes.
+2. **Present.** One table across repos: repo, branch, where, class, last commit, PR URL, held by. Collapse more than
+   30 rows of one class in a repo into a count line, with the full list in a file. Put every *at risk* branch in its
+   own section with the commits it holds; these are kept, not offered. Name every plain worktree step 3 would
+   remove. Give separate approval
+   lines for remote deletes in public repos (`gh repo view --json visibility`) and for branches someone else
+   authored. Ask for one approval, which may exclude rows.
 
-3. **Delete.** For approved rows, remove a held branch's worktree first (only if it is clean), then delete the local
-   branch and the remote branch (`git push origin --delete`). Record each failure and continue.
+3. **Delete.** For approved rows: if the branch is checked out in the repo's main folder, `git switch <default>` there
+   (only when clean); if it's held by another plain worktree, remove that worktree (only when clean). Then delete the
+   local branch and the remote branch (`git push origin --delete`). Record each failure and continue.
 
-4. **Report.** Counts per repo, failures with the reason, and the live branches left. Done when a re-run of step 1
-   offers nothing that was approved.
+4. **Report.** Counts per repo, failures with the reason, and what was kept. Done when a re-run of step 1 offers
+   nothing that was approved.
