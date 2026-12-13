@@ -10,15 +10,15 @@ tests missed; finding and fixing them is half the point. A video that still show
 
 ## Steps
 
-1. **Script the story.** Write the shot list from the spec, issue or MR: each acceptance criterion becomes a scene a
+1. **Script the story.** Write the shot list from the spec, issue or PR: each acceptance criterion becomes a scene a
    viewer can see happen. Name the audience. Approvers need to see the outcome and its guardrails; developers need to
    see how to use it. When both matter, plan two cuts. Done when every criterion maps to a scene, and anything the
    video cannot prove is listed as a gap.
 
 2. **Stand up the real stack.** Real services, real models, real data paths. Mock nothing the viewer will assume is
    real. Use throwaway databases and ports away from the developer's own; stop only processes you started. Check that
-   every dependency answers (VPN, model gateway, auth) before the first take, and treat a timeout as reachability
-   first, not a revoked key. Wrap long runs in `caffeinate` on macOS. Done when one dry run reaches the last scene.
+   every dependency answers (network access, model endpoint, auth) before the first take, and treat a timeout as reachability
+   first, not a revoked key. Keep the machine awake for long runs (`caffeinate` on macOS, `systemd-inhibit` on Linux). Done when one dry run reaches the last scene.
 
 3. **Record.** Pick the branch:
    - Browser app: read [references/browser.md](references/browser.md).
@@ -43,8 +43,9 @@ tests missed; finding and fixing them is half the point. A video that still show
 
    Keep demo-only files out of product commits.
 
-6. **Cut** with [scripts/cut.mjs](scripts/cut.mjs). It needs ffmpeg with the `ass` filter: Homebrew's plain `ffmpeg`
-   lacks it, so `brew install ffmpeg-full` if `brew --prefix ffmpeg-full` fails. Write `cut.json` beside the raw take,
+6. **Cut** with [scripts/cut.mjs](scripts/cut.mjs). It needs ffmpeg with the `ass` filter. On macOS,
+   Homebrew's plain `ffmpeg` lacks it, so `brew install ffmpeg-full`; on Linux the distro `ffmpeg` usually has it
+   (check with `ffmpeg -filters | grep ass`). Set `FFMPEG` to use another build. Write `cut.json` beside the raw take,
    with times in ms of the raw take:
    ```json
    { "raw": "take.webm", "out": "../proof/demo.mp4", "from": 1000, "to": 33700,

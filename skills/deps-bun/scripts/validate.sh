@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
 	esac
 done
 dirs=("$@")
-trunk=${DEPS_BASE:-main} # the branch MRs target; set DEPS_BASE when it isn't main
+trunk=${DEPS_BASE:-main} # the branch PRs target; set DEPS_BASE when it isn't main
 
 # Bun loads a root .env into every test process, so a checkout with one tests different code paths than one without.
 [ -e .env ] && { echo "A root .env changes what the tests exercise; move it aside while validating." >&2; [ "$dry" = 1 ] || exit 2; }

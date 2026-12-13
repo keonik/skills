@@ -81,7 +81,7 @@ function cut(cfgPath) {
     startCard: 'Proof', endCard: 'Waits sped up.', ...JSON.parse(readFileSync(cfgPath, 'utf8')) };
   const ffmpeg = ffmpegPath();
   if (!execFileSync(ffmpeg, ['-hide_banner', '-filters']).toString().match(/\bass\b/))
-    throw new Error(`${ffmpeg} has no ass filter: brew install ffmpeg-full, or set FFMPEG`);
+    throw new Error(`${ffmpeg} has no ass filter: brew install ffmpeg-full (macOS), a distro ffmpeg with libass (Linux), or set FFMPEG`);
   const raw = resolve(base, cfg.raw), out = resolve(base, cfg.out ?? 'proof.mp4'), ass = resolve(base, 'cut.ass');
   cfg.to ??= probeMs(ffmpeg, raw);
   const segs = segments(cfg);

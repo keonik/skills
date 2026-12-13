@@ -10,8 +10,8 @@ loses nothing and breaks nothing; when in doubt it is **live**.
 
 ## Scope
 
-The current repo, or "all": the home repo plus every repo the home `AGENTS.md` points at whose path exists on this
-machine. Per repo: `git fetch --prune`, find the default branch (`gh repo view --json defaultBranchRef`), and fetch all
+The current repo, the repos passed as arguments, or "all": every repo in the list of repos the user keeps (e.g. a
+top-level `AGENTS.md` that points at them) whose path exists on this machine. Per repo: `git fetch --prune`, find the default branch (`gh repo view --json defaultBranchRef`), and fetch all
 PRs once (`gh pr list --state all --limit 5000 --json
 number,headRefName,headRefOid,baseRefName,state,url,author,isCrossRepository`). Match branches against that list
 locally, never one `gh` call per branch. Ignore cross-repository PRs except when classing *checkout*.
@@ -23,8 +23,8 @@ locally, never one `gh` call per branch. Ignore cross-repository PRs except when
    first class that fits, in this order:
    1. **live**: an open PR; the base of an open PR; named as a branch in CI or deploy config on the default branch
       (`git grep -nw <branch> origin/<default> -- .github`, counting only `branches:`, `ref:` or ref comparisons);
-      held by a tool-managed worktree (`~/orca/workspaces/`, `~/.t3/worktrees/`, `.claude/worktrees/`, or any
-      worktree outside the repo's parent folder); a remote-only branch with no PR.
+      held by a worktree a tool manages (`.claude/worktrees/`, an agent or IDE's workspace folder, or any worktree
+      outside the repo's parent folder); a remote-only branch with no PR.
    2. **merged**: a merged PR whose `headRefOid` equals the tip, or the tip is in the default branch
       (`git for-each-ref --merged origin/<default> refs/heads refs/remotes/origin`).
    3. **closed**: a PR closed unmerged whose `headRefOid` equals the tip.

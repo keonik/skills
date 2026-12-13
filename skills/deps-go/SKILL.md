@@ -20,7 +20,7 @@ supply the gate commands (usually `go vet ./... && go test ./...`). Run from the
 ## Update
 
 - `go get <module>@<version>`, then `go mod tidy`. Tidy drops requirements nothing imports, which is a removal:
-  say so in the MR.
+  say so in the PR.
 - A dependency can raise the `go` directive (e.g. `golang.org/x/*` requiring a newer Go). That's fine as long as
   the builder image and CI already run that Go line; otherwise the image bump goes in the same change.
 - A Go 1.x toolchain bump (e.g. `golang:1.26-alpine` → `1.27-alpine`) is a minor: Go 1 keeps compatibility.
@@ -29,7 +29,7 @@ supply the gate commands (usually `go vet ./... && go test ./...`). Run from the
   planning issue. After the move, `git grep` the old path on the latest base right before merging: a branch
   merged meanwhile can bring it back and break the build.
 - A transitive fix the direct dependency hasn't adopted: `go get <transitive>@<fixed>` (Go keeps the highest
-  version required anywhere). Use a `replace` only for a fork or a local path, and say why in the MR.
+  version required anywhere). Use a `replace` only for a fork or a local path, and say why in the PR.
 - **Stdlib CVEs** are fixed by the Go patch release: bump the builder image's tag and, if the project sets one, the
   `toolchain` line. There's nothing to change in the dependency graph.
 

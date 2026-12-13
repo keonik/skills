@@ -11,7 +11,7 @@ and an ADR that names the files it governs. The repo's lint rule
 bans new comments and holds old ones in a per-file **baseline** that may only go down.
 
 Argument: a path, glob or file list (the **scope**). With none, take the folder with the most budget left in
-the baseline that fits in one MR (aim for under ~300 comments).
+the baseline that fits in one PR (aim for under ~300 comments).
 
 ## 1. Set up
 
@@ -19,7 +19,7 @@ Branch off a fresh `main` in its own worktree (`chore/delete-comments-<scope>`).
 usually named in its AGENTS.md or CLAUDE.md: the lint rule that bans comments, the per-file baseline it reads,
 and the command that regenerates the baseline. Find where ADRs live and copy the shape of an existing one, and
 which issue tracker and CLI the repo uses (`gh`, `glab`). If there is no ratchet yet, stop and ask; building
-one is its own MR.
+one is its own PR.
 
 ## 2. List the comments
 
@@ -45,7 +45,7 @@ When unsure between Tautology and Decision Record, ask: would a competent reader
 wrong change? Yes → Decision Record. Most comments are tautologies; don't inflate the ADR count.
 
 Sort comment by comment, never in bulk. Labelling a folder "mostly tautologies" and skimming loses real
-reasons; one audit recovered 357 that bulk passes had deleted.
+reasons.
 
 Keep a ledger in a file inside your worktree (never committed): one row per comment block (consecutive comment
 lines count as one) with `file:line` on the base commit, its first ~80 characters, the category, and the
@@ -55,7 +55,7 @@ row needs a destination. Done when every comment in scope has a row.
 ## 4. Act
 
 - **Delete** every comment in scope. Take blank lines that only framed it, and JSX `{/* */}` braces with it.
-  Don't refactor beyond that in this MR. If deleting a comment leaves code that is genuinely unreadable, that
+  Don't refactor beyond that in this PR. If deleting a comment leaves code that is genuinely unreadable, that
   comment was an Excuse: file it.
 - **Issues**: one per hack, not per comment; group comments that excuse the same thing. Title says what to
   fix. Body: where (`file:line` on the base commit), the deleted comment quoted, what's wrong, and the fix
@@ -93,7 +93,7 @@ ADRs.
 
 ## 6. Report
 
-Commit (one line: scope and counts), push, open the MR. The description carries the ledger summary: counts per
+Commit (one line: scope and counts), push, open the PR. The description carries the ledger summary: counts per
 category, lines removed, the issues filed (as references that don't close them) and ADRs added. Take the counts from the
-ledger, exactly. After opening the MR, post the ledger as an MR note, split across notes if it is long. Tell the
+ledger, exactly. After opening the PR, post the ledger as a PR comment, split across comments if it is long. Tell the
 user the same, plus the baseline total before and after.

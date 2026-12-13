@@ -1,13 +1,23 @@
 # Delivery
 
-Put the video where every reviewer can watch it without extra accounts. Link the MR/PR to it, not the other way round.
+Put the video where every reviewer can watch it without extra accounts. Link the PR/MR to it, not the other way round.
+
+## GitHub PR
+
+The REST API has no attachment upload, so use one of these. Stills go the same way.
+
+- Drag the mp4 into the PR description or a comment in the browser. GitHub hosts it and embeds a player. When you
+  can't drive a browser, ask the user to do it.
+- Commit the cut on the branch under `proof/` and link `https://github.com/<owner>/<repo>/blob/<branch>/proof/demo.mp4`
+  (the reviewer clicks through to play it). Embed stills inline with
+  `![](https://github.com/<owner>/<repo>/raw/<branch>/proof/demo.png)`.
 
 ## GitLab MR
 
 Upload to the project and paste the returned markdown into the MR body or a comment. Stills upload the same way.
 
 ```sh
-T=$(glab config get token --host gitlab.com)
+T=$(glab auth status -t 2>&1 | awk '/Token:/ {print $NF}')
 curl -s -H "Authorization: Bearer $T" --form "file=@demo.mp4" \
   "https://gitlab.com/api/v4/projects/<namespace>%2F<project>/uploads" | jq -r .markdown
 # → ![demo](/uploads/<hash>/demo.mp4)
@@ -15,14 +25,6 @@ curl -s -H "Authorization: Bearer $T" --form "file=@demo.mp4" \
 
 - `glab` keeps an OAuth token, so send `Bearer`. `PRIVATE-TOKEN` returns 401.
 - `glab api -F file=@…` returns 400 on this endpoint; use curl.
-- If the token is empty, glab stored it in the keychain:
-  `security find-generic-password -s glab:gitlab.com:token -w`. Strip the `go-keyring-base64:` prefix and base64-decode
-  the rest.
-
-## GitHub PR
-
-The API has no attachment upload. Ask the user to drag the mp4 into the PR description, or commit it on the branch
-(see below) and link the blob.
 
 ## No remote yet
 
