@@ -51,7 +51,11 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
    step exits 0 on the branch (or the branch has no commits left).
 6. **Re-survey on the branch.** Check: no safe row is still listed; every row still listed is on the
    escalation list.
-7. **Hand off.**
+7. **Self-review.** Walk each risky change: an override across a major, a global override, a removal, a
+   Dockerfile change. Prove overrides by deps-policy's **Overrides** rule and its override block diff (**PR
+   hygiene**), a removal by **What goes where**, a Dockerfile change by deps-images. Check: each
+   change has a one-line "how this was proven", and each unproven change is on the escalation list.
+8. **Hand off.**
    - No commits: no PR. Report the escalation list only.
    - `local-only` (the request says so): write the PR description to `<scratch>/<repo>-<job>.md`, keep the
      branch, and stop there.
@@ -60,6 +64,7 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
      <base> --remove-source-branch`), with the title and `Refs` line the units file gives. Stage explicit
      paths only.
 
-   The PR description has three parts: **Changes** (package, unit, old → new, advisory, safe kind),
-   **Escalated** (package, unit, why, suggested fix path), and **Validation** (the command and its result).
-8. **Report**: the PR link or description file, counts fixed and escalated, and the escalation list.
+   The PR description has four parts: **Changes** (package, unit, old → new, advisory, safe kind),
+   **Escalated** (package, unit, why, suggested fix path), **Validation** (the command and its result), and
+   **Proof** (step 7's lines).
+9. **Report**: the PR link or description file, counts fixed and escalated, and the escalation list.
