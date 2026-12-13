@@ -52,7 +52,8 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
 6. **Re-survey on the branch.** Check: no safe row is still listed; every row still listed is on the
    escalation list.
 7. **Self-review.** Walk each risky change: an override across a major, a global override, a removal, a
-   Dockerfile change. Prove each one with deps-policy's **Overrides** and **PR hygiene** rules. Check: each
+   Dockerfile change. Prove overrides by deps-policy's **Overrides** rule and its override block diff (**PR
+   hygiene**), a removal by **What goes where**, a Dockerfile change by deps-images. Check: each
    change has a one-line "how this was proven", and each unproven change is on the escalation list.
 8. **Hand off.**
    - No commits: no PR. Report the escalation list only.
