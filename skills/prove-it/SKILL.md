@@ -45,7 +45,7 @@ tests missed; finding and fixing them is half the point. A video that still show
 
 6. **Cut** with [scripts/cut.mjs](scripts/cut.mjs). It needs ffmpeg with the `ass` filter. On macOS,
    Homebrew's plain `ffmpeg` lacks it, so `brew install ffmpeg-full`; on Linux the distro `ffmpeg` usually has it
-   (check with `ffmpeg -filters | grep ass`). Set `FFMPEG` to use another build. Write `cut.json` beside the raw take,
+   (check with `ffmpeg -filters | grep -w ass`). Set `FFMPEG` to use another build. Write `cut.json` beside the raw take,
    with times in ms of the raw take:
    ```json
    { "raw": "take.webm", "out": "../proof/demo.mp4", "from": 1000, "to": 33700,

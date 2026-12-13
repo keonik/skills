@@ -5,7 +5,7 @@ description: Run a scheduled dependency job on one repo — the security run (cl
 
 # Dependency run
 
-One job on one repo, start to finish. The repo's **units file** says where, and its validate steps live in
+One job on one repo, start to finish. The repo's **units file** (the one its AGENTS.md names) says where, and its validate steps live in
 **Run and validate** (both defined in deps-policy). **deps-policy** holds the rules; the ecosystem skill each unit names holds the
 commands. Two jobs:
 
@@ -38,7 +38,7 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
    branch, mode, job, and each unit's skill and the exact commands of its validate steps.
 2. **Make the worktree.** `git fetch origin <base>`, then
    `git worktree add -b chore/deps-<job>-<YYYY-MM-DD> <scratch>/<repo>-<job> origin/<base>`, and install frozen
-   (the ecosystem skill's command, e.g. `bun install --frozen-lockfile`) on the runtime the project pins (the ecosystem skill says how). Check: `git status` in the worktree
+   on the runtime the project pins, both as the ecosystem skill says (bun: `bun install --frozen-lockfile`). Check: `git status` in the worktree
    is clean and on the new branch.
 3. **Survey.** Run deps-audit steps 3 and 4 for every unit. Drop rows that an open PR already moves
    (`gh pr list --search deps` / `glab mr list --search deps`, then read its diff). Check: a list where every row has package, unit,
@@ -58,7 +58,7 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
    - Otherwise: `git push -u origin <branch>` and
      open the PR with the repo's forge CLI (`gh pr create --base <base>`, `glab mr create --target-branch
      <base> --remove-source-branch`), with the title and `Refs` line the units file gives. Stage explicit
-     paths only. Follow the repo's attribution policy.
+     paths only.
 
    The PR description has three parts: **Changes** (package, unit, old → new, advisory, safe kind),
    **Escalated** (package, unit, why, suggested fix path), and **Validation** (the command and its result).

@@ -8,7 +8,7 @@ The REST API has no attachment upload, so use one of these. Stills go the same w
 
 - Drag the mp4 into the PR description or a comment in the browser. GitHub hosts it and embeds a player. When you
   can't drive a browser, ask the user to do it.
-- Commit the cut on the branch under `proof/` and link `https://github.com/<owner>/<repo>/blob/<branch>/proof/demo.mp4`
+- Once the branch has a remote, commit the cut on it under `proof/` (drop it before merge) and link `https://github.com/<owner>/<repo>/blob/<branch>/proof/demo.mp4`
   (the reviewer clicks through to play it). Embed stills inline with
   `![](https://github.com/<owner>/<repo>/raw/<branch>/proof/demo.png)`.
 
@@ -17,7 +17,7 @@ The REST API has no attachment upload, so use one of these. Stills go the same w
 Upload to the project and paste the returned markdown into the MR body or a comment. Stills upload the same way.
 
 ```sh
-T=$(glab auth status -t 2>&1 | awk '/Token:/ {print $NF}')
+T=$(glab auth status --hostname gitlab.com -t 2>&1 | awk '/Token:/ {print $NF}')
 curl -s -H "Authorization: Bearer $T" --form "file=@demo.mp4" \
   "https://gitlab.com/api/v4/projects/<namespace>%2F<project>/uploads" | jq -r .markdown
 # → ![demo](/uploads/<hash>/demo.mp4)

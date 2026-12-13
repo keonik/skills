@@ -36,7 +36,7 @@ Read the code around it — the whole function, and grep any symbol, file, flag,
 | Category | Test | Action |
 | --- | --- | --- |
 | **Tautology** | The name, type, signature or next line already says it. Doc comments that restate the function name, section banners (`// --- helpers ---`), step narration (`// loop over rows`), a test's name repeated in its body. | Delete. |
-| **Stale** | Names code, behaviour, a ticket, spec step or phase (`042-009:`, `pre-012`, "removed in…", "used to…") that no longer exists or no longer matters to a reader of today's code. Grep before you call it. | Delete. |
+| **Stale** | Names code, behaviour, a ticket, spec step or phase (`ABC-123:`, `step-7`, "removed in…", "used to…") that no longer exists or no longer matters to a reader of today's code. Grep before you call it. | Delete. |
 | **Excuse** | Explains why the code is wrong, partial or odd instead of fixing it: `TODO`/`FIXME`/`HACK`, "for now", "temporary", "workaround until…", "fallback because X isn't ready", a cast or `any` justified in prose, a duplicated block "kept in sync with…". | Delete; file an issue for the hack. |
 | **Decision Record** | Says *why* the code is this way and the reason is non-obvious, still true, and someone would undo it without knowing: an invariant, an ordering constraint, a trade-off, an external quirk, a `ponytail:` ceiling. | Delete; pin it with a test if it can be tested, and move the reason into an ADR that lists the file in `governs:`. |
 
