@@ -1,6 +1,6 @@
 ---
 name: deps-policy
-description: Shared rules for dependency upgrade and security runs in any ecosystem — when a run is done, how deep to validate each package (tier scale), what goes in one MR, how majors and CVEs are handled, and how to compare against main without fooling yourself. Use with an ecosystem skill (deps-bun, deps-go, deps-python-uv, deps-images) whenever upgrading dependencies, clearing advisories, or planning an upgrade sweep. The project's own automation file lists which ecosystem skill covers which part of the repo.
+description: Shared rules for dependency upgrade and security runs in any ecosystem — when a run is done, how deep to validate each package (tier scale), what goes in one MR, how majors and CVEs are handled, and how to compare against main without fooling yourself. Use with an ecosystem skill (deps-bun, deps-go, deps-python-uv, deps-images) whenever upgrading dependencies, clearing advisories, or planning an upgrade sweep. The project's units file lists which ecosystem skill covers which part of the repo.
 ---
 
 # Dependency policy

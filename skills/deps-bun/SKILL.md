@@ -81,7 +81,7 @@ target a branch other than `main`; `sync-main.sh` reads it too; `--dry-run` prin
   commit). Failures are compared by name, from JUnit reports.
 
 It refuses to run with a root `.env`: bun loads it into every test process, so the baseline would test
-different code. Tier 2 and 3 checks are project-specific (the automation file names them).
+different code. Tier 2 and 3 checks are project-specific (the units file names them).
 
 ## Lockfile conflicts
 
