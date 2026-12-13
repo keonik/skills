@@ -6,9 +6,9 @@ description: Run a scheduled dependency job on one repo — the security run (cl
 # Dependency run
 
 One job on one repo, start to finish. The repo's **units file** (conventionally `.workflow/automations/deps/units.md`; the repo's AGENTS.md or
-the automation prompt names it) says where: base branch, mode, units and which validate steps each needs,
-tiers, MR conventions. The steps themselves are in the repo's AGENTS.md under **Run and validate**.
-**deps-policy** holds the rules; the ecosystem skill each unit names holds the commands. Two jobs:
+the automation prompt names it) says where, and its validate steps live in **Run and validate** (both
+defined in deps-policy). **deps-policy** holds the rules; the ecosystem skill each unit names holds the
+commands. Two jobs:
 
 - **security**: every advisory with a published fix.
 - **upgrades**: every outdated minor and patch; a major goes to the escalation list as a planning issue.
@@ -23,8 +23,8 @@ The units file names the mode; a person's request can override it.
      (`^4.6.2` → `^4.6.7`) or, for an exact pin, the exact version;
   2. a transitive dependency whose fixed version already satisfies its parents' declared ranges:
      `bun update <pkg>` (lockfile only, no manifest change);
-  3. an image tag on the same line (`oven/bun:1.4.4` → `1.4.5`), with every other pin of that runtime (CI,
-     `@types/bun`) in the same commit.
+  3. an image tag on the same line (`oven/bun:1.4.4` → `1.4.5`), with every other pin site of that runtime
+     (the ecosystem skill lists them) in the same commit.
 
   Everything else **escalates**: a major, an override, a parent bump, any code change, a tier 3 package, a
   safe change that fails validation, and anything you are unsure of. Escalating is the correct outcome for
@@ -39,7 +39,7 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
    branch, mode, job, and each unit's skill and the exact commands of its validate steps.
 2. **Make the worktree.** `git fetch origin <base>`, then
    `git worktree add -b chore/deps-<job>-<YYYY-MM-DD> <scratch>/<repo>-<job> origin/<base>`, and install frozen
-   (`bun install --frozen-lockfile`) on the runtime the units file names. Check: `git status` in the worktree
+   (`bun install --frozen-lockfile`) on the runtime the project pins (the ecosystem skill says how). Check: `git status` in the worktree
    is clean and on the new branch.
 3. **Survey.** Run deps-audit steps 3 and 4 for every unit. Drop rows that an open MR already moves
    (`glab mr list --search deps` / `gh pr list --search deps`, then read its diff). Check: a list where every row has package, unit,

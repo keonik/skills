@@ -8,7 +8,7 @@ description: Shared rules for dependency upgrade and security runs in any ecosys
 The rules every ecosystem skill follows. The ecosystem skill says *how* (commands, lockfiles, overrides);
 this says *what counts as done* and *how much proof*. The project's **units file** says *where*, and stays
 thin and deps-only: base branch, mode, a table of units (paths → ecosystem skill → which validate steps),
-tiers, repo rules and MR conventions. An ecosystem it doesn't list isn't in the repo. The validate steps
+tiers, repo rules and MR conventions. It lists every ecosystem the repo has, so it needs no "no Go here" lines. The validate steps
 themselves (install, build, test, run, smoke, image) live in the repo's AGENTS.md under **Run and validate**,
 which the units file names by step; validation commands always come from there, never from these skills.
 
@@ -49,9 +49,10 @@ bump whose evals can't run where the job runs is held back: list it in the MR wi
 **Effort** (read the changelog of every release the bump crosses, not only the newest; on 0.x each minor is
 a major): *trivial* (fixes and additions), *moderate* (deprecations, config or peer changes), *breaking*
 (removed APIs, behaviour changes). Typecheck can't see lookups by string name (`icons[name]`, a registry keyed
-by name): on a major, grep for them and check every name still exists. Nor can it see a library that owns
-database tables or routes (an auth library, a job queue): even a minor can add a required column or change
-its base path. Diff its declared schema between the versions, and call its routes at the path production
+by name): on a major, grep for them and check every name still exists.
+
+Typecheck also can't see a library that owns database tables or routes (an auth library, a job queue): even
+a minor can add a required column or change its base path. Diff its declared schema between the versions, and call its routes at the path production
 serves, not through a dev proxy that rewrites it.
 
 ## What goes where

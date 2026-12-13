@@ -10,10 +10,9 @@ supply the gate commands. Run everything from the repo root.
 
 ## Use the project's Bun, not yours
 
-Run on the version the project pins: `packageManager` in `package.json`, else the Dockerfile's `ARG
-BUN_VERSION` or `oven/bun:<version>`, else CI's `bun-version`, else `.bun-version`: `bunx bun@<version> …`. A
-local binary may be a canary that behaves differently from CI and production. The scripts here do this
-themselves. Every pin site (each Dockerfile, CI, `@types/bun`) moves in one commit: when they disagree, CI
+Run on the version the project pins: `bunx bun@$(bash scripts/bun-pin.sh) …` (its header says where it
+looks). A local binary may be a canary that behaves differently from CI and production. The scripts here do
+this themselves. Every pin site (each Dockerfile, CI, `@types/bun`) moves in one commit: when they disagree, CI
 and production run different Buns and nothing says so.
 
 ## Survey
@@ -45,8 +44,9 @@ and production run different Buns and nothing says so.
 - Raise the declared floor to the new version, so a re-lock can't fall back.
 - **Transitive** dep whose fix is inside its parent's range: `bun update <pkg>` re-locks it, lockfile only.
 - **Transitive** dep pinned by a parent: first try bumping the parent within its range; else an override,
-  naming the parent in the MR. Write it as a floor on the fixed release's line (`^4.28.8`) so later fixes
-  still arrive; an exact pin silently holds the package below them. Scope it to the parent
+  naming the parent in the MR. An override outranks `bun update`: on an advisory for a package that already
+  has one, raise the override itself to the fixed version (`bun update <pkg>` reports success and changes
+  nothing). Scope it to the parent
   (`"overrides": {"<parent>": {"<dep>": "<ver>"}}`) so other consumers keep their own copy; a flat override moves every copy. An override across the parent's declared
   range (e.g. katex 0.18 under a parent that allows ^0.16) is a risk: prefer the parent's next version that
   allows it, even if that's a major. Never let an override move a copy down a major (nanoid 4 → 3): target the
@@ -81,7 +81,7 @@ target a branch other than `main`; `sync-main.sh` reads it too; `--dry-run` prin
   commit). Failures are compared by name, from JUnit reports.
 
 It refuses to run with a root `.env`: bun loads it into every test process, so the baseline would test
-different code. Tier 2 and 3 checks are project-specific (the units file names them).
+different code. Tier 2 and 3 checks are project-specific (Run and validate holds them).
 
 ## Lockfile conflicts
 

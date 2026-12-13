@@ -9,8 +9,8 @@
 # .prettierrc), `bun check`, and oxlint (Bun has no linter yet).
 # Format is checked, never written, and only on files this branch changes. --gate adds more project commands
 # (build, standards); this script adds `bun dedupe --check` and a frozen install. A gate that also fails on
-# the base branch is reported, not failed. Everything runs on the Bun the project pins (packageManager, else
-# a Dockerfile, CI or .bun-version), never the local binary (it may be a canary). Test failures are compared
+# the base branch is reported, not failed. Everything runs on the Bun the project pins (bun-pin.sh), never the
+# local binary (it may be a canary). Test failures are compared
 # by name with the same suites on the base branch, run the same way in a scratch worktree and cached per base
 # commit; only failures this branch adds fail the run.
 # --dry-run prints what would run (Bun, base branch, every gate, test dirs) and exits before running any of it.
@@ -37,14 +37,7 @@ trunk=${DEPS_BASE:-main} # the branch MRs target; set DEPS_BASE when it isn't ma
 # Bun loads a root .env into every test process, so a checkout with one tests different code paths than one without.
 [ -e .env ] && { echo "A root .env changes what the tests exercise; move it aside while validating." >&2; [ "$dry" = 1 ] || exit 2; }
 
-# The project's Bun: packageManager, else a Dockerfile's ARG BUN_VERSION or oven/bun tag, else CI's bun-version,
-# else .bun-version, else the local one (and say so). `|| true`: a pin site that isn't there must not end the script.
-v='[0-9]+\.[0-9]+(\.[0-9]+)?'
-pm=$(bun -e 'console.log(require("./package.json").packageManager?.split("@")[1] ?? "")')
-[ -n "$pm" ] || pm=$(git grep -hoE "(BUN_VERSION=|oven/bun:)$v" -- '*Dockerfile*' | head -1 | grep -oE "$v\$" || true)
-[ -n "$pm" ] || pm=$(git grep -hoE "bun-version: *[\"']?$v" -- .github/workflows .gitlab-ci.yml | head -1 | grep -oE "$v\$" || true)
-[ -n "$pm" ] || pm=$(grep -oE "^$v" .bun-version 2>/dev/null || true)
-[ -n "$pm" ] || { pm=$(bun --version); echo "no Bun pinned (packageManager, Dockerfile, CI or .bun-version); using local $pm" >&2; }
+pm=$(bash "$here/bun-pin.sh")
 stable=$(bunx "bun@$pm" -e 'console.log(process.execPath)')
 # bunx's binary may be named bun.exe, so PATH needs a shim called bun.
 shim=$(mktemp -d); ln -s "$stable" "$shim/bun"; export PATH="$shim:$PATH"
