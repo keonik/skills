@@ -5,8 +5,8 @@ description: Survey, audit, upgrade and validate Python dependencies managed by 
 
 # Dependencies in a uv project
 
-Mechanics only. **deps-policy** decides scope, tiers and what's done; the project's work profile supplies the
-gate commands (often `uv run ruff check . && uv run mypy . && uv run pytest`). Run from the project directory.
+Mechanics only. **deps-policy** decides scope, tiers and what's done; the project's Run and validate steps
+supply the gate commands (often `uv run ruff check . && uv run mypy . && uv run pytest`). Run from the project directory.
 
 ## Survey
 
@@ -26,12 +26,12 @@ gate commands (often `uv run ruff check . && uv run mypy . && uv run pytest`). R
   a floor keeps the cap, and lifting a cap is the major upgrade itself.
 - Raise the floor to the version you lock, so a re-lock can't fall back.
 - **Transitive** pinned by a parent: `[tool.uv] constraint-dependencies = ["pkg>=fixed"]`, and name the parent
-  in the MR. Prefer the parent's next release that allows the fix.
+  in the PR. Prefer the parent's next release that allows the fix.
 - `uv lock --check` afterwards: the lock must match `pyproject.toml`.
 - Images should install with `uv sync --frozen`, so the lock, not the ranges, decides what ships.
 
 ## Validate
 
-- `uv sync`, then the profile's checks (ruff, mypy, pytest), on this branch and on main if anything fails.
-  Note new deprecation warnings from upgraded libraries in the MR.
+- `uv sync`, then the project's checks (ruff, mypy, pytest), on this branch and on main if anything fails.
+  Note new deprecation warnings from upgraded libraries in the PR.
 - `docker build` the image, since a changed lock changes what it installs even if the Dockerfile didn't change.

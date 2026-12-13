@@ -5,13 +5,11 @@
 #
 #   bash scripts/sync-main.sh
 set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
 cd "$(git rev-parse --show-toplevel)"
-# The project's Bun: packageManager, else a pinned oven/bun image, else the local one (and say so).
-pm=$(bun -e 'console.log(require("./package.json").packageManager?.split("@")[1] ?? "")')
-[ -n "$pm" ] || pm=$(git grep -hoE 'oven/bun:[0-9]+\.[0-9]+\.[0-9]+' -- '*Dockerfile*' | head -1 | cut -d: -f2)
-[ -n "$pm" ] || { pm=$(bun --version); echo "no Bun pinned (packageManager or oven/bun image); using local $pm" >&2; }
+pm=$(bash "$here/bun-pin.sh") # the project's Bun
 bun_() { bunx "bun@$pm" "$@"; }
-trunk=${DEPS_BASE:-main} # the branch MRs target; set DEPS_BASE when it isn't main
+trunk=${DEPS_BASE:-main} # the branch PRs target; set DEPS_BASE when it isn't main
 
 if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
 	git fetch -q origin "$trunk"
