@@ -38,8 +38,9 @@ Mechanics only. **deps-policy** decides scope, tiers and what's done.
   the same change. Planning issue; a human rehearses the upgrade on a copy of real data.
 - **OS or runtime major** (`ubuntu:22.04` → `24.04`, `python:3.12` → `3.14`): package names and versions change
   under every `apt-get install`. Planning issue unless the image builds and its end-to-end job runs clean.
-- **Floating tags** (`:latest`, `3.12-slim`, `17-trixie`) have nothing to bump in the repo; they pick up fixes on
-  rebuild. Report them, and recommend pinning anything whose drift could break a build.
+- **Floating tags** (`:latest`, `3.12-slim`, `17-trixie`) have nothing to bump in the repo; they pick up fixes
+  only on a rebuild that pulls (`docker build --pull`, `docker compose pull`), since a cached base never moves.
+  Report them, and recommend pinning anything whose drift could break a build.
 - **Distro packages newer than the base image** (the distro has a fix, the image isn't rebuilt yet; `apk list -u`
   or `apt list --upgradable` inside it is non-empty): don't wait for upstream. Upgrade in the final stage, before
   anything else installs: `apk upgrade --no-cache`, or `apt-get update && apt-get upgrade -y`.

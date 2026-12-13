@@ -5,8 +5,8 @@ description: Survey, audit, upgrade and validate Python dependencies managed by 
 
 # Dependencies in a uv project
 
-Mechanics only. **deps-policy** decides scope, tiers and what's done; the project's work profile supplies the
-gate commands (often `uv run ruff check . && uv run mypy . && uv run pytest`). Run from the project directory.
+Mechanics only. **deps-policy** decides scope, tiers and what's done; the project's Run and validate steps
+supply the gate commands (often `uv run ruff check . && uv run mypy . && uv run pytest`). Run from the project directory.
 
 ## Survey
 
@@ -32,6 +32,6 @@ gate commands (often `uv run ruff check . && uv run mypy . && uv run pytest`). R
 
 ## Validate
 
-- `uv sync`, then the profile's checks (ruff, mypy, pytest), on this branch and on main if anything fails.
+- `uv sync`, then the project's checks (ruff, mypy, pytest), on this branch and on main if anything fails.
   Note new deprecation warnings from upgraded libraries in the MR.
 - `docker build` the image, since a changed lock changes what it installs even if the Dockerfile didn't change.

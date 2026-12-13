@@ -6,9 +6,11 @@ description: Shared rules for dependency upgrade and security runs in any ecosys
 # Dependency policy
 
 The rules every ecosystem skill follows. The ecosystem skill says *how* (commands, lockfiles, overrides);
-this says *what counts as done* and *how much proof*. The project's automation file says *where*: a table of
-units (path → ecosystem skill → work profile → driven checks), plus its MR and board conventions. Validation
-commands always come from the project's work profile, never from these skills.
+this says *what counts as done* and *how much proof*. The project's **units file** says *where*, and stays
+thin and deps-only: base branch, mode, a table of units (paths → ecosystem skill → which validate steps),
+tiers, repo rules and MR conventions. An ecosystem it doesn't list isn't in the repo. The validate steps
+themselves (install, build, test, run, smoke, image) live in the repo's AGENTS.md under **Run and validate**,
+which the units file names by step; validation commands always come from there, never from these skills.
 
 ## Running a job
 
@@ -40,17 +42,24 @@ A dry run is an audit: follow **deps-audit**, which surveys and reports without 
 | 2 · UI / render | UI and component libraries, CSS, state/data-fetching libs, canvas/WebGL/map renderers, charts, diagrams | + e2e against a main baseline + before/after screenshots of what it renders |
 | 3 · AI behaviour | LLM SDKs, agent frameworks, embedding/model libs | + an eval pass-rate over N runs (state N); deterministic output (embeddings) can be compared vector-for-vector instead |
 
-Take the higher tier when unsure. Say in the MR when no automated suite covers what a package touches. A tier 3
+Take the higher tier when unsure. When no automated suite covers what a package touches, add the test in its
+own commit before the bump, passing on the old version; if you can't, say so in the MR. A tier 3
 bump whose evals can't run where the job runs is held back: list it in the MR with the eval a person must run.
 
-**Effort** (read the changelog first): *trivial* (fixes and additions), *moderate* (deprecations, config or
-peer changes), *breaking* (removed APIs, behaviour changes). Typecheck can't see lookups by string name
-(`icons[name]`, a registry keyed by name): on a major, grep for them and check every name still exists.
+**Effort** (read the changelog of every release the bump crosses, not only the newest; on 0.x each minor is
+a major): *trivial* (fixes and additions), *moderate* (deprecations, config or peer changes), *breaking*
+(removed APIs, behaviour changes). Typecheck can't see lookups by string name (`icons[name]`, a registry keyed
+by name): on a major, grep for them and check every name still exists. Nor can it see a library that owns
+database tables or routes (an auth library, a job queue): even a minor can add a required column or change
+its base path. Diff its declared schema between the versions, and call its routes at the path production
+serves, not through a dev proxy that rewrites it.
 
 ## What goes where
 
 - **All minors and patches, every tier: one MR**, one package (or family that moves together) per commit,
-  each validated at its tier in this run. Nothing is deferred to "later this week".
+  each validated at its tier in this run. Nothing is deferred to "later this week". A family is anything
+  that must match to work: `react` and `react-dom`, a CLI and the CI action that drives it, a library and its
+  plugins.
 - **Majors that need no code change** (typically dropping old runtime versions the project doesn't use, or
   removing a dependency nothing imports): same MR, own commit, validated at tier. One MR means one lockfile
   and no merge-order conflicts between deps MRs.
@@ -60,7 +69,9 @@ peer changes), *breaking* (removed APIs, behaviour changes). Typecheck can't see
 - **Can't be validated by an agent** (data migrations, live external clients, import pipelines): planning
   issue naming the check a human must run.
 - **A bump that fails validation gets fixed** in the same MR: the smallest change that brings the code in line,
-  no casts. It leaves the batch only if the fix needs a design decision, and then as a planning issue.
+  no casts. It leaves the batch only if the fix needs a design decision, and then as a planning issue. A
+  formatter bump gets its reformat; rules a linter bump promotes to errors go to warn, with an issue for the
+  hits.
 
 ## Security
 
@@ -85,6 +96,8 @@ peer changes), *breaking* (removed APIs, behaviour changes). Typecheck can't see
 
 ## MR hygiene
 
+- Read the lockfile diff: every version that moves is one you meant, a family moves together, and a
+  downgrade has a stated reason.
 - Bring an open deps MR up to date with main before re-validating (lockfile conflicts are mechanical; manifest
   conflicts usually mean main already moved the package).
 - On GitLab a push clears auto-merge. Say so on the MR; never re-arm it with `glab mr merge` (it merges at

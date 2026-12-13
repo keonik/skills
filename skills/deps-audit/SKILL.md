@@ -14,15 +14,16 @@ The audit is **read-only**. Its only writes are a scratch worktree and a frozen 
 ## 1. Pin what you audit
 
 Audit what ships: `git fetch origin <base>`, then a fresh worktree at `origin/<base>`, where `<base>` is the
-branch MRs target (the automation file names it; else `main`). Run every later step inside that worktree, on
+branch MRs target (the units file names it; else `main`). Run every later step inside that worktree, on
 the runtime the project pins (each ecosystem skill says how). Install frozen (`bun install --frozen-lockfile`,
 `uv sync --frozen`) so the survey tools see the real tree. You may try a fix there (`bun update <pkg>`) to
 confirm its fix path; reset it afterwards. Done when the report header can name the base branch and commit.
 
 ## 2. List the units
 
-A **unit** is one lockfile or image set, owned by one ecosystem skill. Take them from the project's automation
-file when it has a unit table. Otherwise find them: `git ls-files` for `bun.lock`, `go.mod`, `uv.lock`,
+A **unit** is one lockfile or image set, owned by one ecosystem skill. Take them from the project's units file
+when it has one (deps-policy); an ecosystem it doesn't list is absent, and a tracked lockfile no unit covers
+is a finding (the units file is stale). Otherwise find them: `git ls-files` for `bun.lock`, `go.mod`, `uv.lock`,
 `Dockerfile*`, compose files and CI `image:` lines. Done when every tracked lockfile and Dockerfile is in a unit or listed as out
 of scope with the reason (fixtures, examples, a vendored tool).
 
@@ -50,7 +51,8 @@ Done when every row has a fix path or a tier, effort and bucket. A row with a bl
 - Lockfile hygiene: `bun dedupe --check` (or the ecosystem's equivalent) on the base branch itself.
 - Runtime pin: is the package manager or toolchain version pinned, and where.
 - Images: floating tags, bases past end of life.
-- Validation per unit: what would prove each fix. For bun, `validate.sh --dry-run <every workspace>` lists
+- Validation per unit: what would prove each fix, from the unit's steps in AGENTS.md's Run and validate
+  (a unit naming a step that section lacks is a finding). For bun, `validate.sh --dry-run <every workspace>` lists
   the checks the repo really has. Flag units with no tests, a suite that hangs or needs a live service, or no lint or
   typecheck, since there a passing gate proves little.
 
