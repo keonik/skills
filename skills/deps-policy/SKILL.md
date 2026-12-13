@@ -55,6 +55,13 @@ Typecheck also can't see a library that owns database tables or routes (an auth 
 a minor can add a required column or change its base path. Diff its declared schema between the versions, and call its routes at the path production
 serves, not through a dev proxy that rewrites it.
 
+**Overrides.** A build can't see an override (or constraint) that forces a version across the major its
+parent declares (`^7` forced to 8). The parent still calls the old API. Read how it calls the package
+(callbacks or promises, sync APIs, `require` of an ESM-only release, removed exports), then run the code path
+that uses it. If you can't run that path, escalate the override. A **global** override that crosses a major
+or a 0.x minor moves every consumer. List each one in the lockfile, and put each consumer with the exact
+command run against it (a build, a migration CLI) in the PR body.
+
 ## What goes where
 
 - **All minors and patches, every tier: one PR**, one package (or family that moves together) per commit,
@@ -62,7 +69,9 @@ serves, not through a dev proxy that rewrites it.
   that must match to work: `react` and `react-dom`, a CLI and the CI action that drives it, a library and its
   plugins.
 - **Majors that need no code change** (typically dropping old runtime versions the project doesn't use, or
-  removing a dependency nothing imports): same PR, own commit, validated at tier. One PR means one lockfile
+  removing a dependency nothing imports): same PR, own commit, validated at tier. A removal greps the name
+  across the whole repo first: code, scripts, docs, and the units file's tier lists. Name in the PR any
+  package whose hoisted version shifts as a result. One PR means one lockfile
   and no merge-order conflicts between deps PRs.
 - **Majors that need code changes** to catch up with the changelog: a planning issue, no code. That's a team
   discussion first. The issue names the files the breaking changes hit, the effort, the validation needed,
@@ -98,7 +107,11 @@ serves, not through a dev proxy that rewrites it.
 ## PR hygiene
 
 - Read the lockfile diff: every version that moves is one you meant, a family moves together, and a
-  downgrade has a stated reason.
+  downgrade has a stated reason. A lockfile format change (its version field) from a newer tool is expected:
+  name the tool and version that wrote it in the PR body, so it doesn't read as a hand edit.
+- Diff the override (resolution, constraint) block against the base. Every existing entry you removed or
+  reshaped needs a reason in the PR body. Turning `"svgo": "^4.0.2"` into a nested object drops its floor
+  unless you keep it. Keep each floor you didn't mean to move.
 - Bring an open deps PR up to date with main before re-validating (lockfile conflicts are mechanical; manifest
   conflicts usually mean main already moved the package).
 - Auto-merge after a push: GitHub keeps it armed for pushes from someone with write access; re-arm it only

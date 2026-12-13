@@ -13,7 +13,9 @@ supply the gate commands. Run everything from the repo root.
 Run on the version the project pins: `bunx bun@$(bash scripts/bun-pin.sh) …` (its header says where it
 looks). A local binary may be a canary that behaves differently from CI and production. The scripts here do
 this themselves. Every pin site (each Dockerfile, CI, `@types/bun`) moves in one commit: when they disagree, CI
-and production run different Buns and nothing says so.
+and production run different Buns and nothing says so. A newer Bun, or a nested override, can raise
+`bun.lock`'s `lockfileVersion`. An older Bun rejects the new format under `--frozen-lockfile`, so check every
+pin site reads it.
 
 ## Survey
 
@@ -47,9 +49,11 @@ and production run different Buns and nothing says so.
   naming the parent in the PR. An override outranks `bun update`: on an advisory for a package that already
   has one, raise the override itself to the fixed version (`bun update <pkg>` reports success and changes
   nothing). Scope it to the parent
-  (`"overrides": {"<parent>": {"<dep>": "<ver>"}}`) so other consumers keep their own copy; a flat override moves every copy. An override across the parent's declared
+  (`"overrides": {"<parent>": {"<dep>": "<ver>"}}`) so other consumers keep their own copy; a flat override moves every copy (`bun why <dep>` lists them).
+  Scoping a key that already holds a version replaces that version: keep it as `".": "<ver>"` inside the
+  object. An override across the parent's declared
   range (e.g. katex 0.18 under a parent that allows ^0.16) is a risk: prefer the parent's next version that
-  allows it, even if that's a major. Never let an override move a copy down a major (nanoid 4 → 3): target the
+  allows it, even if that's a major. Otherwise prove it as deps-policy's **Overrides** rule says. Never let an override move a copy down a major (nanoid 4 → 3): target the
   fixed release on or above that copy's line.
 - Then `bun install && bun dedupe`, and check `bun dedupe --check` and `bun install --frozen-lockfile`. If main
   itself fails `bun dedupe --check`, dedupe it in its own first commit so the churn isn't blamed on a bump.
