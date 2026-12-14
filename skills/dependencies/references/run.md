@@ -34,21 +34,25 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
    `git worktree add -b chore/deps-<job>-<YYYY-MM-DD> <scratch>/<repo>-<job> origin/<base>`, and install frozen
    on the runtime the project pins, both as the ecosystem reference says (bun: `bun install --frozen-lockfile`). Check: `git status` in the worktree
    is clean and on the new branch.
-3. **Survey.** Run audit.md steps 2 to 4 for every unit. Drop rows that an open PR already moves
+3. **Survey.** Security job: first run each Open hold's Check (**Holds** below). A hold that cleared becomes a
+   row of this run: remove the workaround its "When it clears" names, and move the row to Cleared in the same
+   commit. Then run audit.md steps 2 to 4 for every unit. Drop rows that an open PR already moves
    (`gh pr list --search deps` / `glab mr list --search deps`, then read its diff). Check: a list where every row has package, unit,
    installed → target, advisory id (security job), and a class: *safe 1/2/3* or *escalate* with the reason.
 4. **Apply the safe rows**, one package family per commit, then re-lock with the ecosystem's commands
    (bun: `bun install && bun dedupe`). Commit message:
    `chore(deps): <package> <old> → <new> (<advisory ids, or "patch"/"minor">)`.
 5. **Validate** each touched unit with its validation. If one fails, revert the newest
-   commit, move that row to escalate with the failing output's first error, and validate again. Check: every
+   commit, move that row (or cleared hold) to escalate with the failing output's first error, and validate again. Check: every
    step exits 0 on the branch (or the branch has no commits left).
 6. **Re-survey on the branch.** Check: no safe row is still listed; every row still listed is on the
    escalation list.
 7. **Self-review.** Walk each risky change: an override across a major, a global override, a removal, a
    Dockerfile change. Prove overrides by policy.md's **Overrides** rule and its override block diff (**PR
    hygiene**), a removal by **What goes where**, a Dockerfile change by images.md. Check: each
-   change has a one-line "how this was proven", and each unproven change is on the escalation list.
+   change has a one-line "how this was proven", each unproven change is on the escalation list, and every
+   override, `--replace`, distro-upgrade step or pin the branch adds, and every known unfixed finding it accepts,
+   has an Open row in the holds page on the branch.
 8. **Hand off.**
    - No commits: no PR. Report the escalation list only.
    - `local-only` (the request says so): write the PR description to `<scratch>/<repo>-<job>.md`, keep the
@@ -61,4 +65,41 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
    The PR description has four parts: **Changes** (package, unit, old → new, advisory, safe kind),
    **Escalated** (package, unit, why, suggested fix path), **Validation** (the command and its result), and
    **Proof** (step 7's lines).
-9. **Report**: the PR link or description file, counts fixed and escalated, and the escalation list.
+9. **Report**: the PR link or description file, counts fixed and escalated, the escalation list, and one line per
+   hold still open: `<hold>: still waiting`.
+
+## Holds
+
+`wiki/problem-dependency-holds.md` tracks fixes waiting on upstream. A repo with no `wiki/` gets one the first time
+a run needs a row: `wiki/index.md` and this page, as the `wiki` skill says; an existing `index.md` gets a link to
+the page in the same commit. The page:
+
+```markdown
+---
+type: problem
+summary: "Dependency fixes waiting on upstream, and the workarounds to remove when they land."
+status: active
+date: <YYYY-MM-DD>
+---
+# Recurring problem: dependency holds
+
+Checked on every security run by the `dependencies` skill. Add a row in the same PR that adds a workaround or
+accepts an unfixed finding. When a hold clears, the PR that removes the workaround moves its row to Cleared with
+the date and PR.
+
+## Open
+| Hold | Since | Why | Check | When it clears |
+| --- | --- | --- | --- | --- |
+
+## Cleared
+| Hold | Cleared | By |
+| --- | --- | --- |
+```
+
+- **Hold**: package or image, plus the advisory id or reason.
+- **Since**: the date and its source (PR, or `owner/repo@sha`).
+- **Why**: why there is no fix, or why the workaround.
+- **Check**: one runnable command that shows whether upstream fixed it (`gh api`, `go list -m -u`,
+  `bun pm view`, `trivy image`, `apt-cache policy` in the image).
+- **When it clears**: the exact file and lines to remove or change (the override, `--replace`, `apt-get` step,
+  pin). A hold with no workaround still gets a row: `nothing to remove; rescan`.
