@@ -7,7 +7,7 @@ description: Pay down a repo's comment ratchet, sorting each comment in a scope 
 
 A comment either repeats the code, has gone stale, excuses a hack, or records a decision. None of them belongs
 in the code: the first two are deleted, the third becomes an issue, the fourth a test where it can be tested
-and an ADR that names the files it governs. The repo's lint rule
+and an ADR that names the files it governs. The repo's comment check (a lint rule, or `scripts/comments.sh check`)
 bans new comments and holds old ones in a per-file **baseline** that may only go down.
 
 Argument: a path, glob or file list (the **scope**). With none, take the folder with the most budget left in
@@ -16,16 +16,17 @@ the baseline that fits in one PR (aim for under ~300 comments).
 ## 1. Set up
 
 Branch off a fresh `main` in its own worktree (`chore/delete-comments-<scope>`). Find the repo's ratchet,
-usually named in its AGENTS.md or CLAUDE.md: the lint rule that bans comments, the per-file baseline it reads,
+usually named in its AGENTS.md or CLAUDE.md: the check that bans comments, the per-file baseline it reads,
 and the command that regenerates the baseline. Find where ADRs live and copy the shape of an existing one, and
 which issue tracker and CLI the repo uses (`gh`, `glab`). If there is no ratchet yet, set one up from
 [`references/ratchet.md`](references/ratchet.md) as its own PR, then start the pass from a fresh `main`. Done when
-you can name the lint rule, the baseline file, its regenerate command, the ADR folder and the issue CLI.
+you can name the check, the baseline file, its regenerate command, the ADR folder and the issue CLI.
 
 ## 2. List the comments
 
-Run the comment rule over the scope with the baseline switched off, in machine-readable output, and keep only
-its diagnostics (`scripts/comments.sh list` with the bash ratchet). Tool directives (`oxlint-disable … -- reason`, `eslint-disable`, `biome-ignore`, `@ts-expect-error`,
+Run the comment check over the scope with the baseline switched off, in machine-readable output, and keep only
+its diagnostics. With the bash ratchet that is `scripts/comments.sh list`, filtered to the scope with `grep`.
+Tool directives (`oxlint-disable … -- reason`, `eslint-disable`, `biome-ignore`, `@ts-expect-error`,
 `/// <reference>`, semgrep `ruleid:`/`ok:`, `#__PURE__`) stay; if the rule doesn't already skip them, drop
 them from the list. Done when you have file, line and text
 for every comment in scope.
@@ -86,8 +87,8 @@ when every comment in scope has a row.
 
 ## 5. Lock it in
 
-1. Run the repo's formatter on the touched files, then lint. The rule reports a stale baseline for each file
-   whose count dropped.
+1. Run the repo's formatter on the touched files, then lint and the comment check. The check reports a stale
+   baseline for each file whose count dropped.
 2. Regenerate the baseline with the repo's command. It only lowers counts; a diff that
    raises one is wrong.
 3. Run type-check and the touched workspaces' tests; deleting a comment must change nothing else.

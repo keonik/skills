@@ -6,7 +6,8 @@ regenerates the baseline and can only lower it. Set it up as its own PR, before 
 ## JavaScript and TypeScript
 
 The rule always runs on oxlint, whatever the repo lints with. In a repo that uses Biome, ESLint, deno lint or no linter,
-oxlint runs only this one rule next to the existing linter. Don't port the rule: Biome has no per-file JS rule API.
+oxlint runs only this one rule next to the existing linter. oxlint carries the rule everywhere because Biome's plugins
+can't read a per-file baseline.
 
 1. Copy [`../scripts/no-comments.js`](../scripts/no-comments.js), [`../scripts/comment-baseline.ts`](../scripts/comment-baseline.ts)
    and [`../scripts/no-comments.test.ts`](../scripts/no-comments.test.ts) into the repo's `scripts/`. The plugin reads
@@ -64,7 +65,8 @@ TypeScript, and for mixed repos. Pick one ratchet per repo; never run both over 
    chmod +x "$(git rev-parse --git-path hooks)/pre-commit"
    ```
 
-   Repos that already manage hooks (Husky, lefthook, pre-commit) add `scripts/comments.sh check` there instead.
+   This replaces an existing `pre-commit` hook, so check for one first and add the line to it instead. Repos that
+   manage hooks with Husky, lefthook or pre-commit add `scripts/comments.sh check` there.
 
 `scripts/comments.sh list` prints `file:line: text` for every comment, baseline ignored: the list for a pass.
 
