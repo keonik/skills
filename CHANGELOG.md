@@ -6,7 +6,7 @@ User-facing changes to these skills, newest first. Entries marked **Action neede
 
 ## 2026-12-14
 
-- `dependencies` tracks fixes waiting on upstream in the repo's `wiki/problem-dependency-holds.md`: a security run checks each open hold, removes the workaround when one clears, and adds a row for every workaround or accepted unfixed finding it makes; the audit reports each hold (#PR).
+- `dependencies` tracks fixes waiting on upstream in the repo's `wiki/problem-dependency-holds.md`: a security run checks each open hold, removes the workaround when one clears, and adds a row for every workaround or accepted unfixed finding it makes; the audit reports each hold (#21).
 - Fixed the advice for getting new skills: `npx skills update -g --discover` adds nothing to a global install. Re-run `npx skills add keonik/skills -g` instead.
 - **Action needed:** `deps` is renamed `dependencies`, and covers GitHub Actions: it pins every `uses:` to a commit SHA with the tag as a comment, moves actions within their major, checks the actions advisory database, and flags `docker://` and reusable-workflow refs (#17). Swap the skill:
   ```sh
