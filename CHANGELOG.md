@@ -6,7 +6,7 @@ User-facing changes to these skills, newest first. Entries marked **Action neede
 
 ## 2026-12-14
 
-- **Action needed:** `deps` is renamed `dependencies`, and covers GitHub Actions: it pins every `uses:` to a commit SHA with the tag as a comment, moves actions within their major, checks the actions advisory database, and flags `docker://` and reusable-workflow refs (#NN). Swap the skill:
+- **Action needed:** `deps` is renamed `dependencies`, and covers GitHub Actions: it pins every `uses:` to a commit SHA with the tag as a comment, moves actions within their major, checks the actions advisory database, and flags `docker://` and reusable-workflow refs (#17). Swap the skill:
   ```sh
   npx skills remove -g deps
   npx skills add keonik/skills -g --skill dependencies
