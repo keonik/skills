@@ -1,21 +1,8 @@
----
-name: deps-policy
-description: Shared rules for dependency upgrade and security runs in any ecosystem — when a run is done, how deep to validate each package (tier scale), what goes in one PR, how majors and CVEs are handled, and how to compare against main without fooling yourself. Use with an ecosystem skill (deps-bun, deps-go, deps-python-uv, deps-images) whenever upgrading dependencies, clearing advisories, or planning an upgrade sweep. The project's units file lists which ecosystem skill covers which part of the repo.
----
-
 # Dependency policy
 
-The rules every ecosystem skill follows. The ecosystem skill says *how* (commands, lockfiles, overrides);
-this says *what counts as done* and *how much proof*. The project's **units file** (the one its AGENTS.md
-names, e.g. `.workflow/automations/deps/units.md`) says *where*, and stays thin and deps-only: base branch, mode, a table of units (paths → ecosystem skill → which validate steps),
-tiers, repo rules and PR conventions. It lists every ecosystem the repo has, so it needs no "no Go here" lines. The validate steps
-themselves (install, build, test, run, smoke, image) live in the repo's AGENTS.md under **Run and validate**,
-which the units file names by step; validation commands always come from there, never from these skills.
-
-## Running a job
-
-**deps-run** runs either job on a repo from its units file, in **full** mode (the rules below) or
-**safe-path** mode (only mechanical, same-major changes; the rest escalates).
+The rules every ecosystem follows. Each ecosystem reference says *how* (commands, lockfiles, overrides);
+this says *what counts as done* and *how much proof*. Validation commands (install, build, test, run, smoke,
+image) always come from the repo: the units file's validation, or the run doc it points to.
 
 ## Two jobs, no overlap
 
@@ -28,10 +15,6 @@ which the units file names by step; validation commands always come from there, 
 An upgrade run is done when every ecosystem's outdated survey shows only versions held by a release-age gate
 and majors that have a planning issue. A security run is done when every fixable advisory is in a PR and every
 unfixable one is reported (see below). Re-run the survey on the PR branch before reporting done.
-
-## Dry run
-
-A dry run is an audit: follow **deps-audit**, which surveys and reports without changing anything.
 
 ## Tiers: how much proof a bump needs
 
@@ -71,7 +54,7 @@ command run against it (a build, a migration CLI) in the PR body.
 - **Majors that need no code change** (typically dropping old runtime versions the project doesn't use, or
   removing a dependency nothing imports): same PR, own commit, validated at tier. One PR means one lockfile
   and no merge-order conflicts between deps PRs. A removal greps the name across the whole repo first: code,
-  scripts, docs, and the units file's tier lists. Name in the PR any package whose hoisted version shifts.
+  scripts, docs, and the units file's risk tiers. Name in the PR any package whose hoisted version shifts.
 - **Majors that need code changes** to catch up with the changelog: a planning issue, no code. That's a team
   discussion first. The issue names the files the breaking changes hit, the effort, the validation needed,
   and what blocks or is blocked by it.
@@ -121,5 +104,5 @@ command run against it (a build, a migration CLI) in the PR body.
 - Write PR and issue bodies to a file (`gh pr create --body-file <file>`, `glab mr create --description
   "$(cat <file>)"`), then check the body landed (`gh pr view` / `glab mr view`): a heredoc piped into a
   command that also reads stdin can arrive empty.
-- Follow the repo's attribution policy in commits and PR descriptions. Reference issues the way the units file says
+- Follow the repo's attribution policy in commits and PR descriptions. Reference issues the way the repo's conventions say
   (some repos forbid closing keywords so a person verifies before closing); with no issue to reference, leave the line out rather than inventing one.
