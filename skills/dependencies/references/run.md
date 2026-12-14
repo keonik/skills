@@ -16,6 +16,8 @@ The units file names the mode; a person's request can override it.
      with the owning ecosystem's command (bun: `bun update <pkg>`), lockfile only, no manifest change;
   3. an image tag on the same line (`oven/bun:1.4.4` → `1.4.5`), with every other pin site of that runtime
      (the ecosystem reference lists them) in the same commit.
+  4. a GitHub Action moved to a newer tag in the same major, or pinned from its tag to that tag's commit SHA,
+     with the tag as a trailing comment and every use of it in the same commit.
 
   Everything else **escalates**: a major, an override, a parent bump, any code change, a tier 3 package, a
   safe change that fails validation, and anything you are unsure of. Escalating is the correct outcome for

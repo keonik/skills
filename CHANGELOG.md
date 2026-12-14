@@ -6,6 +6,11 @@ User-facing changes to these skills, newest first. Entries marked **Action neede
 
 ## 2026-12-14
 
+- **Action needed:** `deps` is renamed `dependencies`, and covers GitHub Actions: it pins every `uses:` to a commit SHA with the tag as a comment, moves actions within their major, checks the actions advisory database, and flags `docker://` and reusable-workflow refs (#17). Swap the skill:
+  ```sh
+  npx skills remove -g deps
+  npx skills add keonik/skills -g --skill dependencies
+  ```
 - `deps` finds container images named only in CI config (`.github/workflows`, `.gitlab-ci.yml`), so a repo whose images live there gets them surveyed. Detection now lives in one place.
 - `delete-comment` triggers on setting up a comment ratchet, and its done check counts the tests a pass adds.
 - `prove-it` keeps each take's `cut.json` (it named a `marks.json` nothing writes), and every step ends on a done check.
