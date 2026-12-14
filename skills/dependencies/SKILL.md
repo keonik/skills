@@ -69,3 +69,9 @@ Validation: see .agents/run.md   <!-- or the commands themselves, per unit -->
   table's tier.
 - **Exceptions**: paths to skip or treat specially, each with its reason, and a base branch other than
   origin's default.
+
+## 5. Read the holds page
+
+`wiki/problem-dependency-holds.md`, when present: fixes waiting on upstream and the workarounds to remove when
+they land. A security run checks each open hold and adds one for every workaround it makes; `references/run.md`
+**Holds** has the format. Policy holds (a major kept report-only) go in the units file's Exceptions, not here.
