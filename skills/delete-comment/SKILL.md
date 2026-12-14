@@ -99,13 +99,24 @@ ADRs.
 
 ## 6. Report
 
-Commit (one line: scope and counts), push, open the PR. The description carries the ledger summary, with the counts
-taken from the ledger exactly:
+Commit (one line: scope and counts), push, open the PR. The description stays short; the ledger comment carries the
+detail. Its Summary is one table and two lines, with counts taken from the ledger exactly:
 
-- Counts per category, with Decision Records split by where each landed: test only, ADR only, test and ADR, or issue
-  (an excuse that also recorded a constraint).
-- The line delta from [`scripts/line-delta.sh`](scripts/line-delta.sh) `<base>`: lines added and removed in source,
-  tests, ADRs and the baseline, and whether the repo went up or down in total. Source should only go down; ADRs and
-  tests go up by what the Decision Records cost.
-- The issues filed (as references that don't close them) and the ADRs added. After opening the PR, post the ledger as a PR comment, split across comments if it is long. Tell the
+```markdown
+| Category | Blocks | Went to |
+|---|---|---|
+| Tautology | 103 | deleted |
+| Stale | 7 | deleted |
+| Excuse | 10 | #721 #722 #726 |
+| Decision Record | 108 | 102 ADR · 6 test + ADR |
+
+Lines: source −343 · tests +42 · ADRs +365 · baseline −43 → **net up 21**
+ADRs: new 0011-cron-jobs, 0012-call-review · amended 0001, 0006
+```
+
+Decision Records are split by where each landed (ADR, test, test + ADR, or the issue of an excuse that also recorded a
+constraint). The `Lines:` row is the output of [`scripts/line-delta.sh`](scripts/line-delta.sh) `<base>`; source should
+only go down. Issues are references that don't close them.
+
+After opening the PR, post the ledger as a PR comment, split across comments if it is long. Tell the
 user the same, plus the baseline total before and after.

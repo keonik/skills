@@ -12,12 +12,13 @@ git diff --numstat "$base" | awk '
     add[b] += $1; del[b] += $2; add["total"] += $1; del["total"] += $2
   }
   END {
-    printf "| Bucket | Added | Removed | Net |\n|---|---|---|---|\n"
-    split("source tests adr baseline total", order, " ")
-    for (i = 1; i <= 5; i++) {
-      k = order[i]
-      printf "| %s | +%d | -%d | %+d |\n", k, add[k], del[k], add[k] - del[k]
+    split("source tests adr baseline", order, " ")
+    split("source tests ADRs baseline", label, " ")
+    line = "Lines:"
+    for (i = 1; i <= 4; i++) {
+      n = add[order[i]] - del[order[i]]
+      line = line sprintf(" %s %s%d", label[i], (n < 0 ? "−" : "+"), (n < 0 ? -n : n)) (i < 4 ? " ·" : "")
     }
     net = add["total"] - del["total"]
-    printf "\nNet: %s %d lines.\n", (net <= 0 ? "down" : "up"), (net < 0 ? -net : net)
+    printf "%s → **net %s %d**\n", line, (net <= 0 ? "down" : "up"), (net < 0 ? -net : net)
   }'
