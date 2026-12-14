@@ -6,10 +6,10 @@ Install or update on a machine:
 
 ```sh
 npx skills add keonik/skills -g
-npx skills update -g --discover
+npx skills update -g
 ```
 
-`--discover` picks up skills added since your last install. See [CHANGELOG.md](CHANGELOG.md) for what changed and anything you need to run after updating.
+`update` only refreshes skills you already have. Re-run `npx skills add keonik/skills -g` to pick up skills added since your install. See [CHANGELOG.md](CHANGELOG.md) for what changed and anything you need to run after updating.
 
 | Skill | What it does |
 |---|---|

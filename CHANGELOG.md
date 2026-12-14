@@ -2,10 +2,11 @@
 
 User-facing changes to these skills, newest first. Entries marked **Action needed** ask you to run something after `npx skills update -g`.
 
-`npx skills update -g` does not install skills added since your last install, and it keeps skills that were deleted here. Run `npx skills update -g --discover` to pick up new skills.
+`npx skills update -g` does not install skills added since your last install, and it keeps skills that were deleted here. Re-run `npx skills add keonik/skills -g` to pick up new skills.
 
 ## 2026-12-14
 
+- Fixed the advice for getting new skills: `npx skills update -g --discover` adds nothing to a global install. Re-run `npx skills add keonik/skills -g` instead.
 - **Action needed:** `deps` is renamed `dependencies`, and covers GitHub Actions: it pins every `uses:` to a commit SHA with the tag as a comment, moves actions within their major, checks the actions advisory database, and flags `docker://` and reusable-workflow refs (#17). Swap the skill:
   ```sh
   npx skills remove -g deps
