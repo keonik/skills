@@ -50,6 +50,11 @@ Done when every row has a fix path or a tier, effort and bucket. A row with a bl
   the checks the repo really has. Flag units with no tests, a suite that hangs or needs a live service, or no lint or
   typecheck, since there a passing gate proves little.
 
+## 6. Check the holds
+
+For each Open row of `wiki/problem-dependency-holds.md` (run.md **Holds**), run its Check. Done when each hold
+reads *cleared* (what to remove) or *still waiting*.
+
 ## The report
 
 Return it in the conversation; save it to a file or an issue only when asked.
@@ -74,6 +79,9 @@ Return it in the conversation; save it to a file or an issue only when asked.
 
 ## Drift
 <dep: ranges seen per workspace → converge on>
+
+## Holds
+| Hold | Since | Check passes? | When it clears |
 
 ## Hygiene and validation
 <dedupe state, runtime pin, floating or EOL images, the checks each unit has, coverage gaps>
