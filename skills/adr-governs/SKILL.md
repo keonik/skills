@@ -1,6 +1,6 @@
 ---
 name: adr-governs
-description: Find the ADRs that govern the files you are about to change, or set up that lookup in a repo — ADR frontmatter with `governs:` globs, `adrs <paths>` and `--changed` to list them in one line each, and `adrs --check` in CI so a glob that stops matching fails the build. Use before planning or editing code in a repo with docs/adr, when writing or amending an ADR, or when the user asks which decisions cover a file or wants ADRs wired to code.
+description: Find the ADRs that govern the files you are about to change, or set up that lookup (`governs:` frontmatter and an `adrs` script) in a repo. Use before planning or editing code in a repo with docs/adr, when writing or amending an ADR, or when asked which decisions cover a file.
 ---
 
 # ADRs that govern files

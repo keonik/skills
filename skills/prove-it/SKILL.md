@@ -1,6 +1,6 @@
 ---
 name: prove-it
-description: Record a video proving a change works, driven the way a user would drive it, fixing the bugs the recording exposes, then attach it as evidence. Use when asked for a video, a demo, a screen recording, proof for a PR/MR, or to "prove it works"; and after a large spec is built.
+description: Record a video proving a change works, driven the way a user would drive it, fixing the bugs the recording exposes, then attach it as evidence. Use when asked for a video of a change or proof for a PR/MR ("prove it works"), and after a large spec is built.
 ---
 
 # Prove it
@@ -17,15 +17,16 @@ tests missed; finding and fixing them is half the point. A video that still show
 
 2. **Stand up the real stack.** Real services, real models, real data paths. Mock nothing the viewer will assume is
    real. Use throwaway databases and ports away from the developer's own; stop only processes you started. Check that
-   every dependency answers (network access, model endpoint, auth) before the first take, and treat a timeout as reachability
-   first, not a revoked key. Keep the machine awake for long runs (`caffeinate` on macOS, `systemd-inhibit` on Linux). Done when one dry run reaches the last scene.
+   every dependency answers (network access, model endpoint, auth) before the first take, and treat a timeout as
+   reachability first, not a revoked key. Keep the machine awake for long runs (`caffeinate` on macOS,
+   `systemd-inhibit` on Linux). Done when one dry run reaches the last scene.
 
 3. **Record.** Pick the branch:
    - Browser app: read [references/browser.md](references/browser.md).
    - Terminal tool: read [references/terminal.md](references/terminal.md).
 
    Record each take from a clean state: reset the repo, wipe the app's sessions, undo side effects of the failed
-   take. Record one at a time; concurrent recordings drop frames.
+   take. Record one at a time; concurrent recordings drop frames. Done when a raw take reaches the last scene.
 
 4. **Watch the take.** Look at frames, never just the test log: build a contact sheet and pull stills at each scene
    (commands in [references/browser.md](references/browser.md#check-the-frames)). Hold the take to the
@@ -35,7 +36,7 @@ tests missed; finding and fixing them is half the point. A video that still show
    trims).
    - Product bug: a failing regression test, then the fix, then re-record. Report each as symptom, root cause
      (`file:line`), fix, test.
-   - Video-only: re-cut, don't re-record. Keep every raw take and its `marks.json`; the cut is rebuilt from them in
+   - Video-only: re-cut, don't re-record. Keep every raw take and its `cut.json`; the cut is rebuilt from them in
      seconds, while a re-record re-runs the real stack and gets a different take. Video-only work never blocks the
      merge; it goes in a follow-up branch.
    - Re-record only when the product changed, a frame shows a bug, or main moved under the take. If a re-record
@@ -57,11 +58,11 @@ tests missed; finding and fixing them is half the point. A video that still show
    saying so, names each step at the top of the frame, adds 3 s cards, and writes 1440×900 H.264 mp4. The output is
    byte-identical for the same input, so a caption fix is an edit to `cut.json` and a one-second re-run. The start
    card says what is shown and what stands in for what; the end card says what was real. Proof cuts stay under about
-   a minute of take; a reel under three.
+   a minute of take; a reel under three. Done when the cut plays through with every step named.
 
 7. **Deliver.** Read [references/delivery.md](references/delivery.md). The writeup goes in the PR/MR body through
    the `pr` skill's **Evidence** section: the video, a pass/fail table of scenes against criteria, the bugs found and
-   fixed, and the gaps the video does not prove (synthetic data, skipped paths).
+   fixed, and the gaps the video does not prove (synthetic data, skipped paths). Done when the PR body shows all four.
 
 ## Standards
 

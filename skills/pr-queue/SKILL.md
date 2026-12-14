@@ -1,6 +1,6 @@
 ---
 name: pr-queue
-description: Work the queue of open PRs and issues across one or many repos — what needs review, what's red, what conflicts, what order to merge in — then catch up the stale ones and keep going as merges land, checking GitHub yourself instead of waiting to be told. GitHub only (via `gh`). Use when asked "what's waiting on me", "what's next", "what order should these merge", to catch up conflicted PRs, or when the user says something merged.
+description: Work the queue of open PRs and issues across one or many repos (what needs review, what's red, what conflicts, what order to merge in), catch up the stale ones and follow merges. GitHub only (via `gh`). Use when asked what's waiting on me or what order PRs should merge in, to catch up conflicted PRs, or when the user says something merged.
 ---
 
 # PR queue
@@ -21,9 +21,9 @@ can't read on a "Skipped" line with the error.
 1. **Survey.** Per repo, `gh pr list --limit 200` with draft state, author, base and head refs, CI rollup, mergeable
    state, files and diff size. Re-fetch a PR once if mergeable is `UNKNOWN`; GitHub computes it lazily. A PR is
    **stacked** when its base equals another open PR's head. List issues updated since the last survey in this
-   conversation, or the last 7 days, and fold an issue into its PR's row when the PR links it (`closingIssuesReferences`, or "Closes #N" in the body, which
-   PRs into a non-default base don't register). Done when every open PR
-   has a row.
+   conversation, or the last 7 days, and fold an issue into its PR's row when the PR links it
+   (`closingIssuesReferences`, or "Closes #N" in the body, which PRs into a non-default base don't register). Done
+   when every open PR has a row.
 
 2. **Order.** Put each PR in one lane:
    - **Ready**: every check passed (or pending), mergeable, and nothing blocks a merge but the user's say-so. A PR
@@ -31,8 +31,8 @@ can't read on a "Skipped" line with the error.
      didn't run (stacked base, bot-created PR), say so in the row. A PR stacked on an open parent goes right after
      its parent, marked "stacked on #N; CI runs after retarget".
    - **Fixable by agent**: conflicting with base; behind base where `mergeStateStatus` is `BEHIND` or base changed
-     files the PR touches (files in `gh api repos/O/R/compare/HEAD...BASE` that the PR also changes); a red check whose fix lies inside the PR's scope
-     (lockfile, formatter, flaky rerun); a red check on an external CI whose log `gh` can't read, marked "reproduce
+     files the PR touches (files in `gh api repos/O/R/compare/HEAD...BASE` that the PR also changes); a red check
+     whose fix lies inside the PR's scope (lockfile, formatter, flaky rerun); a red check on an external CI whose log `gh` can't read, marked "reproduce
      locally first"; a stacked PR whose parent merged.
    - **Needs the user**: drafts (with their age); release PRs (head `changeset-release/*` or `release-please--*`),
      since merging publishes; `ACTION_REQUIRED` checks; a base that isn't the default branch, isn't an open PR's head,
@@ -41,8 +41,8 @@ can't read on a "Skipped" line with the error.
 
    Apply the noise rule first: a check that fails the same way on PRs the repo already merged is noise, so note it
    and judge the PR on its other checks (`ACTION_REQUIRED` is never noise). When a PR then fits several lanes, Needs
-   the user beats Fixable, and Fixable beats Ready. Give the merge order per repo: stack parents first, then PRs sharing files with other open PRs, then the
-   smallest diffs. Print one table per lane with full PR URLs, then one "Issues" line per repo for issues no PR links.
+   the user beats Fixable, and Fixable beats Ready. Give the merge order per
+   repo: stack parents first, then PRs sharing files with other open PRs, then the smallest diffs. Print one table per lane with full PR URLs, then one "Issues" line per repo for issues no PR links.
 
 3. **Catch up.** For each *Fixable* PR: update from base (rebase branches the agent or the user's automation pushed;
    merge base into any other branch), resolve conflicts by reading both sides' intent, regenerate lockfiles with

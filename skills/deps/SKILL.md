@@ -1,6 +1,6 @@
 ---
 name: deps
-description: Dependency work in bun, Go, uv and container-image repos — CVE and advisory fixes, outdated packages, base-image bumps, upgrade sweeps, read-only dependency audits, and scheduled security or upgrade runs that end in one PR. Use for any request to update, upgrade, audit, or clear advisories in dependencies or base images.
+description: Audit, fix advisories in, or upgrade the dependencies and base images of a bun, Go, uv or container-image repo, from a one-off bump or read-only report to a scheduled security or upgrade run that ends in one PR.
 ---
 
 # Dependencies
@@ -13,6 +13,7 @@ From the repo root, one listing finds them all, at any depth (a workspace, a sec
 
 ```sh
 git ls-files | grep -E '(^|/)(go\.mod|bun\.lock|uv\.lock|[^/]*Dockerfile[^/]*|compose[^/]*\.ya?ml|docker-compose[^/]*\.ya?ml)$'
+git grep -lE '^[[:space:]]*(image|container):' -- .github/workflows .gitlab-ci.yml
 ```
 
 | Marker | Read |
@@ -20,7 +21,7 @@ git ls-files | grep -E '(^|/)(go\.mod|bun\.lock|uv\.lock|[^/]*Dockerfile[^/]*|co
 | `go.mod` | `references/go.md` |
 | `bun.lock` | `references/bun.md` |
 | `uv.lock` | `references/python-uv.md` |
-| `*Dockerfile*`, `*compose*.y*ml` | `references/images.md` |
+| `*Dockerfile*`, `*compose*.y*ml`, CI config with `image:` | `references/images.md` |
 
 Each marker's folder is one **unit**. Read each matched reference once, however many units share it. Check:
 every listed path is a unit or an exception from the units file.
@@ -41,7 +42,7 @@ Always read `references/policy.md`: what counts as done, validation tiers, what 
 
 ## 4. Read the units file
 
-`.workflow/automations/deps/units.md`, when the repo has one. It holds only what detection can't know:
+The repo's units file, when it has one (by default `.workflow/automations/deps/units.md`). It holds only what detection can't know:
 
 ```markdown
 # Deps units
@@ -60,9 +61,8 @@ Validation: see .agents/run.md   <!-- or the commands themselves, per unit -->
 ```
 
 - **Mode**: `safe-path` or `full` (defined in `references/run.md`). No file means `full`.
-- **Validation**: the commands that prove a change, or a pointer to the repo's run doc. Repos keep their Run
-  and validate steps in `.agents/run.md`, named by one line in AGENTS.md or CLAUDE.md; follow the pointer and
-  read the steps there. No file and no run doc: find the checks the repo has (scripts, CI config) and name
+- **Validation**: the commands that prove a change, or a pointer to the repo's run doc. When AGENTS.md or
+  CLAUDE.md points at a run doc (such as `.agents/run.md`), read the steps there. No file and no run doc: find the checks the repo has (scripts, CI config) and name
   them in the report or PR.
 - **Risk tiers**: packages whose tier the policy's table wouldn't guess. Anything unlisted takes the
   table's tier.

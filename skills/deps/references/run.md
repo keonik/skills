@@ -1,10 +1,8 @@
 # Dependency run
 
-One job on one repo, start to finish. policy.md holds the rules; the ecosystem reference for each detected
-component holds the commands. Two jobs:
-
-- **security**: every advisory with a published fix.
-- **upgrades**: every outdated minor and patch; a major goes to the escalation list as a planning issue.
+One job on one repo, start to finish: the security or upgrade job from policy.md's **Two jobs**. policy.md holds
+the rules; the ecosystem reference for each detected component holds the commands. In a run, a major goes to the
+escalation list as a planning issue.
 
 ## Modes
 
@@ -29,7 +27,7 @@ The units file names the mode; a person's request can override it.
 Each step ends on its check. Work only inside the run's worktree; leave `git stash` and the main checkout alone.
 
 1. **Read the units file and the run doc it points to.** Check: you can state the base
-   branch (origin's default unless an exception names another), mode, job, each unit's ecosystem and the exact commands of its validation.
+   branch, mode, job, each unit's ecosystem and the exact commands of its validation.
 2. **Make the worktree.** `git fetch origin <base>`, then
    `git worktree add -b chore/deps-<job>-<YYYY-MM-DD> <scratch>/<repo>-<job> origin/<base>`, and install frozen
    on the runtime the project pins, both as the ecosystem reference says (bun: `bun install --frozen-lockfile`). Check: `git status` in the worktree

@@ -6,6 +6,11 @@ User-facing changes to these skills, newest first. Entries marked **Action neede
 
 ## 2026-12-14
 
+- `deps` finds container images named only in CI config (`.github/workflows`, `.gitlab-ci.yml`), so a repo whose images live there gets them surveyed. Detection now lives in one place.
+- `delete-comment` triggers on setting up a comment ratchet, and its done check counts the tests a pass adds.
+- `prove-it` keeps each take's `cut.json` (it named a `marks.json` nothing writes), and every step ends on a done check.
+- `pr` lists its Summary views in one line each and keeps the examples in `references/summary-views.md`, and says what to put in Evidence when there is nothing to run.
+- Shorter descriptions for `deps`, `delete-comment`, `prove-it`, `pr-queue` and `adr-governs`; `pr-queue` no longer fires on a bare "what's next".
 - **Action needed:** the seven `deps-*` skills are now one `deps` skill that detects which ecosystems a repo has and reads only those (#11). Remove the old skills and install the new one:
   ```sh
   npx skills remove -g deps-policy deps-run deps-audit deps-bun deps-go deps-python-uv deps-images
