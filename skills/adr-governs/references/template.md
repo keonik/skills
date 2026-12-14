@@ -1,6 +1,6 @@
 # ADR template
 
-Each ADR is `NNNN-<slug>.md`, numbered with the next free number. `adrs --check` enforces the frontmatter:
+Each ADR is `NNNN-<slug>.md`, numbered with the next free number. Branches written in parallel keep the literal `NNNN-` prefix and are numbered when they merge, so they don't race for the same number; `adrs` reads them either way. `adrs --check` enforces the frontmatter:
 
 ```markdown
 ---

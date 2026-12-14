@@ -99,7 +99,24 @@ ADRs.
 
 ## 6. Report
 
-Commit (one line: scope and counts), push, open the PR. The description carries the ledger summary: counts per
-category, lines removed, the issues filed (as references that don't close them) and ADRs added. Take the counts from the
-ledger, exactly. After opening the PR, post the ledger as a PR comment, split across comments if it is long. Tell the
+Commit (one line: scope and counts), push, open the PR. The description stays short; the ledger comment carries the
+detail. Its Summary is one table and two lines, with counts taken from the ledger exactly:
+
+```markdown
+| Category | Blocks | Went to |
+|---|---|---|
+| Tautology | 103 | deleted |
+| Stale | 7 | deleted |
+| Excuse | 10 | #721 #722 #726 |
+| Decision Record | 108 | 102 ADR · 6 test + ADR |
+
+Lines: source −343 · tests +42 · ADRs +365 · baseline −43 → **net up 21**
+ADRs: new 0011-cron-jobs, 0012-call-review · amended 0001, 0006
+```
+
+Decision Records are split by where each landed (ADR, test, test + ADR, or the issue of an excuse that also recorded a
+constraint). The `Lines:` row is the output of [`scripts/line-delta.sh`](scripts/line-delta.sh) `<base>`; source should
+only go down. Issues are references that don't close them.
+
+After opening the PR, post the ledger as a PR comment, split across comments if it is long. Tell the
 user the same, plus the baseline total before and after.

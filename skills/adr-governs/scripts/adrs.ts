@@ -5,6 +5,7 @@ export type Adr = {
   file: string;
   title: string;
   status?: string;
+  invalid?: string;
   summary?: string;
   governs: string[];
 };
@@ -13,21 +14,23 @@ const ADR_DIR = "docs/adr";
 
 export function readAdr(root: string, file: string): Adr {
   const text = readFileSync(join(root, file), "utf8");
-  const front = text.match(/^---\n([\s\S]*?)\n---\n/);
-  const meta = (front ? Bun.YAML.parse(front[1]) : {}) as Partial<Adr>;
+  const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
   const title = text.match(/^# (.+)$/m)?.[1] ?? file;
-  return {
-    file,
-    title,
-    status: meta.status,
-    summary: meta.summary,
-    governs: Array.isArray(meta.governs) ? meta.governs : [],
-  };
+  let meta: Partial<Adr>;
+  try {
+    meta = (front ? Bun.YAML.parse(front[1]) : {}) as Partial<Adr>;
+  } catch (error) {
+    return { file, title, governs: [], invalid: (error as Error).message };
+  }
+  const governs = meta.governs ?? [];
+  if (!Array.isArray(governs) || governs.some((glob) => typeof glob !== "string"))
+    return { file, title, governs: [], invalid: "governs must be a list of strings" };
+  return { file, title, status: meta.status, summary: meta.summary, governs };
 }
 
 export function loadAdrs(root: string): Adr[] {
   return readdirSync(join(root, ADR_DIR))
-    .filter((name) => /^\d{4}-.+\.md$/.test(name))
+    .filter((name) => /^(\d{4}|NNNN)-.+\.md$/.test(name))
     .toSorted()
     .map((name) => readAdr(root, `${ADR_DIR}/${name}`));
 }
@@ -43,7 +46,15 @@ export function governedFiles(root: string, adr: Adr): string[] {
 
 export function problems(root: string, adrs: Adr[]): string[] {
   const found: string[] = [];
+  const numbers = new Set(adrs.map((adr) => adr.file.match(/\/(\d{4})-/)?.[1]));
   for (const adr of adrs) {
+    if (adr.invalid) {
+      found.push(`${adr.file}: invalid frontmatter: ${adr.invalid}`);
+      continue;
+    }
+    const replacedBy = adr.status?.match(/^superseded by (\d{4})$/)?.[1];
+    if (replacedBy && !numbers.has(replacedBy))
+      found.push(`${adr.file}: superseded by ${replacedBy}, which does not exist`);
     if (!adr.status || !STATUS.test(adr.status)) {
       found.push(`${adr.file}: status must be accepted, retired or "superseded by NNNN"`);
       continue;
@@ -70,12 +81,15 @@ export function governing(root: string, adrs: Adr[], paths: string[]): Adr[] {
 }
 
 function changedFiles(root: string): string[] {
-  const git = (...args: string[]) =>
-    Bun.spawnSync(["git", ...args], { cwd: root })
-      .stdout.toString()
-      .split("\n")
-      .filter(Boolean);
-  const base = git("merge-base", "origin/main", "HEAD")[0] ?? "HEAD";
+  const git = (...args: string[]) => {
+    const run = Bun.spawnSync(["git", ...args], { cwd: root });
+    return run.success ? run.stdout.toString().split("\n").filter(Boolean) : [];
+  };
+  const base = git("merge-base", "origin/main", "HEAD")[0] ?? git("merge-base", "main", "HEAD")[0];
+  if (!base) {
+    console.error("No merge-base with origin/main or main. Run `git fetch origin main`.");
+    process.exit(2);
+  }
   return [
     ...new Set([
       ...git("diff", "--name-only", base),
@@ -105,6 +119,11 @@ if (import.meta.main) {
     args[0] === "--changed"
       ? changedFiles(root)
       : args.map((path) => relative(root, resolve(process.cwd(), path)));
+  const outside = paths.filter((path) => path.startsWith(".."));
+  if (outside.length > 0) {
+    console.error(`Outside the repo: ${outside.join(", ")}`);
+    process.exit(2);
+  }
   if (paths.length === 0) {
     console.error("usage: bun run adrs <path…> | --changed | --check");
     process.exit(2);
