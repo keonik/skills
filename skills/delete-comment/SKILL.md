@@ -99,7 +99,13 @@ ADRs.
 
 ## 6. Report
 
-Commit (one line: scope and counts), push, open the PR. The description carries the ledger summary: counts per
-category, lines removed, the issues filed (as references that don't close them) and ADRs added. Take the counts from the
-ledger, exactly. After opening the PR, post the ledger as a PR comment, split across comments if it is long. Tell the
+Commit (one line: scope and counts), push, open the PR. The description carries the ledger summary, with the counts
+taken from the ledger exactly:
+
+- Counts per category, with Decision Records split by where each landed: test only, ADR only, test and ADR, or issue
+  (an excuse that also recorded a constraint).
+- The line delta from [`scripts/line-delta.sh`](scripts/line-delta.sh) `<base>`: lines added and removed in source,
+  tests, ADRs and the baseline, and whether the repo went up or down in total. Source should only go down; ADRs and
+  tests go up by what the Decision Records cost.
+- The issues filed (as references that don't close them) and the ADRs added. After opening the PR, post the ledger as a PR comment, split across comments if it is long. Tell the
 user the same, plus the baseline total before and after.
