@@ -1,0 +1,32 @@
+# Changelog
+
+User-facing changes to these skills, newest first. Entries marked **Action needed** ask you to run something after `npx skills update -g`.
+
+`npx skills update -g` does not install skills added since your last install, and it keeps skills that were deleted here. Run `npx skills update -g --discover` to pick up new skills.
+
+## 2026-12-14
+
+- **Action needed:** the seven `deps-*` skills are now one `deps` skill that detects which ecosystems a repo has and reads only those (#11). Remove the old skills and install the new one:
+  ```sh
+  npx skills remove -g deps-policy deps-run deps-audit deps-bun deps-go deps-python-uv deps-images
+  npx skills add keonik/skills -g --skill deps
+  ```
+- `adr-governs`: new. ADR frontmatter names the files each decision governs. `adrs <paths>` lists the ADRs to read before a change, and `adrs --check` keeps the globs honest in CI (#13).
+- `delete-comment` sets up the comment ratchet (oxlint/ESLint plugin plus baseline) in a repo that has none, instead of stopping (#13).
+- `delete-comment` proves each reason it deletes landed somewhere: a ledger row can't claim "already in the ADR" without the quote, evidence behind a value counts as a Decision Record, and a comment that contradicts the code is filed as a bug, not recorded as the rule (#12).
+
+## 2026-12-13
+
+- `deps-*`: lessons from real runs and an outside review: overrides across a parent's major, nested overrides that drop a floor, lockfile pairs like `react`/`react-dom`, Bun pinned in a Dockerfile `ARG`, and a thin units file that points at the repo's AGENTS.md (#8, #10).
+- All skills read as generic: "PR" first with GitLab's "MR" as the alias, no personal paths or internal terms (#9).
+- `pr-queue`: new. Survey open PRs across repos, pick a merge order, catch up conflicts and follow merges via `gh` (#7).
+- `prune-branches`: new. Delete merged, closed and gone branches across repos after one reviewed table (#7).
+
+## 2026-12-11
+
+- `prove-it`: new. Record a video proving a change works on the real stack, fix what it exposes, and attach it as PR evidence (#6).
+- `delete-comment` and `pr` credit the work they started from (#3, #4, #5).
+
+## 2026-12-10
+
+- First release: `pr`, `delete-comment` and the `deps-*` skills, generalized for any repo, MIT licensed (#1, #2).
