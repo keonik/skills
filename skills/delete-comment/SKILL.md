@@ -18,8 +18,8 @@ the baseline that fits in one PR (aim for under ~300 comments).
 Branch off a fresh `main` in its own worktree (`chore/delete-comments-<scope>`). Find the repo's ratchet,
 usually named in its AGENTS.md or CLAUDE.md: the lint rule that bans comments, the per-file baseline it reads,
 and the command that regenerates the baseline. Find where ADRs live and copy the shape of an existing one, and
-which issue tracker and CLI the repo uses (`gh`, `glab`). If there is no ratchet yet, stop and ask; building
-one is its own PR.
+which issue tracker and CLI the repo uses (`gh`, `glab`). If there is no ratchet yet, set one up from
+[`references/ratchet.md`](references/ratchet.md) as its own PR, then start the pass from a fresh `main`.
 
 ## 2. List the comments
 
@@ -71,7 +71,8 @@ when every comment in scope has a row.
   line number). Read the existing ADRs first: amend one that covers the area, and drop a comment an ADR
   already records. Put a rejected alternative under Considered Options only when the comment or code names
   it; never invent one. List the files the ADR explains in its frontmatter as repo-relative globs
-  (`governs:`) when the repo uses that convention, and run its check that every glob matches a file.
+  (`governs:`) and run `adrs --check`; the `adr-governs` skill has the template and sets the lookup up in a repo
+  that lacks it.
 - **Tests**: a Decision Record that states an edge case or invariant the code can be made to show (a
   boundary value, an ordering, a refusal, a fallback) gets a test that fails if it breaks, named for the
   reason: `test("a 0-byte photo is a permanent no-photo marker, served as 404")`. Find an existing test
