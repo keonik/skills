@@ -1,34 +1,30 @@
----
-name: deps-audit
-description: Read-only dependency audit of a whole repo across every ecosystem (bun, Go, uv, container images) — advisories with their fix path, outdated packages sorted into deps-policy's PR / planning-issue / deferred buckets, drift and lockfile hygiene, and the validation each fix would need — written up as one report. Use when asked to audit dependencies, check dependency health or security posture, do a dry run of a deps run, or plan an upgrade sweep before changing anything.
----
-
 # Dependency audit
 
-The report side of the deps skills: survey everything, change nothing, and hand back a report someone can act
-on. **deps-policy** supplies the rules (tiers, effort, buckets, fix paths); each ecosystem skill's **Survey**
-section supplies the commands. This skill decides what to survey and what the report says.
+Survey everything, change nothing, and hand back a report someone can act on. policy.md supplies the rules
+(tiers, effort, buckets, fix paths); each ecosystem reference's **Survey** section supplies the commands. This
+file decides what to survey and what the report says.
 
 The audit is **read-only**. Its only writes are a scratch worktree and a frozen install inside it.
 
 ## 1. Pin what you audit
 
 Audit what ships: `git fetch origin <base>`, then a fresh worktree at `origin/<base>`, where `<base>` is the
-branch PRs target (the units file names it; else `main`). Run every later step inside that worktree, on
-the runtime the project pins (each ecosystem skill says how). Install frozen (`bun install --frozen-lockfile`,
+branch PRs target (the units file's exceptions name it; else origin's default branch). Run every later step inside that worktree, on
+the runtime the project pins (each ecosystem reference says how). Install frozen (`bun install --frozen-lockfile`,
 `uv sync --frozen`) so the survey tools see the real tree. You may try a fix there (`bun update <pkg>`) to
 confirm its fix path; reset it afterwards. Done when the report header can name the base branch and commit.
 
 ## 2. List the units
 
-A **unit** is one lockfile or image set, owned by one ecosystem skill. Take them from the project's units file
-when it has one (deps-policy); a tracked lockfile no unit covers is a finding (the units file is stale). Otherwise find them: `git ls-files` for `bun.lock`, `go.mod`, `uv.lock`,
-`Dockerfile*`, compose files and CI `image:` lines. Done when every tracked lockfile and Dockerfile is in a unit or listed as out
+A **unit** is one lockfile or image set, owned by one ecosystem reference. Find them with the router's
+detection: `git ls-files` for `bun.lock`, `go.mod`, `uv.lock`, `Dockerfile*`, compose files and CI `image:`
+lines, at any depth. Drop what the units file's exceptions skip, with its reason; an exception naming a path
+that no longer exists is a finding (the units file is stale). Done when every tracked lockfile and Dockerfile is in a unit or listed as out
 of scope with the reason (fixtures, examples, a vendored tool).
 
 ## 3. Survey each unit
 
-Run the owning skill's Survey section in full: outdated, advisories at every severity, drift (bun), and the
+Run the owning reference's Survey section in full: outdated, advisories at every severity, drift (bun), and the
 image tags and scans (images). Done when every unit has all of them recorded, including an explicit "none".
 
 ## 4. Classify every finding
@@ -50,8 +46,8 @@ Done when every row has a fix path or a tier, effort and bucket. A row with a bl
 - Lockfile hygiene: `bun dedupe --check` (or the ecosystem's equivalent) on the base branch itself.
 - Runtime pin: is the package manager or toolchain version pinned, and where.
 - Images: floating tags, bases past end of life.
-- Validation per unit: what would prove each fix, from the unit's Run and validate steps (a unit naming
-  a step that section lacks is a finding). For bun, `validate.sh --dry-run <every workspace>` lists
+- Validation per unit: what would prove each fix, from the units file's validation (a step it names
+  that the run doc lacks is a finding). For bun, `validate.sh --dry-run <every workspace>` lists
   the checks the repo really has. Flag units with no tests, a suite that hangs or needs a live service, or no lint or
   typecheck, since there a passing gate proves little.
 

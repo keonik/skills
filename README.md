@@ -16,9 +16,6 @@ npx skills update -g
 | `pr-queue` | Work open PRs across repos: survey, merge order, catch up conflicts, follow merges via `gh`. |
 | `prune-branches` | Delete merged, closed and gone branches across repos in one reviewed table. |
 | `delete-comment` | Clear a scope's comments against a repo's comment ratchet. Started from a poteto tweet; see its CREDITS.md. |
-| `deps-policy` | Rules for dependency runs: done bar, validation tiers, PR shape. |
-| `deps-audit` | Read-only dependency report across ecosystems. |
-| `deps-run` | A security or upgrade job from a repo's units file. |
-| `deps-bun`, `deps-go`, `deps-python-uv`, `deps-images` | One per ecosystem. |
+| `deps` | Dependency audits and security or upgrade runs across bun, Go, uv and container images; reads only the ecosystems a repo has. |
 
 MIT. Forked skills credit their authors in their own CREDITS.md.

@@ -1,12 +1,6 @@
----
-name: deps-go
-description: Survey, audit, upgrade and validate Go module dependencies (a go.mod) — go list -m -u, govulncheck at the toolchain that ships, go get and tidy, the go directive and toolchain line, stdlib CVEs, and replace for transitives. Use for any dependency update, CVE fix or upgrade sweep in a Go module. Follow deps-policy for what counts as done and how deep to validate.
----
-
 # Dependencies in a Go module
 
-Mechanics only. **deps-policy** decides scope, tiers and what's done; the project's Run and validate steps
-supply the gate commands (usually `go vet ./... && go test ./...`). Run from the module directory.
+The repo's validation supplies the gate commands (usually `go vet ./... && go test ./...`). Run from the module directory.
 
 ## Survey
 

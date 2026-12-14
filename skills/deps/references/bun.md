@@ -1,12 +1,6 @@
----
-name: deps-bun
-description: Survey, audit, upgrade and validate dependencies in a bun project or bun workspace monorepo (a bun.lock at the root) — outdated and drift surveys across every workspace, bun audit, catalog and overrides mechanics, minimumReleaseAge, patchedDependencies, bun.lock merge conflicts, and a done-gate that compares tests with main. Use for any dependency update, CVE fix or upgrade sweep in a bun repo; not for npm/pnpm/yarn lockfiles. Follow deps-policy for what counts as done and how deep to validate.
----
-
 # Dependencies in a bun project
 
-Mechanics only. **deps-policy** decides scope, tiers and what's done; the project's Run and validate steps
-supply the gate commands. Run everything from the repo root.
+The repo's validation supplies the gate commands. Run everything from the repo root.
 
 ## Use the project's Bun, not yours
 
@@ -52,7 +46,7 @@ Bun that reads it. A version the pinned Bun didn't write means the run used the 
   their own copy; a flat override moves every copy (`bun why <dep>` lists them). Scoping a key that already
   holds a version replaces it: `"svgo": "^4.0.2"` becomes `"svgo": {".": "^4.0.2", "<dep>": "<ver>"}`. An
   override across the parent's declared range (e.g. katex 0.18 under a parent that allows ^0.16) is a risk:
-  prefer the parent's next version that allows it, even if that's a major; else prove it by deps-policy's
+  prefer the parent's next version that allows it, even if that's a major; else prove it by policy.md's
   **Overrides** rule. Never let an override move a copy down a major (nanoid 4 → 3): target the fixed release
   on or above that copy's line.
 - Then `bun install && bun dedupe`, and check `bun dedupe --check` and `bun install --frozen-lockfile`. If main
@@ -79,13 +73,13 @@ target a branch other than `main`; `sync-main.sh` reads it too; `--dry-run` prin
 - The project's own format check, lint and typecheck: a script by its usual name (`format:check`, `lint`,
   `typecheck`…), else the tool its config names (Biome, ESLint, oxfmt, oxlint), else `bun fmt --check`, `oxlint` and
   `bun check`. Format is checked on changed files only, never written.
-- Then each `--gate` (build and the like, from Run and validate), `bun dedupe --check` and a frozen install.
+- Then each `--gate` (build and the like, from the repo's validation), `bun dedupe --check` and a frozen install.
   A gate that fails on the base branch too is a warning, not a failure.
 - Then the tests of each named dir, on this branch and on `origin/main` in a scratch worktree (cached per main
   commit). Failures are compared by name, from JUnit reports.
 
 It refuses to run with a root `.env`: bun loads it into every test process, so the baseline would test
-different code. Tier 2 and 3 checks are project-specific (Run and validate holds them).
+different code. Tier 2 and 3 checks are project-specific (the repo's validation holds them).
 
 ## Lockfile conflicts
 

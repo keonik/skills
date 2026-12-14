@@ -1,12 +1,6 @@
----
-name: deps-python-uv
-description: Survey, audit, upgrade and validate Python dependencies managed by uv (a pyproject.toml with a uv.lock) — selective uv lock upgrades, upper bounds below the next major, constraint-dependencies for transitives, pip-audit on the exported lock, and frozen installs in images. Use for any dependency update, CVE fix or upgrade sweep in a uv project; not for pip-tools, Poetry or requirements.txt. Follow deps-policy for what counts as done and how deep to validate.
----
-
 # Dependencies in a uv project
 
-Mechanics only. **deps-policy** decides scope, tiers and what's done; the project's Run and validate steps
-supply the gate commands (often `uv run ruff check . && uv run mypy . && uv run pytest`). Run from the project directory.
+The repo's validation supplies the gate commands (often `uv run ruff check . && uv run mypy . && uv run pytest`). Run from the project directory.
 
 ## Survey
 
@@ -27,7 +21,7 @@ supply the gate commands (often `uv run ruff check . && uv run mypy . && uv run 
 - Raise the floor to the version you lock, so a re-lock can't fall back.
 - **Transitive** pinned by a parent: `[tool.uv] constraint-dependencies = ["pkg>=fixed"]`, and name the parent
   in the PR. Prefer the parent's next release that allows the fix. A constraint stays inside the parent's range;
-  forcing past it takes `override-dependencies`, which needs deps-policy's **Overrides** proof.
+  forcing past it takes `override-dependencies`, which needs policy.md's **Overrides** proof.
 - `uv lock --check` afterwards: the lock must match `pyproject.toml`.
 - Images should install with `uv sync --frozen`, so the lock, not the ranges, decides what ships.
 
