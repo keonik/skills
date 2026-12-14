@@ -1,3 +1,10 @@
+---
+type: problem
+summary: What npx skills update misses, and how renames and removals reach users.
+status: active
+date: 2026-12-14
+---
+
 # Recurring problem: install and update gaps
 
 What users have of these skills depends on how they installed them, and `npx skills update` doesn't converge on what the repo holds.

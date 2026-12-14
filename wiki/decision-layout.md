@@ -1,3 +1,10 @@
+---
+type: decision
+summary: One folder per skill under skills/, generic public wording, and a changelog line per change.
+status: active
+date: 2026-12-14
+---
+
 # Decision: repo layout and the public rule
 
 As of 2026-12-14 (`keonik/skills@bc74145`):

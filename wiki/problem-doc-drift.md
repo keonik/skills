@@ -1,3 +1,10 @@
+---
+type: problem
+summary: Where AGENTS.md, CHANGELOG.md and PR titles disagreed with the history on 2026-12-14.
+status: active
+date: 2026-12-14
+---
+
 # Recurring problem: doc drift
 
 Found 2026-12-14 at `keonik/skills@bc74145`. Fix one when you touch it, then strike it here with a dated note.

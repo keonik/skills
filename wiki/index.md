@@ -17,9 +17,4 @@ Agent memory for this repo: short, interlinked pages that future sessions read b
 
 ## Conventions
 
-- One page per thing: a decision, a recurring problem or a skill. Link related pages.
-- Cite sources (PRs, `CHANGELOG.md`, a skill's files); don't copy them.
-- Date every claim and cite `keonik/skills@<sha>` for claims about files. Never write a bare "currently".
-- When something changes, add a new dated claim and mark the old one _superseded_. Leave the old text as written.
-- Public repo: nothing personal or host-specific (`AGENTS.md`).
-- Never put a `SKILL.md` under `wiki/`: the installer would offer the folder as a skill.
+Pages follow the `wiki` skill. Cite files as `keonik/skills@<sha>`. Never put a `SKILL.md` under `wiki/`: the installer would offer the folder as a skill.
