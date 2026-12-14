@@ -6,6 +6,7 @@ User-facing changes to these skills, newest first. Entries marked **Action neede
 
 ## 2026-12-14
 
+- `delete-comment` works in any repo. JavaScript and TypeScript repos run the comment rule on oxlint next to whatever they lint with (Biome, ESLint or nothing). Every other language gets `scripts/comments.sh`, a bash ratchet on ast-grep and jq for Go, Python, Rust, Swift, bash and JS/TS, with an optional pre-commit hook.
 - Fixed the advice for getting new skills: `npx skills update -g --discover` adds nothing to a global install. Re-run `npx skills add keonik/skills -g` instead.
 - **Action needed:** `deps` is renamed `dependencies`, and covers GitHub Actions: it pins every `uses:` to a commit SHA with the tag as a comment, moves actions within their major, checks the actions advisory database, and flags `docker://` and reusable-workflow refs (#17). Swap the skill:
   ```sh

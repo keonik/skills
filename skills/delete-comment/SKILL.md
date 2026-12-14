@@ -25,7 +25,7 @@ you can name the lint rule, the baseline file, its regenerate command, the ADR f
 ## 2. List the comments
 
 Run the comment rule over the scope with the baseline switched off, in machine-readable output, and keep only
-its diagnostics. Tool directives (`oxlint-disable … -- reason`, `eslint-disable`, `@ts-expect-error`,
+its diagnostics (`scripts/comments.sh list` with the bash ratchet). Tool directives (`oxlint-disable … -- reason`, `eslint-disable`, `biome-ignore`, `@ts-expect-error`,
 `/// <reference>`, semgrep `ruleid:`/`ok:`, `#__PURE__`) stay; if the rule doesn't already skip them, drop
 them from the list. Done when you have file, line and text
 for every comment in scope.
