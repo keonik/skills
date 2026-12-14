@@ -21,7 +21,7 @@ write("wiki/decision-hosting-v2.md", page("decision", "active"));
 write("wiki/knowledge-map.md", "# Map\n\nSee [hosting](decision-hosting-v2.md).\n");
 write(
   "wiki/index.md",
-  "# Index\n\n- [map](knowledge-map.md)\n- [paywall](decision-paywall.md)\n- [hosting](decision-hosting.md)\n- [hosting v2](decision-hosting-v2.md)\n",
+  "# Index\n\n- [map](knowledge-map.md)\n- [paywall](./decision-paywall.md#why)\n- [hosting](decision-hosting.md)\n- [hosting v2](decision-hosting-v2.md)\n",
 );
 
 test("a sound wiki passes, superseded by a page or an ADR that exists", () => {
@@ -29,16 +29,22 @@ test("a sound wiki passes, superseded by a page or an ADR that exists", () => {
 });
 
 test("the lint names a page with bad frontmatter, a page missing from the index, and a dead link or supersession", () => {
-  write("wiki/problem-drift.md", "# No frontmatter\n\nSee [gone](gone.md).\n");
+  write("wiki/problem-drift.md", "---\n# only a comment\n---\n\nSee [gone](gone.md).\n");
   write("wiki/playbook-seed.md", page("decision", "superseded by ADR 0009"));
-  expect(problems(root)).toEqual(
-    expect.arrayContaining([
+  write("wiki/subsystem-sync.md", page("subsystem", "active").replace("2026-12-14", "last week"));
+  expect(problems(root).toSorted()).toEqual(
+    [
       "wiki/problem-drift.md: not listed in index.md",
       "wiki/problem-drift.md: links gone.md, which does not exist",
       "wiki/problem-drift.md: type must be one of decision, problem, subsystem, playbook, preference",
       "wiki/problem-drift.md: no summary",
       "wiki/playbook-seed.md: filename must start with \"decision-\"",
       "wiki/playbook-seed.md: superseded by ADR 0009, which does not exist",
-    ]),
+      "wiki/playbook-seed.md: not listed in index.md",
+      "wiki/problem-drift.md: date must be YYYY-MM-DD",
+      "wiki/problem-drift.md: status must be active, retired or \"superseded by <page or ADR NNNN>\"",
+      "wiki/subsystem-sync.md: not listed in index.md",
+      "wiki/subsystem-sync.md: date must be YYYY-MM-DD",
+    ].toSorted(),
   );
 });

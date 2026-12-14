@@ -74,9 +74,8 @@ when every comment in scope has a row.
   it; never invent one. List the files the ADR explains in its frontmatter as repo-relative globs
   (`governs:`) and run `adrs --check`; the `adr-governs` skill has the template and sets the lookup up in a repo
   that lacks it.
-- **Wiki decisions**: a Decision Record that fails the ADR bar (hard to reverse, surprising without context, a
-  real trade-off; the `domain-modeling` skill) goes in the repo's `wiki/decision-*.md` instead, one page per area
-  in the `wiki` skill's format, creating `wiki/` with its `index.md` if the repo has none.
+- **Wiki decisions**: a Decision Record below the ADR bar goes in the repo's `wiki/decision-*.md` instead; the
+  `wiki` skill has the bar, the page format and how to start a `wiki/` the repo lacks.
 - **Tests**: a Decision Record that states an edge case or invariant the code can be made to show (a
   boundary value, an ordering, a refusal, a fallback) gets a test that fails if it breaks, named for the
   reason: `test("a 0-byte photo is a permanent no-photo marker, served as 404")`. Find an existing test

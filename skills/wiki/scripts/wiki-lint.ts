@@ -3,27 +3,30 @@ import { join } from "node:path";
 
 const TYPES = ["decision", "problem", "subsystem", "playbook", "preference"];
 const UNTYPED = ["index.md", "knowledge-map.md"];
-const STATUS = /^(active|retired|superseded by (ADR (\d{4})|\S+))$/;
+const ADR_DIR = "docs/adr";
+const STATUS = /^(active|retired|superseded by (ADR (?<adr>\d{4})|(?<page>\S+)))$/;
+const LINK = /\]\((?:\.\/)?([^)#:\s]+\.md)(?:#[^)]*)?\)/g;
 
 export function problems(root: string, wiki = "wiki"): string[] {
   const dir = join(root, wiki);
+  if (!existsSync(dir)) return [`${wiki}/: missing`];
   const pages = readdirSync(dir).filter((name) => name.endsWith(".md"));
   const found: string[] = [];
-  const index = pages.includes("index.md") ? readFileSync(join(dir, "index.md"), "utf8") : "";
-  if (!index) found.push(`${wiki}/index.md: missing`);
+  if (!pages.includes("index.md")) found.push(`${wiki}/index.md: missing`);
+  const listed = new Set(pages.includes("index.md") ? links(readFileSync(join(dir, "index.md"), "utf8")) : []);
 
   for (const page of pages) {
     const text = readFileSync(join(dir, page), "utf8");
     const at = `${wiki}/${page}`;
-    if (page !== "index.md" && !index.includes(`](${page})`)) found.push(`${at}: not listed in index.md`);
-    for (const [, link] of text.matchAll(/\]\(([^)#:\s]+\.md)(#[^)]*)?\)/g))
+    if (page !== "index.md" && !listed.has(page)) found.push(`${at}: not listed in index.md`);
+    for (const link of links(text))
       if (!existsSync(join(dir, link))) found.push(`${at}: links ${link}, which does not exist`);
     if (UNTYPED.includes(page)) continue;
 
     const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
     let meta: Record<string, unknown>;
     try {
-      meta = front ? Bun.YAML.parse(front[1]) as Record<string, unknown> : {};
+      meta = ((front && Bun.YAML.parse(front[1])) ?? {}) as Record<string, unknown>;
     } catch (error) {
       found.push(`${at}: invalid frontmatter: ${(error as Error).message}`);
       continue;
@@ -38,15 +41,19 @@ export function problems(root: string, wiki = "wiki"): string[] {
       found.push(`${at}: status must be active, retired or "superseded by <page or ADR NNNN>"`);
       continue;
     }
-    const [, , target, adr] = status;
+    const { adr, page: target } = status.groups ?? {};
     if (adr) {
-      const adrDir = join(root, "docs/adr");
+      const adrDir = join(root, ADR_DIR);
       if (!existsSync(adrDir) || !readdirSync(adrDir).some((name) => name.startsWith(`${adr}-`)))
         found.push(`${at}: superseded by ADR ${adr}, which does not exist`);
     } else if (target && !existsSync(join(dir, target.endsWith(".md") ? target : `${target}.md`)))
       found.push(`${at}: superseded by ${target}, which does not exist`);
   }
   return found;
+}
+
+function links(text: string): string[] {
+  return [...text.matchAll(LINK)].map((match) => match[1]);
 }
 
 if (import.meta.main) {

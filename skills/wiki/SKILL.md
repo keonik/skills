@@ -48,7 +48,8 @@ links to it. When a `decision-*` page grows into an ADR, write the ADR and set t
 - **History, not present.** Write "as of 2026-12-14 at `owner/repo@abc1234`", never a bare "currently".
 - **Supersede.** When something changes, add a new dated claim and mark the old one superseded, leaving its text as
   written. A whole page replaced gets `status: superseded by <page>`.
-- **Cite sources** (issues, PRs, commits, transcripts, docs) by link or number; copy none of them in.
+- **Cite sources** (issues, PRs, commits, transcripts, docs) by link or number, and leave their text where it is. A
+  closed issue with no linked PR can only be cited by its number.
 - **Doc drift** goes in `problem-doc-drift.md`: a table of doc, what it says, what the code or history says. Fix
   the doc in its own change and strike the row with a dated note.
 - **Public repos** hold only what is fit for the public: no personal names, hostnames, private repo names or
@@ -71,7 +72,7 @@ isn't `wiki`):
 bun <this skill>/scripts/wiki-lint.ts [wiki]
 ```
 
-It checks that every page but `index.md` and `knowledge-map.md` has the frontmatter with a filename matching its
-type, that `index.md` lists every page, that every relative `.md` link resolves, and that each `superseded by`
-names a page or a `docs/adr/NNNN-*.md` that exists. Done when it prints `wiki ok`. Then read the pages it can't
-judge: a bare "currently", an undated claim, code claims without a sha, an ADR restated instead of linked.
+It checks the frontmatter and filename prefix, that `index.md` lists every page (so none is an orphan), that every
+relative `.md` link resolves, and that each `superseded by` names a page or a `docs/adr/NNNN-*.md` that exists
+(change `ADR_DIR` for ADRs kept elsewhere). Done when it prints `wiki ok`. Then read for what it can't judge: a bare
+"currently", an undated claim, a code claim without a sha, an ADR restated instead of linked.
