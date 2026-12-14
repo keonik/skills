@@ -18,20 +18,24 @@ write("docs/adr/0007-paywall.md", "");
 write("wiki/decision-paywall.md", page("decision", "superseded by ADR 0007"));
 write("wiki/decision-hosting.md", page("decision", "superseded by decision-hosting-v2"));
 write("wiki/decision-hosting-v2.md", page("decision", "active"));
+write("wiki/decision-review.md", page("decision", "superseded by the code-review skill"));
+write("wiki/decision-docs.md", page("decision", "superseded by https://example.com/docs"));
 write("wiki/knowledge-map.md", "# Map\n\nSee [hosting](decision-hosting-v2.md).\n");
 write(
   "wiki/index.md",
-  "# Index\n\n- [map](knowledge-map.md)\n- [paywall](./decision-paywall.md#why)\n- [hosting](decision-hosting.md)\n- [hosting v2](decision-hosting-v2.md)\n",
+  "# Index\n\n- [map](knowledge-map.md)\n- [paywall](./decision-paywall.md#why)\n- [hosting](decision-hosting.md)\n- [hosting v2](decision-hosting-v2.md)\n- [review](decision-review.md)\n- [docs](decision-docs.md)\n",
 );
 
-test("a sound wiki passes, superseded by a page or an ADR that exists", () => {
+test("a sound wiki passes, superseded by a page or ADR that exists, a skill or a URL", () => {
   expect(problems(root)).toEqual([]);
 });
 
-test("the lint names a page with bad frontmatter, a page missing from the index, and a dead link or supersession", () => {
+test("the lint names a page with bad frontmatter, a page missing from the index or in a subfolder, and a dead link or supersession", () => {
   write("wiki/problem-drift.md", "---\n# only a comment\n---\n\nSee [gone](gone.md).\n");
   write("wiki/playbook-seed.md", page("decision", "superseded by ADR 0009"));
   write("wiki/subsystem-sync.md", page("subsystem", "active").replace("2026-12-14", "last week"));
+  write("wiki/decision-cdn.md", page("decision", "superseded by decision-cdn-v2"));
+  write("wiki/old/decision-nested.md", page("decision", "active"));
   expect(problems(root).toSorted()).toEqual(
     [
       "wiki/problem-drift.md: not listed in index.md",
@@ -42,9 +46,12 @@ test("the lint names a page with bad frontmatter, a page missing from the index,
       "wiki/playbook-seed.md: superseded by ADR 0009, which does not exist",
       "wiki/playbook-seed.md: not listed in index.md",
       "wiki/problem-drift.md: date must be YYYY-MM-DD",
-      "wiki/problem-drift.md: status must be active, retired or \"superseded by <page or ADR NNNN>\"",
+      "wiki/problem-drift.md: status must be active, retired or \"superseded by <target>\"",
       "wiki/subsystem-sync.md: not listed in index.md",
       "wiki/subsystem-sync.md: date must be YYYY-MM-DD",
+      "wiki/decision-cdn.md: not listed in index.md",
+      "wiki/decision-cdn.md: superseded by decision-cdn-v2, which does not exist",
+      "wiki/old/decision-nested.md: pages sit flat in wiki/",
     ].toSorted(),
   );
 });

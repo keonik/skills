@@ -6,7 +6,7 @@ User-facing changes to these skills, newest first. Entries marked **Action neede
 
 ## 2026-12-14
 
-- `wiki`: new. Conventions for a repo's `wiki/`: typed pages with ADR-style frontmatter, dated and sourced claims, how to seed one, and `wiki-lint.ts` to check frontmatter, the index and links (#20).
+- `wiki`: new. Conventions for a repo's `wiki/`: typed pages with ADR-style frontmatter, dated and sourced claims, how to seed one, and `wiki-lint.ts` to check frontmatter, the index, links and that pages sit flat in `wiki/` (#20).
 - `delete-comment` files a Decision Record below the ADR bar as a `wiki/decision-*.md` page instead of an ADR (#20).
 - Fixed the advice for getting new skills: `npx skills update -g --discover` adds nothing to a global install. Re-run `npx skills add keonik/skills -g` instead.
 - **Action needed:** `deps` is renamed `dependencies`, and covers GitHub Actions: it pins every `uses:` to a commit SHA with the tag as a comment, moves actions within their major, checks the actions advisory database, and flags `docker://` and reusable-workflow refs (#17). Swap the skill:

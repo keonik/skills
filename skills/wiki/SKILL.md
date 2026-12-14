@@ -11,23 +11,27 @@ with sources, superseded rather than rewritten.
 
 ## Pages
 
-`index.md` lists every page with a link and its one-line summary, grouped by type. `knowledge-map.md` says which
-existing doc, ADR, skill, PR or issue answers which question; it points, never restates. Every other page is one
-thing, named `<type>-<slug>.md` (`decision-paywall.md`), and opens with:
+Pages sit flat in `wiki/`. `index.md` lists every page as a link followed by its `summary`, grouped by type, and
+may open with a "Start here" group. The repo's own wiki rules go in an `## Conventions` section of `index.md`; there
+is no `conventions.md` page. `knowledge-map.md` says which existing doc, ADR, skill, PR or issue answers which
+question; it points, never restates, and a repo with no docs, ADRs or skills to point at skips it. Every other page
+is one thing, named `<type>-<slug>.md` (`decision-paywall.md`), and opens with:
 
 ```yaml
 ---
 type: decision # decision | problem | subsystem | playbook | preference
-summary: One sentence, enough to tell if it matters for your change.
-status: active # active | superseded by <page or ADR NNNN> | retired
-date: YYYY-MM-DD # when the page was written
+summary: "Hosting: Cloudflare Workers, for the free egress."
+status: active # active | superseded by <page, ADR NNNN, skill or URL> | retired
+date: YYYY-MM-DD # when the page was first written; claims inside carry their own dates
 ---
 ```
+
+Quote `summary`, as above, when it contains `: ` or starts with a backtick, `@` or another YAML-special character.
 
 | Type | Holds |
 | --- | --- |
 | `decision` | A choice and its reason, below the ADR bar or not about code: hosting, process, tooling, cross-repo. |
-| `problem` | Something that keeps going wrong: each occurrence dated, with its fix or workaround. |
+| `problem` | Something that recurs: each occurrence dated, with its fix or workaround. A standing list of hazards or setup steps is a `playbook`; how a part works is a `subsystem`. |
 | `subsystem` | How a part of the system fits together, where no doc already says it. |
 | `playbook` | Steps that worked for a recurring task, and the lessons from running them. |
 | `preference` | How a person likes things done. Only in a personal or home wiki. |
@@ -40,7 +44,8 @@ A decision that is hard to reverse, surprising without context and the result of
 `domain-modeling` skill's ADR bar) is about code and goes in an ADR, found through `adrs <paths>` (the
 `adr-governs` skill). Everything else is a `decision-*` page. The wiki never restates an ADR; `knowledge-map.md`
 links to it. When a `decision-*` page grows into an ADR, write the ADR and set the page's status to
-`superseded by ADR NNNN`.
+`superseded by ADR NNNN`, keeping the history the ADR leaves out. A page with nothing beyond an ADR (one the ADR
+fully covers, or one that only records why the ADR was retired) is deleted, and `knowledge-map.md` links the ADR.
 
 ## Writing a page
 
@@ -52,12 +57,13 @@ links to it. When a `decision-*` page grows into an ADR, write the ADR and set t
   closed issue with no linked PR can only be cited by its number.
 - **Doc drift** goes in `problem-doc-drift.md`: a table of doc, what it says, what the code or history says. Fix
   the doc in its own change and strike the row with a dated note.
-- **Public repos** hold only what is fit for the public: no personal names, hostnames, private repo names or
-  secrets. Follow the repo's own naming rules in the wiki too.
+- **No secrets**, keys, tokens or `.env` values in any wiki. **Public repos** also leave out personal names,
+  hostnames and private repo names. Follow the repo's own naming rules in the wiki too.
+- **Work tracking** (rollouts, to-do lists) goes in GitHub issues; the wiki records what happened and why.
 - **Link related pages**, and add the page to `index.md` in the same change.
 
-A repo with no `wiki/` gets one when its first page is filed: create `index.md` with a one-line purpose and a
-heading per type in use.
+A repo with no `wiki/` gets one when its first page is filed: create `index.md` with a one-line purpose that links
+this skill as `https://github.com/keonik/skills/blob/main/skills/wiki/SKILL.md`, and a heading per type in use.
 
 ## Seeding
 
@@ -72,7 +78,8 @@ isn't `wiki`):
 bun <this skill>/scripts/wiki-lint.ts [wiki]
 ```
 
-It checks the frontmatter and filename prefix, that `index.md` lists every page (so none is an orphan), that every
-relative `.md` link resolves, and that each `superseded by` names a page or a `docs/adr/NNNN-*.md` that exists
-(change `ADR_DIR` for ADRs kept elsewhere). Done when it prints `wiki ok`. Then read for what it can't judge: a bare
-"currently", an undated claim, a code claim without a sha, an ADR restated instead of linked.
+It checks the frontmatter and filename prefix, that no page sits in a subfolder, that `index.md` lists every page
+(so none is an orphan), that every relative `.md` link resolves (it ignores links containing `:`, such as URLs), and
+that a `superseded by` page or `docs/adr/NNNN-*.md` exists (change `ADR_DIR` for ADRs kept elsewhere); any other
+target, such as a skill or a URL, is taken as written. Done when it prints `wiki ok`. Then read for what it can't
+judge: a bare "currently", an undated claim, a code claim without a sha, an ADR restated instead of linked.

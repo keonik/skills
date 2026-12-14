@@ -1,17 +1,19 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 
 const TYPES = ["decision", "problem", "subsystem", "playbook", "preference"];
 const UNTYPED = ["index.md", "knowledge-map.md"];
 const ADR_DIR = "docs/adr";
-const STATUS = /^(active|retired|superseded by (ADR (?<adr>\d{4})|(?<page>\S+)))$/;
+const STATUS = /^(active|retired|superseded by (?<target>.+))$/;
+const PAGE = new RegExp(`^(${TYPES.join("|")})-[^\\s:#]+$|^[^\\s:#]+\\.md$`);
 const LINK = /\]\((?:\.\/)?([^)#:\s]+\.md)(?:#[^)]*)?\)/g;
 
 export function problems(root: string, wiki = "wiki"): string[] {
   const dir = join(root, wiki);
   if (!existsSync(dir)) return [`${wiki}/: missing`];
-  const pages = readdirSync(dir).filter((name) => name.endsWith(".md"));
-  const found: string[] = [];
+  const all = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".md"));
+  const pages = all.filter((name) => !name.includes(sep));
+  const found = all.filter((name) => name.includes(sep)).map((name) => `${wiki}/${name}: pages sit flat in ${wiki}/`);
   if (!pages.includes("index.md")) found.push(`${wiki}/index.md: missing`);
   const listed = new Set(pages.includes("index.md") ? links(readFileSync(join(dir, "index.md"), "utf8")) : []);
 
@@ -38,15 +40,16 @@ export function problems(root: string, wiki = "wiki"): string[] {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(meta.date ?? ""))) found.push(`${at}: date must be YYYY-MM-DD`);
     const status = String(meta.status ?? "").match(STATUS);
     if (!status) {
-      found.push(`${at}: status must be active, retired or "superseded by <page or ADR NNNN>"`);
+      found.push(`${at}: status must be active, retired or "superseded by <target>"`);
       continue;
     }
-    const { adr, page: target } = status.groups ?? {};
+    const target = status.groups?.target ?? "";
+    const adr = target.match(/^ADR (\d{4})$/)?.[1];
     if (adr) {
       const adrDir = join(root, ADR_DIR);
       if (!existsSync(adrDir) || !readdirSync(adrDir).some((name) => name.startsWith(`${adr}-`)))
         found.push(`${at}: superseded by ADR ${adr}, which does not exist`);
-    } else if (target && !existsSync(join(dir, target.endsWith(".md") ? target : `${target}.md`)))
+    } else if (PAGE.test(target) && !existsSync(join(dir, target.endsWith(".md") ? target : `${target}.md`)))
       found.push(`${at}: superseded by ${target}, which does not exist`);
   }
   return found;
