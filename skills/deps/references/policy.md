@@ -6,8 +6,8 @@ image) always come from the repo: the units file's validation, or the run doc it
 
 ## Two jobs, no overlap
 
-- **Security run** (daily): every advisory, at any severity, with a published fix ends up in an open PR (an MR on GitLab; "PR" below means either).
-- **Upgrade run** (weekly, after that day's security run): everything else. It skips anything an open
+- **Security run** (typically daily): every advisory, at any severity, with a published fix ends up in an open PR (an MR on GitLab; "PR" below means either).
+- **Upgrade run** (typically weekly, after that day's security run): everything else. It skips anything an open
   security PR already moves.
 
 ## Done

@@ -1,6 +1,6 @@
 ---
 name: delete-comment
-description: Pay down a repo's comment ratchet — sort every comment in a scope into Tautology, Stale, Excuse or Decision Record, delete it, file an issue for each excuse, move each decision into an ADR, then lock the lower count into the baseline. Use when the user says "/delete-comment", "delete comments", "burn down comments", "pay down the comment baseline", or names a file or folder whose comments to clear.
+description: Pay down a repo's comment ratchet, sorting each comment in a scope into Tautology, Stale, Excuse or Decision Record and deleting it, or set the ratchet up where a repo has none. Use when asked to delete or burn down comments, to clear a named file or folder's comments, or to add a comment ratchet.
 ---
 
 # Delete comments
@@ -19,7 +19,8 @@ Branch off a fresh `main` in its own worktree (`chore/delete-comments-<scope>`).
 usually named in its AGENTS.md or CLAUDE.md: the lint rule that bans comments, the per-file baseline it reads,
 and the command that regenerates the baseline. Find where ADRs live and copy the shape of an existing one, and
 which issue tracker and CLI the repo uses (`gh`, `glab`). If there is no ratchet yet, set one up from
-[`references/ratchet.md`](references/ratchet.md) as its own PR, then start the pass from a fresh `main`.
+[`references/ratchet.md`](references/ratchet.md) as its own PR, then start the pass from a fresh `main`. Done when
+you can name the lint rule, the baseline file, its regenerate command, the ADR folder and the issue CLI.
 
 ## 2. List the comments
 
@@ -94,8 +95,8 @@ when every comment in scope has a row.
 5. Walk the ledger: open the destination of every Decision Record row and hold it against the deleted comment's
    own text. Every condition it stated (each "or", "unless" and limit) is in the destination.
 
-Done when lint, type-check and tests pass and `git diff --stat` shows only deletions outside the baseline and
-ADRs.
+Done when lint, type-check and tests pass and `git diff --stat` shows only deletions outside the baseline,
+ADRs and new tests.
 
 ## 6. Report
 

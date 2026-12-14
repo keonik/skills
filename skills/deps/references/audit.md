@@ -9,16 +9,15 @@ The audit is **read-only**. Its only writes are a scratch worktree and a frozen 
 ## 1. Pin what you audit
 
 Audit what ships: `git fetch origin <base>`, then a fresh worktree at `origin/<base>`, where `<base>` is the
-branch PRs target (the units file's exceptions name it; else origin's default branch). Run every later step inside that worktree, on
+branch PRs target (SKILL.md step 4). Run every later step inside that worktree, on
 the runtime the project pins (each ecosystem reference says how). Install frozen (`bun install --frozen-lockfile`,
 `uv sync --frozen`) so the survey tools see the real tree. You may try a fix there (`bun update <pkg>`) to
 confirm its fix path; reset it afterwards. Done when the report header can name the base branch and commit.
 
 ## 2. List the units
 
-A **unit** is one lockfile or image set, owned by one ecosystem reference. Find them with the router's
-detection: `git ls-files` for `bun.lock`, `go.mod`, `uv.lock`, `Dockerfile*`, compose files and CI `image:`
-lines, at any depth. Drop what the units file's exceptions skip, with its reason; an exception naming a path
+A **unit** is one lockfile or image set, owned by one ecosystem reference. Find them with SKILL.md step 1.
+Drop what the units file's exceptions skip, with its reason; an exception naming a path
 that no longer exists is a finding (the units file is stale). Done when every tracked lockfile and Dockerfile is in a unit or listed as out
 of scope with the reason (fixtures, examples, a vendored tool).
 
