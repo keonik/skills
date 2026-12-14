@@ -38,9 +38,25 @@ test("the check passes a sound set and names a glob that matches nothing or a mi
   expect(problems(root, loadAdrs(root))).toEqual([]);
   write("docs/adr/0004-moved.md", adr('status: accepted\ngoverns:\n  - "server/src/gone.ts"'));
   write("docs/adr/0005-vague.md", adr("status: proposed"));
+  write("docs/adr/0006-broken.md", adr("status: [accepted"));
+  write("docs/adr/0007-stray.md", adr("status: superseded by 0099"));
+  write(
+    "docs/adr/0008-scalar.md",
+    adr("status: accepted\nsummary: S.\ngoverns: server/src/lib/sms.ts"),
+  );
+  write(
+    "docs/adr/NNNN-crlf.md",
+    adr('status: accepted\nsummary: S.\ngoverns:\n  - "server/src/lib/sms.ts"').replaceAll(
+      "\n",
+      "\r\n",
+    ),
+  );
   expect(problems(root, loadAdrs(root))).toEqual([
     "docs/adr/0004-moved.md: no summary",
     'docs/adr/0004-moved.md: governs "server/src/gone.ts" matches no file',
     'docs/adr/0005-vague.md: status must be accepted, retired or "superseded by NNNN"',
+    expect.stringMatching(/^docs\/adr\/0006-broken\.md: invalid frontmatter: /),
+    "docs/adr/0007-stray.md: superseded by 0099, which does not exist",
+    "docs/adr/0008-scalar.md: invalid frontmatter: governs must be a list of strings",
   ]);
 });
