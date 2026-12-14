@@ -1,6 +1,6 @@
 ---
-name: deps
-description: Audit, fix advisories in, or upgrade the dependencies and base images of a bun, Go, uv or container-image repo, from a one-off bump or read-only report to a scheduled security or upgrade run that ends in one PR.
+name: dependencies
+description: Audit, fix advisories in, pin or upgrade the dependencies, base images and GitHub Actions of a bun, Go, uv, container-image or Actions repo, from a one-off bump or read-only report to a scheduled security or upgrade run that ends in one PR.
 ---
 
 # Dependencies
@@ -12,7 +12,7 @@ One skill for every ecosystem. Read only what this repo needs. Paths below are r
 From the repo root, one listing finds them all, at any depth (a workspace, a second Dockerfile):
 
 ```sh
-git ls-files | grep -E '(^|/)(go\.mod|bun\.lock|uv\.lock|[^/]*Dockerfile[^/]*|compose[^/]*\.ya?ml|docker-compose[^/]*\.ya?ml)$'
+git ls-files | grep -E '(^|/)(go\.mod|bun\.lock|uv\.lock|[^/]*Dockerfile[^/]*|compose[^/]*\.ya?ml|docker-compose[^/]*\.ya?ml|\.github/workflows/[^/]+\.ya?ml|action\.ya?ml)$'
 git grep -lE '^[[:space:]]*(image|container):' -- .github/workflows .gitlab-ci.yml
 ```
 
@@ -22,6 +22,7 @@ git grep -lE '^[[:space:]]*(image|container):' -- .github/workflows .gitlab-ci.y
 | `bun.lock` | `references/bun.md` |
 | `uv.lock` | `references/python-uv.md` |
 | `*Dockerfile*`, `*compose*.y*ml`, CI config with `image:` | `references/images.md` |
+| `.github/workflows/*.y*ml`, `action.y*ml` | `references/actions.md` |
 
 Each marker's folder is one **unit**. Read each matched reference once, however many units share it. Check:
 every listed path is a unit or an exception from the units file.

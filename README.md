@@ -19,6 +19,6 @@ npx skills update -g --discover
 | `prune-branches` | Delete merged, closed and gone branches across repos in one reviewed table. |
 | `delete-comment` | Clear a scope's comments against a repo's comment ratchet, and set the ratchet up (oxlint/ESLint plugin plus baseline) where there is none. Started from a poteto tweet; see its CREDITS.md. |
 | `adr-governs` | ADR frontmatter naming the files each decision governs; `adrs <paths>` lists the ADRs to read before a change, and `adrs --check` keeps the globs honest in CI. |
-| `deps` | Dependency audits and security or upgrade runs across bun, Go, uv and container images; reads only the ecosystems a repo has. |
+| `dependencies` | Dependency audits and security or upgrade runs across bun, Go, uv, container images and GitHub Actions; reads only the ecosystems a repo has. |
 
 MIT. Forked skills credit their authors in their own CREDITS.md.
