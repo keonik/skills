@@ -1,0 +1,44 @@
+import { afterAll, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { problems } from "./wiki-lint";
+
+const root = mkdtempSync(join(tmpdir(), "wiki-"));
+afterAll(() => rmSync(root, { recursive: true }));
+
+const write = (path: string, text: string) => {
+  mkdirSync(join(root, path, ".."), { recursive: true });
+  writeFileSync(join(root, path), text);
+};
+const page = (type: string, status: string) =>
+  `---\ntype: ${type}\nsummary: One line.\nstatus: ${status}\ndate: 2026-12-14\n---\n\n# Title\n`;
+
+write("docs/adr/0007-paywall.md", "");
+write("wiki/decision-paywall.md", page("decision", "superseded by ADR 0007"));
+write("wiki/decision-hosting.md", page("decision", "superseded by decision-hosting-v2"));
+write("wiki/decision-hosting-v2.md", page("decision", "active"));
+write("wiki/knowledge-map.md", "# Map\n\nSee [hosting](decision-hosting-v2.md).\n");
+write(
+  "wiki/index.md",
+  "# Index\n\n- [map](knowledge-map.md)\n- [paywall](decision-paywall.md)\n- [hosting](decision-hosting.md)\n- [hosting v2](decision-hosting-v2.md)\n",
+);
+
+test("a sound wiki passes, superseded by a page or an ADR that exists", () => {
+  expect(problems(root)).toEqual([]);
+});
+
+test("the lint names a page with bad frontmatter, a page missing from the index, and a dead link or supersession", () => {
+  write("wiki/problem-drift.md", "# No frontmatter\n\nSee [gone](gone.md).\n");
+  write("wiki/playbook-seed.md", page("decision", "superseded by ADR 0009"));
+  expect(problems(root)).toEqual(
+    expect.arrayContaining([
+      "wiki/problem-drift.md: not listed in index.md",
+      "wiki/problem-drift.md: links gone.md, which does not exist",
+      "wiki/problem-drift.md: type must be one of decision, problem, subsystem, playbook, preference",
+      "wiki/problem-drift.md: no summary",
+      "wiki/playbook-seed.md: filename must start with \"decision-\"",
+      "wiki/playbook-seed.md: superseded by ADR 0009, which does not exist",
+    ]),
+  );
+});
