@@ -38,9 +38,11 @@ Read the code around it — the whole function, and grep any symbol, file, flag,
 | **Tautology** | The name, type, signature or next line already says it. Doc comments that restate the function name, section banners (`// --- helpers ---`), step narration (`// loop over rows`), a test's name repeated in its body. | Delete. |
 | **Stale** | Names code, behaviour, a ticket, spec step or phase (`ABC-123:`, `step-7`, "removed in…", "used to…") that no longer exists or no longer matters to a reader of today's code. Grep before you call it. | Delete. |
 | **Excuse** | Explains why the code is wrong, partial or odd instead of fixing it: `TODO`/`FIXME`/`HACK`, "for now", "temporary", "workaround until…", "fallback because X isn't ready", a cast or `any` justified in prose, a duplicated block "kept in sync with…". | Delete; file an issue for the hack. |
-| **Decision Record** | Says *why* the code is this way and the reason is non-obvious, still true, and someone would undo it without knowing: an invariant, an ordering constraint, a trade-off, an external quirk, a `ponytail:` ceiling. | Delete; pin it with a test if it can be tested, and move the reason into an ADR that lists the file in `governs:`. |
+| **Decision Record** | Says *why* the code is this way and the reason is non-obvious, still true, and someone would undo it without knowing: an invariant, an ordering constraint, a trade-off, an external quirk, a `ponytail:` ceiling, or the evidence behind a value ("measured across 50 samples", "every caption within 5 units"). | Delete; pin it with a test if it can be tested, and move the reason into an ADR that lists the file in `governs:`. |
 
-If a comment is both (an excuse that also records a constraint), the issue wins and quotes the constraint.
+If a comment is both (an excuse that also records a constraint), the issue wins and quotes the constraint. If a
+comment describes behaviour the code doesn't have, it is a bug report: file the issue, and record the intended rule
+only as a bug that links it.
 When unsure between Tautology and Decision Record, ask: would a competent reader with only the code make the
 wrong change? Yes → Decision Record. Most comments are tautologies; don't inflate the ADR count.
 
@@ -50,7 +52,9 @@ reasons.
 Keep a ledger in a file inside your worktree (never committed): one row per comment block (consecutive comment
 lines count as one) with `file:line` on the base commit, its first ~80 characters, the category, and the
 destination: ADR and bullet, test name, or issue number, or "—" for Tautology and Stale. Every Decision Record
-row needs a destination. Done when every comment in scope has a row.
+row needs a destination. A row that says the reason is already recorded (an ADR, a code table, a test) quotes the
+line or names the entry that holds it; a legend or a limit is checked value by value against the table. Done
+when every comment in scope has a row.
 
 ## 4. Act
 
@@ -86,7 +90,8 @@ row needs a destination. Done when every comment in scope has a row.
    raises one is wrong.
 3. Run type-check and the touched workspaces' tests; deleting a comment must change nothing else.
 4. Diff review: every hunk removes comment lines only, plus the baseline, ADRs and new tests, and nothing else.
-5. Walk the ledger: open the destination of every Decision Record row and confirm the reason is there.
+5. Walk the ledger: open the destination of every Decision Record row and hold it against the deleted comment's
+   own text. Every condition it stated (each "or", "unless" and limit) is in the destination.
 
 Done when lint, type-check and tests pass and `git diff --stat` shows only deletions outside the baseline and
 ADRs.
