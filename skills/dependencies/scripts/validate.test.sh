@@ -27,11 +27,15 @@ echo '{"packageManager":"bun@1.3.0"}' >package.json
 git add -A && git commit -qm base
 git remote add origin "$tmp/origin" && git push -q origin HEAD:main && git fetch -q origin
 
-names=('a$(touch PWNED).ts' 'b c.ts' 'd;touch PWNED.ts' 'é.ts' "it's.ts")
-for n in "${names[@]}"; do echo x >"$n"; done
+names=('a$(touch PWNED).ts' 'b c.ts' 'd;touch PWNED.ts' 'é.ts' '--config=evil.cjs' '~root')
+for n in "${names[@]}"; do echo x >"./$n"; done
 git add -A && git commit -qm change
 
 bash "$script" >"$tmp/out" 2>&1 || fail "validate.sh failed: $(cat "$tmp/out")"
 [ -z "$(find . -name 'PWNED*' -not -path './.git/*')" ] || fail "a filename ran as a command"
-[ "$(LC_ALL=C sort "$BUN_ARGS")" = "$(printf '%s\n' "${names[@]}" | LC_ALL=C sort)" ] || fail "formatter got: $(cat "$BUN_ARGS")"
+[ "$(LC_ALL=C sort "$BUN_ARGS")" = "$(printf './%s\n' "${names[@]}" | LC_ALL=C sort)" ] || fail "formatter got: $(cat "$BUN_ARGS")"
+
+echo x >"it's.ts" && git add -A && git commit -qm apostrophe
+bash "$script" >"$tmp/out" 2>&1 || fail "an apostrophe in a filename broke validate.sh: $(cat "$tmp/out")"
+grep -qxF "./it's.ts" "$BUN_ARGS" || fail "formatter got: $(cat "$BUN_ARGS")"
 echo "validate.sh: ok"
