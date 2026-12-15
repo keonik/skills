@@ -1,0 +1,1 @@
+- Changes are now listed in `changelog/`, one dated file per PR. `CHANGELOG.md` keeps the older entries.

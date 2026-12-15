@@ -9,7 +9,7 @@ npx skills add keonik/skills -g
 npx skills update -g
 ```
 
-`update` only refreshes skills you already have. Re-run `npx skills add keonik/skills -g` to pick up skills added since your install. See [CHANGELOG.md](CHANGELOG.md) for what changed and anything you need to run after updating.
+`update` only refreshes skills you already have. Re-run `npx skills add keonik/skills -g` to pick up skills added since your install. See [`changelog/`](changelog) for what changed and anything you need to run after updating, one dated file per change; [CHANGELOG.md](CHANGELOG.md) has the older entries.
 
 | Skill | What it does |
 |---|---|
