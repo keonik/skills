@@ -26,7 +26,7 @@ export default {
               for (const comment of comments) {
                 context.report({
                   node: comment,
-                  message: `No new comments: ${file} has ${comments.length}, baseline allows ${allowed}. Put the reason in a name, a test or an ADR.`,
+                  message: `No new comments: ${file} has ${comments.length}, baseline allows ${allowed}. Put the reason in a name, a test, an ADR or a wiki decision page.`,
                 });
               }
             } else if (comments.length < allowed) {
