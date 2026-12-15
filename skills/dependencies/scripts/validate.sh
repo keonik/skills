@@ -90,7 +90,9 @@ check_script() { # a `format`/`fmt` script counts only when it checks rather tha
 cfg() { compgen -G "$1" >/dev/null; } # a config file matching the glob exists
 
 # This branch's own changes, committed or not: from the fork point, so main's newer commits don't count.
-changed=$(git diff --name-only --diff-filter=d "$(git merge-base "origin/$trunk" HEAD)" -- . ':!bun.lock' | xargs)
+# Quoted with %q because the gates run through bash -c, where a bare filename could run as a command.
+changed=$(git diff -z --name-only --diff-filter=d "$(git merge-base "origin/$trunk" HEAD)" -- . ':!bun.lock' |
+	while IFS= read -r -d '' f; do printf '%q ' "$f"; done)
 fmt=$(script format:check fmt:check check:format prettier:check || check_script format fmt) ||
 	if [ -z "$changed" ]; then fmt=""
 	elif cfg 'biome.json*'; then fmt="bunx biome format --files-ignore-unknown=true $changed"
