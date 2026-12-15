@@ -4,6 +4,11 @@ User-facing changes to these skills, newest first. Entries marked **Action neede
 
 `npx skills update -g` does not install skills added since your last install, and it keeps skills that were deleted here. Re-run `npx skills add keonik/skills -g` to pick up new skills.
 
+## 2026-12-15
+
+- `dependencies` covers Rust (Cargo) and Gradle (Android/JVM) projects: detected from `Cargo.toml`/`Cargo.lock` and `build.gradle(.kts)`, `gradle.lockfile` or a versions catalog, each with its own survey, advisory sources, pinning, update and validation steps (#26).
+- `dependencies` picks the commit and PR type from the repo's release rules: a releasing type (usually `fix(deps)`) when runtime dependencies or shipped images change, `chore(deps)` only for dev-only tooling. It no longer says `chore(deps)` for everything (#26).
+
 ## 2026-12-14
 
 - `delete-comment` works in any repo. JavaScript and TypeScript repos run the comment rule on oxlint next to whatever they lint with (Biome, ESLint or nothing). Every other language gets `scripts/comments.sh`, a bash ratchet on ast-grep and jq for Go, Python, Rust, Swift, bash and JS/TS, with an optional pre-commit hook (#22).

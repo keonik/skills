@@ -41,7 +41,8 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
    installed → target, advisory id (security job), and a class: *safe 1/2/3* or *escalate* with the reason.
 4. **Apply the safe rows**, one package family per commit, then re-lock with the ecosystem's commands
    (bun: `bun install && bun dedupe`). Commit message:
-   `chore(deps): <package> <old> → <new> (<advisory ids, or "patch"/"minor">)`.
+   `<type>(deps): <package> <old> → <new> (<advisory ids, or "patch"/"minor">)`, with `<type>` chosen per
+   policy.md's **Commit and PR type** (`fix` when runtime dependencies or shipped images change, `chore` for dev-only tooling).
 5. **Validate** each touched unit with its validation. If one fails, revert the newest
    commit, move that row (or cleared hold) to escalate with the failing output's first error, and validate again. Check: every
    step exits 0 on the branch (or the branch has no commits left).
@@ -59,7 +60,7 @@ Each step ends on its check. Work only inside the run's worktree; leave `git sta
      branch, and stop there.
    - Otherwise: `git push -u origin <branch>` and
      open the PR with the repo's forge CLI (`gh pr create --base <base>`, `glab mr create --target-branch
-     <base> --remove-source-branch`), with the title and `Refs` line the repo's conventions give. Stage explicit
+     <base> --remove-source-branch`), with the title (its type per policy.md's **Commit and PR type**) and the `Refs` line the repo's conventions give. Stage explicit
      paths only.
 
    The PR description has four parts: **Changes** (package, unit, old → new, advisory, safe kind),
