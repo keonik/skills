@@ -7,6 +7,9 @@ User-facing changes to these skills, newest first. Entries marked **Action neede
 ## 2026-12-14
 
 - `delete-comment` works in any repo. JavaScript and TypeScript repos run the comment rule on oxlint next to whatever they lint with (Biome, ESLint or nothing). Every other language gets `scripts/comments.sh`, a bash ratchet on ast-grep and jq for Go, Python, Rust, Swift, bash and JS/TS, with an optional pre-commit hook (#22).
+- `wiki`: new. Conventions for a repo's `wiki/`: typed pages with ADR-style frontmatter, dated and sourced claims, how to seed one, and `wiki-lint.ts` to check frontmatter, the index, links and that pages sit flat in `wiki/` (#20).
+- `delete-comment` files a Decision Record below the ADR bar as a `wiki/decision-*.md` page instead of an ADR (#20).
+- `dependencies` tracks fixes waiting on upstream in the repo's `wiki/problem-dependency-holds.md`: a security run checks each open hold, removes the workaround when one clears, and adds a row for every workaround or accepted unfixed finding it makes; the audit reports each hold (#21).
 - Fixed the advice for getting new skills: `npx skills update -g --discover` adds nothing to a global install. Re-run `npx skills add keonik/skills -g` instead.
 - **Action needed:** `deps` is renamed `dependencies`, and covers GitHub Actions: it pins every `uses:` to a commit SHA with the tag as a comment, moves actions within their major, checks the actions advisory database, and flags `docker://` and reusable-workflow refs (#17). Swap the skill:
   ```sh

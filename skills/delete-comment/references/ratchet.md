@@ -37,7 +37,7 @@ can't read a per-file baseline.
 6. Trim the `directive` regex in `no-comments.js` to the tools the repo actually uses. Every entry is a way to slip a
    comment past the ratchet.
 7. Run `oxlint` and the test in CI, and replace the repo's comment guidance in AGENTS.md or CLAUDE.md with: no new comments; a reason
-   goes in a name, a test name or an ADR; when lint reports a stale baseline, run `comments:baseline`; a renamed file
+   goes in a name, a test name, an ADR or a `wiki/decision-*.md` page; when lint reports a stale baseline, run `comments:baseline`; a renamed file
    carries its entry by hand.
 
 Done when adding a comment to a baselined file fails lint, deleting one reports a stale baseline, `comments:baseline`

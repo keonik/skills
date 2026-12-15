@@ -57,7 +57,7 @@ case $mode in
     counts >"$tmp.now"
     { cat "$baseline" 2>/dev/null || echo '{}'; } | jq -r --slurpfile now "$tmp.now" '. as $base | $now[0] as $now |
       ($now | to_entries[] | select(.value > ($base[.key] // 0))
-        | "No new comments: \(.key) has \(.value), baseline allows \($base[.key] // 0). Put the reason in a name, a test or an ADR."),
+        | "No new comments: \(.key) has \(.value), baseline allows \($base[.key] // 0). Put the reason in a name, a test, an ADR or a wiki decision page."),
       ($base | to_entries[] | select(($now[.key] // 0) < .value)
         | "Stale comment baseline: \(.key) has \($now[.key] // 0), baseline says \(.value). Run `scripts/comments.sh baseline`.")' \
       >"$tmp"
