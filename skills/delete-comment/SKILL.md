@@ -7,7 +7,7 @@ description: Pay down a repo's comment ratchet, sorting each comment in a scope 
 
 A comment either repeats the code, has gone stale, excuses a hack, or records a decision. None of them belongs
 in the code: the first two are deleted, the third becomes an issue, the fourth a test where it can be tested
-and an ADR that names the files it governs. The repo's lint rule
+and an ADR that names the files it governs, or a wiki decision page when it falls below the ADR bar. The repo's lint rule
 bans new comments and holds old ones in a per-file **baseline** that may only go down.
 
 Argument: a path, glob or file list (the **scope**). With none, take the folder with the most budget left in
@@ -39,7 +39,7 @@ Read the code around it — the whole function, and grep any symbol, file, flag,
 | **Tautology** | The name, type, signature or next line already says it. Doc comments that restate the function name, section banners (`// --- helpers ---`), step narration (`// loop over rows`), a test's name repeated in its body. | Delete. |
 | **Stale** | Names code, behaviour, a ticket, spec step or phase (`ABC-123:`, `step-7`, "removed in…", "used to…") that no longer exists or no longer matters to a reader of today's code. Grep before you call it. | Delete. |
 | **Excuse** | Explains why the code is wrong, partial or odd instead of fixing it: `TODO`/`FIXME`/`HACK`, "for now", "temporary", "workaround until…", "fallback because X isn't ready", a cast or `any` justified in prose, a duplicated block "kept in sync with…". | Delete; file an issue for the hack. |
-| **Decision Record** | Says *why* the code is this way and the reason is non-obvious, still true, and someone would undo it without knowing: an invariant, an ordering constraint, a trade-off, an external quirk, a `ponytail:` ceiling, or the evidence behind a value ("measured across 50 samples", "every caption within 5 units"). | Delete; pin it with a test if it can be tested, and move the reason into an ADR that lists the file in `governs:`. |
+| **Decision Record** | Says *why* the code is this way and the reason is non-obvious, still true, and someone would undo it without knowing: an invariant, an ordering constraint, a trade-off, an external quirk, a `ponytail:` ceiling, or the evidence behind a value ("measured across 50 samples", "every caption within 5 units"). | Delete; pin it with a test if it can be tested, and move the reason into an ADR that lists the file in `governs:`, or into `wiki/decision-*.md` when it falls below the ADR bar. |
 
 If a comment is both (an excuse that also records a constraint), the issue wins and quotes the constraint. If a
 comment describes behaviour the code doesn't have, it is a bug report: file the issue, and record the intended rule
@@ -52,7 +52,7 @@ reasons.
 
 Keep a ledger in a file inside your worktree (never committed): one row per comment block (consecutive comment
 lines count as one) with `file:line` on the base commit, its first ~80 characters, the category, and the
-destination: ADR and bullet, test name, or issue number, or "—" for Tautology and Stale. Every Decision Record
+destination: ADR and bullet, wiki page, test name, or issue number, or "—" for Tautology and Stale. Every Decision Record
 row needs a destination. A row that says the reason is already recorded (an ADR, a code table, a test) quotes the
 line or names the entry that holds it; a legend or a limit is checked value by value against the table. Done
 when every comment in scope has a row.
@@ -74,6 +74,8 @@ when every comment in scope has a row.
   it; never invent one. List the files the ADR explains in its frontmatter as repo-relative globs
   (`governs:`) and run `adrs --check`; the `adr-governs` skill has the template and sets the lookup up in a repo
   that lacks it.
+- **Wiki decisions**: a Decision Record below the ADR bar goes in the repo's `wiki/decision-*.md` instead; the
+  `wiki` skill has the bar, the page format and how to start a `wiki/` the repo lacks.
 - **Tests**: a Decision Record that states an edge case or invariant the code can be made to show (a
   boundary value, an ordering, a refusal, a fallback) gets a test that fails if it breaks, named for the
   reason: `test("a 0-byte photo is a permanent no-photo marker, served as 404")`. Find an existing test
@@ -91,12 +93,12 @@ when every comment in scope has a row.
 2. Regenerate the baseline with the repo's command. It only lowers counts; a diff that
    raises one is wrong.
 3. Run type-check and the touched workspaces' tests; deleting a comment must change nothing else.
-4. Diff review: every hunk removes comment lines only, plus the baseline, ADRs and new tests, and nothing else.
+4. Diff review: every hunk removes comment lines only, plus the baseline, ADRs, wiki pages and new tests, and nothing else.
 5. Walk the ledger: open the destination of every Decision Record row and hold it against the deleted comment's
    own text. Every condition it stated (each "or", "unless" and limit) is in the destination.
 
 Done when lint, type-check and tests pass and `git diff --stat` shows only deletions outside the baseline,
-ADRs and new tests.
+ADRs, wiki pages and new tests.
 
 ## 6. Report
 
@@ -115,7 +117,7 @@ Lines: source −343 · tests +42 · ADRs +365 · baseline −43 → **net up 21
 ADRs: new 0011-cron-jobs, 0012-call-review · amended 0001, 0006
 ```
 
-Decision Records are split by where each landed (ADR, test, test + ADR, or the issue of an excuse that also recorded a
+Decision Records are split by where each landed (ADR, wiki, test, test + ADR, or the issue of an excuse that also recorded a
 constraint). The `Lines:` row is the output of [`scripts/line-delta.sh`](scripts/line-delta.sh) `<base>`; source should
 only go down. Issues are references that don't close them.
 
