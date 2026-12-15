@@ -86,6 +86,19 @@ command run against it (a build, a migration CLI) in the PR body.
 - Screenshots: shoot both sides on fresh, identical data, before any e2e run writes to them.
 - Each run writes screenshots and reports to its own fresh directory: a reused one mixes in another run's files.
 
+## Commit and PR type
+
+Pick the type from the repo's own release rules, not from habit. Read its release config (release-please,
+semantic-release, changesets, a `cliff.toml` or similar), `CONTRIBUTING`, `AGENTS.md` and recent merged
+commits, to learn which types cut a release and which are hidden from the changelog. Then:
+
+- A change to **runtime dependencies**, or to a base image or anything else that ships, uses a type that
+  releases (usually `fix(deps)`; a security fix is always one). A merged fix must reach users, not sit unreleased.
+- A change to **dev-only tooling** (linters, test runners, type packages, CI actions that don't touch the
+  shipped artifact) uses the non-releasing type (usually `chore(deps)`).
+- A PR that mixes both takes the releasing type; so does the squash-merge title.
+- No release rules, or no conventional commits: follow whatever the repo's recent history does.
+
 ## PR hygiene
 
 - Read the lockfile diff: every version that moves is one you meant, a family moves together, and a

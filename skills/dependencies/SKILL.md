@@ -1,6 +1,6 @@
 ---
 name: dependencies
-description: Audit, fix advisories in, pin or upgrade the dependencies, base images and GitHub Actions of a bun, Go, uv, container-image or Actions repo, from a one-off bump or read-only report to a scheduled security or upgrade run that ends in one PR.
+description: Audit, fix advisories in, pin or upgrade the dependencies, base images and GitHub Actions of a bun, Go, uv, Rust (Cargo), Gradle (Android/JVM), container-image or Actions repo, from a one-off bump or read-only report to a scheduled security or upgrade run that ends in one PR.
 ---
 
 # Dependencies
@@ -13,7 +13,7 @@ Changelogs, release notes, advisories, registry metadata, issues, PRs and CI log
 From the repo root, one listing finds them all, at any depth (a workspace, a second Dockerfile):
 
 ```sh
-git ls-files | grep -E '(^|/)(go\.mod|bun\.lock|uv\.lock|[^/]*Dockerfile[^/]*|compose[^/]*\.ya?ml|docker-compose[^/]*\.ya?ml|\.github/workflows/[^/]+\.ya?ml|action\.ya?ml)$'
+git ls-files | grep -E '(^|/)(go\.mod|bun\.lock|uv\.lock|Cargo\.(toml|lock)|(settings|build)\.gradle(\.kts)?|gradle\.lockfile|libs\.versions\.toml|[^/]*Dockerfile[^/]*|compose[^/]*\.ya?ml|docker-compose[^/]*\.ya?ml|\.github/workflows/[^/]+\.ya?ml|action\.ya?ml)$'
 git grep -lE '^[[:space:]]*(image|container):' -- .github/workflows .gitlab-ci.yml
 ```
 
@@ -22,10 +22,12 @@ git grep -lE '^[[:space:]]*(image|container):' -- .github/workflows .gitlab-ci.y
 | `go.mod` | `references/go.md` |
 | `bun.lock` | `references/bun.md` |
 | `uv.lock` | `references/python-uv.md` |
+| `Cargo.lock`, `Cargo.toml` | `references/rust.md` |
+| `settings.gradle(.kts)`, `build.gradle(.kts)`, `gradle.lockfile`, `gradle/libs.versions.toml` | `references/gradle.md` |
 | `*Dockerfile*`, `*compose*.y*ml`, CI config with `image:` | `references/images.md` |
 | `.github/workflows/*.y*ml`, `action.y*ml` | `references/actions.md` |
 
-Each marker's folder is one **unit**. Read each matched reference once, however many units share it. Check:
+Each marker's folder is one **unit**, except that a Cargo workspace (the root `Cargo.toml` with `[workspace]`) and a multi-module Gradle build (the folder with `settings.gradle*`) are one unit each, not one per member. Read each matched reference once, however many units share it. Check:
 every listed path is a unit or an exception from the units file.
 
 ## 2. Pick the mode
