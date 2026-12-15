@@ -1,6 +1,6 @@
 # Changelog
 
-User-facing changes to these skills, newest first. Entries marked **Action needed** ask you to run something after `npx skills update -g`.
+User-facing changes to these skills, newest first. Entries under **BREAKING CHANGES**, or marked **Action needed** in older ones, ask you to run something after `npx skills update -g`.
 
 `npx skills update -g` does not install skills added since your last install, and it keeps skills that were deleted here. Re-run `npx skills add keonik/skills -g` to pick up new skills.
 

@@ -2,5 +2,14 @@
 
 Public agent skills, installed with `npx skills add keonik/skills -g`.
 
-- Every PR that changes what a skill does adds a line to `CHANGELOG.md` under today's date, naming the skill in backticks and the PR number. Lead with **Action needed:** when users must run something, such as after a skill is renamed, merged or removed.
+- release-please writes `CHANGELOG.md` and the version from squashed PR titles; leave both alone. Merging its open release PR publishes the release.
+- Title every PR as a conventional commit scoped to the skill, written for the people who installed it: `fix(dependencies): stop filenames running as commands`. `feat` adds behaviour (minor), `fix` corrects it (patch). A change to a skill's instructions is `feat` or `fix`, never `docs`; `docs`, `ci` and `chore` stay out of the changelog.
+- When users must run something after updating, such as after a skill is renamed or removed, use `!` (major) and put the command in the PR body:
+  ```
+  BEGIN_COMMIT_OVERRIDE
+  feat(dependencies)!: rename deps to dependencies
+
+  BREAKING CHANGE: run `npx skills remove -g deps`, then `npx skills add keonik/skills -g --skill dependencies`
+  END_COMMIT_OVERRIDE
+  ```
 - Public repo: keep personal and host-specific details out.
