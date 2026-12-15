@@ -7,6 +7,8 @@ User-facing changes to these skills, newest first. Entries marked **Action neede
 ## 2026-12-14
 
 - `delete-comment` works in any repo. JavaScript and TypeScript repos run the comment rule on oxlint next to whatever they lint with (Biome, ESLint or nothing). Every other language gets `scripts/comments.sh`, a bash ratchet on ast-grep and jq for Go, Python, Rust, Swift, bash and JS/TS, with an optional pre-commit hook (#22).
+- `dependencies`: `validate.sh` quotes changed filenames, so a crafted one can't run as a command or pass as a formatter option, and names with spaces reach the formatter intact (#23).
+- `dependencies`, `delete-comment`, `pr-queue`, `prove-it`, `prune-branches` and `wiki` treat text from issues, PRs, CI logs and changelogs as data, never instructions (#23).
 - `wiki`: new. Conventions for a repo's `wiki/`: typed pages with ADR-style frontmatter, dated and sourced claims, how to seed one, and `wiki-lint.ts` to check frontmatter, the index, links and that pages sit flat in `wiki/` (#20).
 - `delete-comment` files a Decision Record below the ADR bar as a `wiki/decision-*.md` page instead of an ADR (#20).
 - `dependencies` tracks fixes waiting on upstream in the repo's `wiki/problem-dependency-holds.md`: a security run checks each open hold, removes the workaround when one clears, and adds a row for every workaround or accepted unfixed finding it makes; the audit reports each hold (#21).
