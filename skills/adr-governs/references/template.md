@@ -30,3 +30,6 @@ decisions: split it.
   the check, so a move or rename forces the ADR to follow.
 - **`summary`:** what `adrs <paths>` prints, so a reader can decide from it alone whether to open the ADR.
 - **Status:** retired and superseded ADRs drop out of lookups and need no `governs`.
+- **Replacing an ADR:** follow the repo's own rule if it has one. Otherwise delete the old ADR in the PR that adds the
+  new one, so every ADR in the folder is current. The new ADR names the old number and gives its reason under
+  Considered options ("we did X, and dropped it because Y"). Repoint every mention of the old number, and never reuse it.
