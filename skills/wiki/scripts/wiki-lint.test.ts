@@ -20,10 +20,11 @@ write("wiki/decision-hosting.md", page("decision", "superseded by decision-hosti
 write("wiki/decision-hosting-v2.md", page("decision", "active"));
 write("wiki/decision-review.md", page("decision", "superseded by the code-review skill"));
 write("wiki/decision-docs.md", page("decision", "superseded by https://example.com/docs"));
+write("wiki/features.md", "| ID | Stage |\n|---|---|\n| `share-link` | **Shown, known problem.** #7 |\n| `offline` | **Ready.** |\n");
 write("wiki/knowledge-map.md", "# Map\n\nSee [hosting](decision-hosting-v2.md).\n");
 write(
   "wiki/index.md",
-  "# Index\n\n- [map](knowledge-map.md)\n- [paywall](./decision-paywall.md#why)\n- [hosting](decision-hosting.md)\n- [hosting v2](decision-hosting-v2.md)\n- [review](decision-review.md)\n- [docs](decision-docs.md)\n",
+  "# Index\n\n- [map](knowledge-map.md)\n- [paywall](./decision-paywall.md#why)\n- [hosting](decision-hosting.md)\n- [hosting v2](decision-hosting-v2.md)\n- [review](decision-review.md)\n- [docs](decision-docs.md)\n- [features](features.md)\n",
 );
 
 test("a sound wiki passes, superseded by a page or ADR that exists, a skill or a URL", () => {
@@ -54,4 +55,20 @@ test("the lint names a page with bad frontmatter, a page missing from the index 
       "wiki/old/decision-nested.md: pages sit flat in wiki/",
     ].toSorted(),
   );
+});
+
+test("the lint names a feature with a repeated or malformed ID, or without one known stage", () => {
+  write(
+    "wiki/features.md",
+    "| `share-link` | **Shown.** |\n| `share-link` | **Built.** |\n| `Share Link` | **Built.** |\n| `offline` | Works |\n| `ask` | **Ready, known problem.** |\n",
+  );
+  const stage = "needs one stage, such as **Built.** or **Shown, known problem.**";
+  expect(problems(root).filter((line) => line.startsWith("wiki/features.md"))).toEqual([
+    "wiki/features.md: share-link: listed twice",
+    "wiki/features.md: Share Link: ID must be kebab-case",
+    `wiki/features.md: offline: ${stage}`,
+    `wiki/features.md: ask: ${stage}`,
+  ]);
+  write("wiki/features.md", "# Features\n");
+  expect(problems(root)).toContain("wiki/features.md: no feature rows");
 });
