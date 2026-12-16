@@ -38,8 +38,8 @@ When the repo has ADRs but no lookup, set it up as its own PR:
      (`server/src/lib/dnc/**`) to a list when the whole folder is the ADR's subject.
    - **`summary`:** one sentence stating the decision, written so a reader can tell from the summary alone whether
      the ADR matters for their change.
-   - **`status`:** an ADR whose subject was removed is `retired`. One replaced by another is `superseded by NNNN`.
-     Neither needs `governs`.
+   - **`status`:** an ADR whose subject was removed is `retired`. One replaced by another is `superseded by NNNN`
+     if the repo keeps those (see the template). Neither needs `governs`.
 5. Add one line to the repo's agent instructions (AGENTS.md or CLAUDE.md): before planning or editing, run
    `bun run adrs <paths>` and read what it lists; when you change a rule an ADR records, update that ADR in the same
    PR.
