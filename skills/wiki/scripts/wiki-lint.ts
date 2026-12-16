@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 
 const TYPES = ["decision", "problem", "subsystem", "playbook", "preference"];
-const UNTYPED = ["index.md", "knowledge-map.md"];
+const UNTYPED = ["index.md", "knowledge-map.md", "features.md"];
+const STAGE = /\*\*(?:(?:Built|Tested|Shown|Measured)(?:, known problem)?|Ready)\.\*\*/g;
 const ADR_DIR = "docs/adr";
 const STATUS = /^(active|retired|superseded by (?<target>.+))$/;
 const PAGE = new RegExp(`^(${TYPES.join("|")})-[^\\s:#]+$|^[^\\s:#]+\\.md$`);
@@ -23,6 +24,7 @@ export function problems(root: string, wiki = "wiki"): string[] {
     if (page !== "index.md" && !listed.has(page)) found.push(`${at}: not listed in index.md`);
     for (const link of links(text))
       if (!existsSync(join(dir, link))) found.push(`${at}: links ${link}, which does not exist`);
+    if (page === "features.md") found.push(...featureProblems(text).map((problem) => `${at}: ${problem}`));
     if (UNTYPED.includes(page)) continue;
 
     const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
@@ -53,6 +55,21 @@ export function problems(root: string, wiki = "wiki"): string[] {
       found.push(`${at}: superseded by ${target}, which does not exist`);
   }
   return found;
+}
+
+function featureProblems(text: string): string[] {
+  const rows = [...text.matchAll(/^\| *`([^`|]+)` *\|.*$/gm)];
+  if (!rows.length) return ["no feature rows"];
+  const seen = new Set<string>();
+  return rows.flatMap(([row, id]) => {
+    const found: string[] = [];
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) found.push(`${id}: ID must be kebab-case`);
+    if (seen.has(id)) found.push(`${id}: listed twice`);
+    seen.add(id);
+    if ((row.match(STAGE) ?? []).length !== 1)
+      found.push(`${id}: needs one stage, such as **Built.** or **Shown, known problem.**`);
+    return found;
+  });
 }
 
 function links(text: string): string[] {

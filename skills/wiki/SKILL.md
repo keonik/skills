@@ -1,6 +1,6 @@
 ---
 name: wiki
-description: Conventions for a repo's `wiki/`, the agent memory of decisions, recurring problems and playbooks that lives beside the code. Use when writing, editing, seeding or linting a repo's `wiki/`, or filing a decision, problem or playbook page.
+description: Conventions for a repo's `wiki/`, the agent memory of decisions, recurring problems, playbooks and the feature list that lives beside the code. Use when writing, editing, seeding or linting a repo's `wiki/`, filing a decision, problem or playbook page, or listing a product's features and how proven each one is.
 ---
 
 # Repo wiki
@@ -14,7 +14,9 @@ with sources, superseded rather than rewritten.
 Pages sit flat in `wiki/`. `index.md` lists every page as a link followed by its `summary`, grouped by type, and
 may open with a "Start here" group. The repo's own wiki rules go in an `## Conventions` section of `index.md`; there
 is no `conventions.md` page. `knowledge-map.md` says which existing doc, ADR, skill, PR or issue answers which
-question; it points, never restates, and a repo with no docs, ADRs or skills to point at skips it. Every other page
+question; it points, never restates, and a repo with no docs, ADRs or skills to point at skips it. `features.md` is
+required in a repo with a user-facing product: every feature with a stable ID and a stage from Built to Ready, which
+demos, tests and evals work from; its format is in [`references/features.md`](references/features.md). Every other page
 is one thing, named `<type>-<slug>.md` (`decision-paywall.md`), and opens with:
 
 ```yaml
@@ -50,7 +52,7 @@ fully covers, or one that only records why the ADR was retired) is deleted, and 
 ## Writing a page
 
 - **Date every claim.** Claims about code cite `owner/repo@sha`.
-- **History, not present.** Write "as of 2026-12-14 at `owner/repo@abc1234`", never a bare "currently".
+- **History, not present**, except in `features.md`. Write "as of 2026-12-14 at `owner/repo@abc1234`", never a bare "currently".
 - **Supersede.** When something changes, add a new dated claim and mark the old one superseded, leaving its text as
   written. A whole page replaced gets `status: superseded by <page>`.
 - **Cite sources** (issues, PRs, commits, transcripts, docs) by link or number, and leave their text where it is. A
@@ -78,7 +80,7 @@ isn't `wiki`):
 bun <this skill>/scripts/wiki-lint.ts [wiki]
 ```
 
-It checks the frontmatter and filename prefix, that no page sits in a subfolder, that `index.md` lists every page
+It checks the frontmatter and filename prefix, that each row in `features.md` has its own ID and a known stage, that no page sits in a subfolder, that `index.md` lists every page
 (so none is an orphan), that every relative `.md` link resolves (it ignores links containing `:`, such as URLs), and
 that a `superseded by` page or `docs/adr/NNNN-*.md` exists (change `ADR_DIR` for ADRs kept elsewhere); any other
 target, such as a skill or a URL, is taken as written. Done when it prints `wiki ok`. Then read for what it can't

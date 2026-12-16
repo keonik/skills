@@ -10,9 +10,11 @@
 3. **Write pages only for what nothing covers**: a decision with its reasoning scattered across PRs, a problem that
    recurs in issues, a playbook learned from real runs. One page per thing, in the format in `SKILL.md`. Done when
    each page cites the sources it draws on.
-4. **Record drift, don't fix it.** Contradictions between the docs, the code and the history go in
+4. **Write `features.md`** if the repo has a user-facing product, following [`features.md`](features.md). Done when
+   every row has an ID, a stage and the proof behind it.
+5. **Record drift, don't fix it.** Contradictions between the docs, the code and the history go in
    `problem-doc-drift.md`. Fixing them is a separate change. Done when each contradiction found has a row.
-5. **Write `index.md`**, with a `## Conventions` section for any rules of this repo's own, and add one line to the
+6. **Write `index.md`**, with a `## Conventions` section for any rules of this repo's own, and add one line to the
    repo's `AGENTS.md`/`CLAUDE.md` pointing at it. Done when the lint prints `wiki ok`.
 
 Before pushing, run the repo's formatter on `wiki/`: CI may format-check markdown, and a fresh worktree needs its
