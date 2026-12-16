@@ -13,18 +13,18 @@ governs:
 
 # Title states the decision
 
-## Why
-
-## Rules
-
-Bullets, each naming the module or symbol it governs. Name symbols, not line numbers.
-
-## Consequences
-
-## Considered options
-
-Only alternatives that were really weighed.
+One to three sentences: the problem, the decision, and why this over the alternative.
 ```
+
+Keep the body under 150 words. Readers open an ADR to learn what they must not undo, and the code already says how it
+works. Most need only the paragraph. Add a section only when the paragraph can't carry it:
+
+- **Rules:** bullets, when the decision sets more than one rule. Name the module or symbol each governs, not line numbers.
+- **Consequences:** only what a reader wouldn't expect.
+- **Considered options:** only alternatives that were really weighed and that someone would suggest again.
+
+Cut how it was built, what was tested, and anything the PR or code already shows. An ADR that won't fit is usually two
+decisions: split it.
 
 - **`governs`:** the files where breaking one of the ADR's rules would be a mistake. A glob that matches nothing fails
   the check, so a move or rename forces the ADR to follow.
