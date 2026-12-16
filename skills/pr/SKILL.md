@@ -59,6 +59,14 @@ Pick the smallest view that makes the key point clear. Most PRs need one.
 
 [`references/summary-views.md`](references/summary-views.md) has an example of each.
 
+Render every Mermaid block before you post it, because a syntax error shows the reviewer an error box instead of a diagram. Labels with brackets, quotes or colons are the usual cause: wrap them in double quotes.
+
+```sh
+npx -y @mermaid-js/mermaid-cli -i body.md -o /tmp/body.out.md   # exits 1 on a broken diagram
+```
+
+It needs a browser. To use installed Chrome, set `PUPPETEER_SKIP_DOWNLOAD=1` and `PUPPETEER_EXECUTABLE_PATH`. If it can't run, use a text tree instead.
+
 Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries the reviewer needs.
 
 ### Evidence
