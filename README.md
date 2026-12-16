@@ -20,6 +20,7 @@ npx skills update -g
 | `delete-comment` | Clear a scope's comments against a repo's comment ratchet, and set the ratchet up (an oxlint rule next to any JS linter, or a bash script for any language) where there is none. Started from a poteto tweet; see its CREDITS.md. |
 | `adr-governs` | ADR frontmatter naming the files each decision governs; `adrs <paths>` lists the ADRs to read before a change, and `adrs --check` keeps the globs honest in CI. |
 | `dependencies` | Dependency audits and security or upgrade runs across bun, Go, uv, Rust (Cargo), Gradle (Android/JVM), container images and GitHub Actions; reads only the ecosystems a repo has. |
+| `benchmark` | Compare versions, settings or runtimes fairly: current releases, matched settings, checked outputs, repeated runs, and a report in the repo. |
 | `wiki` | Conventions for a repo's `wiki/` of decisions, problems and playbooks: typed frontmatter, dated sourced claims, seeding, and a lint script. |
 
 MIT. Forked skills credit their authors in their own CREDITS.md.
