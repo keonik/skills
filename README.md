@@ -15,11 +15,12 @@ npx skills update -g
 |---|---|
 | `pr` | PR/MR body template: Why, Summary, Evidence, Merge Danger. Forked from mattpocock/skills with Why added; see its CREDITS.md. |
 | `prove-it` | Record a video proving a change works on the real stack, fix what it exposes, attach it as PR/MR evidence. |
+| `product-demo` | Build a customer-facing walkthrough from the opening interaction through the visible outcome, using Prove It for verification and capture. |
 | `pr-queue` | Work open PRs and MRs across GitHub and GitLab repos: survey, merge order, catch up conflicts, follow merges. |
 | `prune-branches` | Delete merged, closed and gone branches across repos in one reviewed table. |
 | `delete-comment` | Clear a scope's comments against a repo's comment ratchet, and set the ratchet up (an oxlint rule next to any JS linter, or a bash script for any language) where there is none. Started from a poteto tweet; see its CREDITS.md. |
 | `adr-governs` | ADR frontmatter naming the files each decision governs; `adrs <paths>` lists the ADRs to read before a change, and `adrs --check` keeps the globs honest in CI. |
 | `dependencies` | Dependency audits and security or upgrade runs across bun, Go, uv, Rust (Cargo), Gradle (Android/JVM), container images and GitHub Actions; reads only the ecosystems a repo has. |
-| `wiki` | Conventions for a repo's `wiki/` of decisions, problems and playbooks: typed frontmatter, dated sourced claims, seeding, and a lint script. |
+| `wiki` | Conventions for a repo's `wiki/` of decisions, problems, playbooks and the product's feature list with how proven each feature is: typed frontmatter, dated sourced claims, seeding, and a lint script. |
 
 MIT. Forked skills credit their authors in their own CREDITS.md.
