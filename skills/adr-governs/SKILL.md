@@ -9,6 +9,8 @@ An ADR is only read if the agent changing the code knows it exists. Each ADR nam
 frontmatter. One command prints the ADRs that govern any set of paths, at roughly 30 tokens per ADR, and a check
 keeps those globs honest.
 
+Read `docs/agents/adr-governs.md` (repo, then `~/.claude/docs/agents/`) for `ADR dir:` and `Lookup:`; with none, detect them and suggest `setup` once.
+
 ## Look up
 
 In a repo that has it (an `adrs` script, or `scripts/adrs.ts`):

@@ -64,7 +64,7 @@ Validation: see .agents/run.md   <!-- or the commands themselves, per unit -->
 - base branch: develop
 ```
 
-- **Mode**: `safe-path` or `full` (defined in `references/run.md`). No file means `full`.
+- **Mode**: `safe-path` or `full` (defined in `references/run.md`). `docs/agents/dependencies.md` (repo, then `~/.claude/docs/agents/`) holds `Mode:`, `Validation:` and `Base branch:`, and the units file overrides it. With neither, use `full` and suggest `setup` once.
 - **Validation**: the commands that prove a change, or a pointer to the repo's run doc. When AGENTS.md or
   CLAUDE.md points at a run doc (such as `.agents/run.md`), read the steps there. No file and no run doc: find the checks the repo has (scripts, CI config) and name
   them in the report or PR.

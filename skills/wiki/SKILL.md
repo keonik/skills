@@ -9,6 +9,8 @@ A repo's `wiki/` holds what an agent needs and can't read off the code: decision
 code, recurring problems, how subsystems hang together, and playbooks. Each page is a **history**: dated claims
 with sources, superseded rather than rewritten.
 
+Read `docs/agents/wiki.md` (repo, then `~/.claude/docs/agents/`) for `Wiki:`, `Visibility:` and `Lint:`; with none, infer them from `wiki/` and the remote and suggest `setup` once.
+
 ## Pages
 
 Pages sit flat in `wiki/`. `index.md` lists every page as a link followed by its `summary`, grouped by type, and
