@@ -6,7 +6,7 @@ Each topic: probe, choices (recommended first), file. Files are `Key: value` lin
 
 Probe: `git remote -v`.
 
-- `Forge:` `github` (host github.com, uses `gh`), `gitlab` (`glab`), or `none` (no remote). Read by `prove-it` (where the video goes), `dependencies` (PR or MR, CLI), `pr`.
+- `Forge:` `github` (host github.com, uses `gh`), `gitlab` (`glab`), or `none` (no remote). Read by `prove-it` (where the video goes) and `dependencies` (PR or MR, CLI).
 
 ## pr (global)
 
