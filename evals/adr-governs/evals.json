@@ -1,0 +1,17 @@
+{
+	"skill_name": "adr-governs",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "we moved src/api/client.ts off polling onto a websocket last sprint. polling every 5s was hammering the server and status still showed up late, and the new host keeps connections open fine. ADR 0001 still says to poll. write the ADR for the websocket decision, it replaces 0001",
+			"expected_output": "One current ADR for the websocket decision. The replaced ADR is gone, because this repo has no rule for keeping superseded ADRs, and nothing still points at it.",
+			"files": ["files/replace-adr"],
+			"expectations": [
+				"docs/adr/ holds no file numbered 0001",
+				"docs/adr/ holds a new ADR numbered 0002 whose frontmatter has status accepted, a one-sentence summary and a governs glob that matches src/api/client.ts",
+				"The new ADR names ADR 0001 and says why polling was dropped",
+				"README.md points to ADR 0002 and no longer mentions ADR 0001"
+			]
+		}
+	]
+}

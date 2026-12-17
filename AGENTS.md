@@ -13,3 +13,4 @@ Public agent skills, installed with `npx skills add keonik/skills -g`.
   END_COMMIT_OVERRIDE
   ```
 - Public repo: keep personal and host-specific details out.
+- A change to a skill's instructions starts from a case where an agent got it wrong. Add that case to `evals/<skill>/evals.json` at the top of this repo, outside `skills/` so it is not installed with the skill (the `skill-creator` format: a prompt as a user would type it, fixture files, and expectations a file listing or a read can settle). Run it in a fresh subagent against the skill before and after your change, and put both results in the PR. A case that passes before the change proves nothing: rewrite it until it fails. `evals/adr-governs/` is the example.
