@@ -17,6 +17,7 @@ default. A repo file overrides the global one.
 
 1. **Explore.** Run the probes in [references/topics.md](references/topics.md) and read which `docs/agents/*.md` already
    exist, in the repo and globally. Done when each topic is `recorded`, `settled by what's installed`, or `open`.
+   A skill with no entry in `references/topics.md` has no choices to ask.
 2. **Present** one table: topic, what you found, the answer you'd record. Skip topics already recorded unless the user wants
    to change them, and topics whose skill is irrelevant (no `wiki/`, no Dockerfile, no comments to ratchet).
 3. **Ask one topic at a time**, recommended answer first, one line of explainer only where the choice branches. Questions are in

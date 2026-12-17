@@ -1,63 +1,91 @@
 # Topics
 
-Each topic: probe, question (recommended answer first), file. Files are `Key: value` lines.
+Each topic: probe, choices (recommended first), file. Files are `Key: value` lines. Defaults are what the skill does with no file.
 
-## pr (global by default)
+## forge (repo)
+
+Probe: `git remote -v`.
+
+- `Forge:` `github` (host github.com, uses `gh`), `gitlab` (`glab`), or `none` (no remote). Read by `prove-it` (where the video goes), `dependencies` (PR or MR, CLI), `pr`.
+
+## pr (global)
 
 Probe: `command -v eel`.
 
-- **Diagram checker** (`Diagram check:`): `eel` if installed, else `none`. If missing, offer to install (`cargo install eel` or the
-  GitHub release) or `text-tree` (no Mermaid; use trees).
-- **Evidence** (`Evidence:`): `screenshots` (default), `video` (via `prove-it`) or `tests`. The tier the `pr` skill leads with.
+- `Diagram check:` `eel` if installed, else `text-tree` (no Mermaid; use trees). Missing and wanted: install from the GitHub release or `cargo install eel`. Default with no file: check with `eel` if it is installed, else a text tree.
+- `Evidence:` `screenshots`, `video` (via `prove-it`) or `tests`; the tier `pr` leads with. Default `screenshots`.
 
-## prove-it (global by default)
+## prove-it (global)
 
-Probes: `command -v ffmpeg vhs`; `ffmpeg -filters | grep -w ass`; `ls node_modules/.bin/playwright`.
+Probes: `command -v ffmpeg vhs`; `ffmpeg -filters | grep -w ass`; the repo's Playwright version.
 
-- **ffmpeg** (`FFMPEG:`): a build with the `ass` filter. None found: `brew install ffmpeg-full` on macOS, the distro package on
-  Linux. Record the binary path only in the global file.
-- **Browser recorder** (`Browser recorder:`): `page.screencast` (Playwright 1.64+), else `recordVideo`.
-- **Terminal recorder** (`Terminal recorder:`): `vhs`.
-- **Keep awake** (`Keep awake:`): `caffeinate` on macOS, `systemd-inhibit` on Linux.
+- `FFMPEG:` a build with the `ass` filter (path, global file only). None: `brew install ffmpeg-full` on macOS, the distro package on Linux.
+- `Browser recorder:` `page.screencast` (Playwright 1.64+), else `recordVideo`.
+- `Terminal recorder:` `vhs`.
+- `Keep awake:` `caffeinate` on macOS, `systemd-inhibit` on Linux.
+- `Delivery:` `proof-folder` (commit the cut under `proof/` on the branch, dropped before merge) or `drag` (the user drags it into the PR). Default `proof-folder`.
+- `Demo identity:` the git name and path shown on screen. Default `Demo User`, `~/demo`.
+- `Size:` default `1440x900`, 30 fps.
 
-## product-demo (global by default)
+## product-demo (global)
 
-- **Brand** (`Font:`, `Colors:`, `Product name:`): for titles and transitions. Take them from the repo's CSS or design tokens
-  and confirm.
-- Recorder and ffmpeg come from the `prove-it` topic; don't ask again.
+- `Font:`, `Colors:`, `Product name:` for titles and transitions. Take them from the repo's CSS or design tokens and confirm.
+- `Demo dir:` where final cuts, shot lists and raw takes are kept. Default `media/` in the repo.
+- Recorder, ffmpeg, delivery and identity come from `prove-it`; don't ask again.
+
+## benchmark (repo)
+
+- `Report dir:` where reports go. Default: beside earlier reports, else `docs/benchmarks/`.
+- `Min runs:` default `5` per side.
 
 ## dependencies (repo)
 
-Probe: `git ls-files` with the skill's detection regex; any `units.md`; AGENTS.md or CLAUDE.md pointing at a run doc.
+Probe: `git ls-files` with the skill's detection regex; any units file; AGENTS.md or CLAUDE.md pointing at a run doc; `command -v trivy docker`; skills installed for pre-PR review.
 
-- **Mode** (`Mode:`): `safe-path` or `full`. Recommend `safe-path` for a repo with production deploys, else `full`.
-- **Validation** (`Validation:`): the commands that prove a change, or the run doc's path. Propose what scripts and CI already run.
-- **Base branch** (`Base branch:`): origin's default unless the repo says otherwise.
+- `Mode:` `safe-path` or `full`. Recommend `safe-path` for a repo that deploys to production, else `full`.
+- `Validation:` the commands that prove a change, or the run doc's path. Propose what scripts and CI already run.
+- `Base branch:` origin's default unless the repo says otherwise (what `DEPS_BASE` carries).
+- `Test timeout:` seconds a unit's tests may run. Default `900`.
+- `Image scan:` `trivy` if installed with Docker, else `none` (images are surveyed by tag only).
+- `Pre-PR review:` name of the repo's review skill, else `none`.
 - Risk tiers and exceptions stay in the units file; setup doesn't write them.
 
 ## wiki (repo)
 
-Probe: `ls wiki/`; `gh repo view --json isPrivate -q .isPrivate`; `command -v bun`.
+Probe: `ls wiki/`; `gh repo view --json isPrivate -q .isPrivate`; `command -v bun`; whether the repo has a user-facing product.
 
-- **Wiki** (`Wiki:`): `on` or `off`. Settled `on` by an existing `wiki/`. Otherwise recommend `off`; the skill then neither seeds
-  nor files pages.
-- **Visibility** (`Visibility:`): `public` or `private`, from the probe. Public means pages leave out personal names, hostnames
-  and private repo names.
-- **Lint** (`Lint:`): `bun` if Bun 1.2.21+ is installed, else `none`.
+- `Wiki:` `on` or `off`. An existing `wiki/` settles `on`. Otherwise recommend `off`; the skill then neither seeds nor files pages.
+- `Wiki dir:` default `wiki`.
+- `Visibility:` `public` or `private`, from the probe. Public means pages leave out personal names, hostnames and private repo names.
+- `Features page:` `required` for a user-facing product, `skip` for a library or tool.
+- `Lint:` `bun` if Bun 1.2.21+ is installed, else `none`.
 
 ## delete-comment (repo)
 
-Probe: `scripts/comments.sh`, an oxlint config with a no-comments rule, a `comment-baseline` file; `ls docs/adr`.
+Probe: `scripts/comments.sh`, an oxlint config with a no-comments rule, a `comment-baseline.json`; `ls docs/adr`; `.git/hooks/pre-commit` and Husky, lefthook or pre-commit config.
 
-- **Ratchet** (`Ratchet:`): `oxlint` (JS or TS repo with oxlint), `bash` (any language), or `none` (then the skill proposes setting
-  one up as its own PR). Settled by an existing check.
-- **Baseline** and **Regenerate** (`Baseline:`, `Regenerate:`): file and command, taken from the probe.
-- Issue CLI comes from the issue tracker file the Matt Pocock skill writes (`docs/agents/issue-tracker.md`); ADR folder from `adr-governs`.
+- `Ratchet:` `oxlint` (JS or TS repo), `bash` (any language, needs ast-grep and jq), or `none` (the skill proposes setting one up as its own PR). An existing check settles it.
+- `Baseline:`, `Regenerate:` file and command, from the probe.
+- `PR size:` comments per pass. Default `300`.
+- `ADR words:` default `450`, or the repo's own limit.
+- `Debt label:` the label for hack issues; from the issue tracker's labels, else none.
+- `Pre-commit hook:` `yes` or `no`, only for the bash ratchet. Default `no`; `yes` appends to an existing hook or hook manager, never replaces one.
+- Issue CLI comes from `docs/agents/issue-tracker.md` (the Matt Pocock skill); ADR folder from `adr-governs`.
 
 ## adr-governs (repo)
 
 Probe: `docs/adr/`, `scripts/adrs.ts`, an `adrs` script in `package.json`; `command -v bun`.
 
-- **ADR folder** (`ADR dir:`): `docs/adr` unless the probe finds another.
-- **Lookup** (`Lookup:`): `bun run adrs`, `bun scripts/adrs.ts`, or `none`. Needs Bun 1.2.21+; with no Bun, record `none` and don't
-  offer the setup PR.
+- `ADR dir:` `docs/adr` unless the probe finds another. `wiki` and `delete-comment` read it too.
+- `Lookup:` `bun run adrs`, `bun scripts/adrs.ts`, or `none`. Needs Bun 1.2.21+; with no Bun, record `none` and don't offer the setup PR.
+
+## Left per run
+
+These stay questions or request-driven, on purpose:
+
+- Merging, auto-merge, pushing, publishing: one-off approvals.
+- `dependencies` `local-only`, scope overrides and a request overriding `Mode:`: they come with the request.
+- Shot lists shown before recording (`prove-it`, `product-demo`), the audience, the beats, and "ask if you can't list every beat".
+- `benchmark`'s question, contenders, and loading a shared server.
+- `delete-comment`'s scope argument and `wiki`'s ADR-or-wiki call: judgement on the case at hand.
+- Derived, never asked: ecosystem (lockfiles), pinned runtime (`bun-pin.sh`), commit type (the repo's release config), attribution (the repo's policy), comment directives (the repo's linters).

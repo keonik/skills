@@ -8,7 +8,7 @@ description: Record a video proving a change works, driven the way a user would 
 The video is the last verification step, not decoration. Recording a change end to end, on the real stack, finds bugs that
 tests missed; finding and fixing them is half the point. A video that still shows a bug is a failed take.
 
-Read `docs/agents/prove-it.md` (repo, then `~/.claude/docs/agents/`) for the recorders, `FFMPEG:` and keep-awake command; with none, use the defaults below and suggest `setup` once.
+Read `docs/agents/prove-it.md` (repo, then `~/.claude/docs/agents/`) for the forge, recorders, `FFMPEG:`, keep-awake command, `Delivery:`, `Demo identity:` and `Size:`; with none, use the defaults below and suggest `setup` once.
 
 ## Steps
 

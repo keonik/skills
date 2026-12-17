@@ -7,6 +7,8 @@ description: Measure whether one version, setting, library or runtime is better 
 
 Someone will make a decision from this report. An unfair comparison is worse than none, because it looks like evidence.
 
+Read `docs/agents/benchmark.md` (repo, then `~/.claude/docs/agents/`) for `Report dir:` and `Min runs:`; with none, use the defaults below and suggest `setup` once.
+
 ## Steps
 
 1. **State the question.** Write down the decision it informs, what would change the user's mind, and the one or two numbers
