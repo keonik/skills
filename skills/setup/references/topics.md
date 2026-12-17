@@ -42,6 +42,7 @@ Probes: `command -v ffmpeg vhs`; `ffmpeg -filters | grep -w ass`; the repo's Pla
 
 Probe: `git ls-files` with the skill's detection regex; any units file; AGENTS.md or CLAUDE.md pointing at a run doc; `command -v trivy docker`; skills installed for pre-PR review.
 
+- `Units file:` the path of the units file the probe found. Default `docs/agents/dependencies-units.md`; record it only when it is somewhere else.
 - `Mode:` `safe-path` or `full`. Recommend `safe-path` for a repo that deploys to production, else `full`.
 - `Validation:` the commands that prove a change, or the run doc's path. Propose what scripts and CI already run.
 - `Base branch:` origin's default unless the repo says otherwise (what `DEPS_BASE` carries).
@@ -52,7 +53,7 @@ Probe: `git ls-files` with the skill's detection regex; any units file; AGENTS.m
 
 ## wiki (repo)
 
-Probe: `ls wiki/`; `gh repo view --json isPrivate -q .isPrivate`; `command -v bun`; whether the repo has a user-facing product.
+Probe: `ls wiki/`; the forge's visibility (`gh repo view --json isPrivate -q .isPrivate`, or `glab repo view -F json` and its `visibility`); `command -v bun`; whether the repo has a user-facing product.
 
 - `Wiki:` `on` or `off`. An existing `wiki/` settles `on`. Otherwise recommend `off`; the skill then neither seeds nor files pages.
 - `Wiki dir:` default `wiki`.

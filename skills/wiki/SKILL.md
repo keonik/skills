@@ -63,7 +63,7 @@ fully covers, or one that only records why the ADR was retired) is deleted, and 
   the doc in its own change and strike the row with a dated note.
 - **No secrets**, keys, tokens or `.env` values in any wiki. **Public repos** also leave out personal names,
   hostnames and private repo names. Follow the repo's own naming rules in the wiki too.
-- **Work tracking** (rollouts, to-do lists) goes in GitHub issues; the wiki records what happened and why.
+- **Work tracking** (rollouts, to-do lists) goes in the repo's issue tracker; the wiki records what happened and why.
 - **Link related pages**, and add the page to `index.md` in the same change.
 
 A repo with no `wiki/` gets one when its first page is filed: create `index.md` with a one-line purpose that links
