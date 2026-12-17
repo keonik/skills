@@ -61,6 +61,8 @@ Pick the smallest view that makes the key point clear. Most PRs need one.
 
 [`references/summary-views.md`](references/summary-views.md) has an example of each.
 
+Check every Mermaid block before you post it, because a syntax error shows the reviewer an error box instead of a diagram. Labels with brackets, quotes or colons are the usual cause: wrap them in double quotes. Write each block to a `.mmd` file and run `eel block.mmd -o /tmp/x.svg`: a broken diagram prints `Error at line N: ...` and exits 1. Install eel from the [GitHub release](https://github.com/keonik/eel/releases) or with `cargo install eel`. If eel isn't installed, use a text tree instead. eel catches syntax errors, but GitHub renders with Mermaid itself, so it doesn't guarantee GitHub draws the diagram identically.
+
 Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries the reviewer needs.
 
 ### Evidence
