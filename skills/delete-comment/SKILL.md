@@ -16,6 +16,8 @@ the baseline that fits in one PR (aim for under ~300 comments).
 
 ## 1. Set up
 
+Read `docs/agents/delete-comment.md` (repo, then `~/.claude/docs/agents/`) for `Ratchet:`, `Baseline:`, `Regenerate:`, `PR size:`, `ADR words:`, `Debt label:` and `Pre-commit hook:`, and `docs/agents/issue-tracker.md` for the issue CLI; with none, find them as below and suggest `setup` once.
+
 Branch off a fresh `main` in its own worktree (`chore/delete-comments-<scope>`). Find the repo's ratchet,
 usually named in its AGENTS.md or CLAUDE.md: the check that bans comments, the per-file baseline it reads,
 and the command that regenerates the baseline. Find where ADRs live and copy the shape of an existing one, and

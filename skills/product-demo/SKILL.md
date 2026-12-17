@@ -9,6 +9,8 @@ description: Build or revise a customer-facing demo video or live walkthrough th
 unit is one person's journey, from their first action to an outcome they care about. It reuses `prove-it`'s real stack,
 recorder and frame checks, and replaces its story, its captions and its PR writeup.
 
+Read `docs/agents/product-demo.md` (repo, then `~/.claude/docs/agents/`) for the brand font, colors, product name and `Demo dir:`; with none, take them from the product and suggest `setup` once.
+
 ## Steps
 
 1. **Find what exists.** Look for the current demo script, scenario, recordings and end-to-end tests before writing a
