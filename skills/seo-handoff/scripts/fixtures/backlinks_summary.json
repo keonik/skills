@@ -1,0 +1,34 @@
+{
+ "_fixture": "HAND-WRITTEN from the response shape documented at docs.dataforseo.com on 2026-12-17. Not recorded from a live call; the numbers are invented.",
+ "version": "0.1.fixture",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "cost": 0.024036,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "00000000-0000-0000-0000-000000000000",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "cost": 0.024036,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "backlinks",
+    "summary",
+    "live"
+   ],
+   "result": [
+    {
+     "target": "example.com",
+     "rank": 212,
+     "backlinks": 1500,
+     "referring_domains": 140,
+     "referring_main_domains": 120,
+     "broken_backlinks": 4
+    }
+   ]
+  }
+ ]
+}

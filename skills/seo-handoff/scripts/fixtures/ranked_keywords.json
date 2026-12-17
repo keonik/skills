@@ -1,0 +1,68 @@
+{
+ "_fixture": "HAND-WRITTEN from the response shape documented at docs.dataforseo.com on 2026-12-17. Not recorded from a live call; the numbers are invented.",
+ "version": "0.1.fixture",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "cost": 0.0132,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "00000000-0000-0000-0000-000000000000",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "cost": 0.0132,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "dataforseo_labs",
+    "google",
+    "ranked_keywords",
+    "live"
+   ],
+   "result": [
+    {
+     "target": "example.com",
+     "total_count": 7,
+     "items_count": 2,
+     "items": [
+      {
+       "keyword_data": {
+        "keyword": "widget guide",
+        "keyword_info": {
+         "search_volume": 480
+        }
+       },
+       "ranked_serp_element": {
+        "serp_item": {
+         "type": "organic",
+         "rank_group": 14,
+         "rank_absolute": 15,
+         "url": "https://example.com/guide",
+         "relative_url": "/guide"
+        }
+       }
+      },
+      {
+       "keyword_data": {
+        "keyword": "widget sizes",
+        "keyword_info": {
+         "search_volume": 70
+        }
+       },
+       "ranked_serp_element": {
+        "serp_item": {
+         "type": "organic",
+         "rank_group": 33,
+         "rank_absolute": 34,
+         "url": "https://example.com/sizes",
+         "relative_url": "/sizes"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

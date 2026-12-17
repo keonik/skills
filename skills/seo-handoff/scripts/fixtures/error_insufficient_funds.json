@@ -1,0 +1,8 @@
+{
+ "_fixture": "HAND-WRITTEN from the response shape documented at docs.dataforseo.com on 2026-12-17. Not recorded from a live call; the numbers are invented.",
+ "status_code": 40200,
+ "status_message": "Payment Required.",
+ "cost": 0,
+ "tasks_count": 0,
+ "tasks": []
+}

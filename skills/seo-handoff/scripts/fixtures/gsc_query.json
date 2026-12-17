@@ -1,0 +1,24 @@
+{
+ "_fixture": "HAND-WRITTEN from developers.google.com/webmaster-tools/v1/searchanalytics/query, 2026-12-17. Invented numbers.",
+ "rows": [
+  {
+   "keys": [
+    "https://example.com/guide"
+   ],
+   "clicks": 12,
+   "impressions": 900,
+   "ctr": 0.0133,
+   "position": 14.26
+  },
+  {
+   "keys": [
+    "https://example.com/sizes"
+   ],
+   "clicks": 0,
+   "impressions": 40,
+   "ctr": 0,
+   "position": 33.0
+  }
+ ],
+ "responseAggregationType": "byPage"
+}

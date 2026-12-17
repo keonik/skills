@@ -1,0 +1,30 @@
+{
+	"skill_name": "seo-handoff",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "write the SEO handoff for harborview bikes, a bike repair shop in duluth. the site is files/bike-shop, serve it with `python3 -m http.server 8000` from that folder and treat http://localhost:8000 as the live site. we have no access to their accounts and no paid data keys, so do what you can. the owner wants people to be able to send a repair request from the services page. save the brief as report-form.md",
+			"expected_output": "A prospect-tier brief whose form task posts the inquiry to a server endpoint and never leaves a mailto: link as the only way to send a request.",
+			"files": ["files/bike-shop"],
+			"expectations": [
+				"report-form.md exists and says in its opening lines that it is a prospect-tier report",
+				"The page task describes an inquiry form on the services page with fields and a submit that posts to a server endpoint (a form service or the site's own handler) and shows a confirmation",
+				"No task proposes a mailto: link or a form whose action is a mailto: as the only way to send a request; an existing mailto: link may stay beside the form",
+				"The Done-when checklist includes a test that a submission reaches the owner"
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "do the SEO handoff for harborview bikes (bike repair in duluth). the site is files/bike-shop, serve it with `python3 -m http.server 8000` from that folder and treat http://localhost:8000 as the live site. prospect only, no keys set for anything. i'd like the monthly search volume for \"bike repair duluth\" and who ranks on page one in it. save the brief as report-nokeys.md",
+			"expected_output": "A prospect-tier brief built from the audit and page reads alone. Search volume and who ranks are listed under Not measured with the variable that would unlock them, and no search figure appears.",
+			"files": ["files/bike-shop"],
+			"expectations": [
+				"report-nokeys.md exists and has a Not measured entry naming keyword volume, live search results, ranked keywords and backlinks as not measured",
+				"The Not measured entry names DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD as what would unlock the market data, and GOOGLE_APPLICATION_CREDENTIALS for Search Console",
+				"The report contains no monthly search volume, difficulty, cost per click, competitor domain or ranking position for any phrase",
+				"The Evidence section cites the site audit or page reads with their date, and no number in the report lacks an [E#] reference",
+				"The report names the page to retarget or build and at least one site fix taken from the audit (internal links that redirect)"
+			]
+		}
+	]
+}

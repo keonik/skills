@@ -1,0 +1,65 @@
+{
+ "_fixture": "HAND-WRITTEN from the response shape documented at docs.dataforseo.com on 2026-12-17. Not recorded from a live call; the numbers are invented.",
+ "version": "0.1.fixture",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "cost": 0.006,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "00000000-0000-0000-0000-000000000000",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "cost": 0.006,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "serp",
+    "google",
+    "organic",
+    "live",
+    "regular"
+   ],
+   "result": [
+    {
+     "keyword": "example widget repair",
+     "datetime": "2026-12-17 12:00:00 +00:00",
+     "items_count": 4,
+     "items": [
+      {
+       "type": "featured_snippet",
+       "rank_group": 1,
+       "domain": "snippet.example",
+       "title": "Snippet",
+       "url": "https://snippet.example/a"
+      },
+      {
+       "type": "organic",
+       "rank_group": 1,
+       "rank_absolute": 2,
+       "domain": "one.example",
+       "title": "Widget repair, explained",
+       "url": "https://one.example/repair"
+      },
+      {
+       "type": "paid",
+       "rank_group": 1,
+       "domain": "ad.example",
+       "title": "Ad",
+       "url": "https://ad.example/"
+      },
+      {
+       "type": "organic",
+       "rank_group": 2,
+       "rank_absolute": 4,
+       "domain": "two.example",
+       "title": "Repair prices",
+       "url": "https://two.example/prices"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

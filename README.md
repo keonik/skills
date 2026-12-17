@@ -22,5 +22,6 @@ npx skills update -g
 | `setup` | Ask once the choices the other skills would ask each run (diagram checker, recorder, forge, dependency mode, wiki, ratchet, benchmark reports) and record them in `docs/agents/`. Process from mattpocock/skills; see its CREDITS.md. |
 | `wiki` | Conventions for a repo's `wiki/` of decisions, problems, playbooks and the product's feature list with how proven each feature is: typed frontmatter, dated sourced claims, seeding, and a lint script. |
 | `benchmark` | Compare versions, settings or runtimes fairly: current releases, matched settings, checked outputs, repeated runs, and a report in the repo. |
+| `seo-handoff` | Research one site and write a client-ready SEO brief: one page to build or retarget, the links and fixes behind it, and sourced evidence. Local audit script, DataForSEO market data and Search Console read from environment credentials, with the spend estimated and totalled. |
 
 MIT. Forked skills credit their authors in their own CREDITS.md.

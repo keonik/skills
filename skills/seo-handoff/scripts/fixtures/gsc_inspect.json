@@ -1,0 +1,15 @@
+{
+ "_fixture": "HAND-WRITTEN from developers.google.com/webmaster-tools/v1/urlInspection.index/UrlInspectionResult, 2026-12-17.",
+ "inspectionResult": {
+  "indexStatusResult": {
+   "verdict": "PASS",
+   "coverageState": "Submitted and indexed",
+   "robotsTxtState": "ALLOWED",
+   "indexingState": "INDEXING_ALLOWED",
+   "lastCrawlTime": "2026-12-10T08:00:00Z",
+   "pageFetchState": "SUCCESSFUL",
+   "googleCanonical": "https://example.com/guide/",
+   "userCanonical": "https://example.com/guide/"
+  }
+ }
+}

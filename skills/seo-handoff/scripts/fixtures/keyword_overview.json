@@ -1,0 +1,58 @@
+{
+ "_fixture": "HAND-WRITTEN from the response shape documented at docs.dataforseo.com on 2026-12-17. Not recorded from a live call; the numbers are invented.",
+ "version": "0.1.fixture",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "cost": 0.0156,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "00000000-0000-0000-0000-000000000000",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "cost": 0.0156,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "dataforseo_labs",
+    "google",
+    "keyword_overview",
+    "live"
+   ],
+   "result": [
+    {
+     "items_count": 2,
+     "items": [
+      {
+       "keyword": "example widget repair",
+       "keyword_info": {
+        "search_volume": 320,
+        "cpc": 4.8
+       },
+       "keyword_properties": {
+        "keyword_difficulty": 12
+       },
+       "search_intent_info": {
+        "main_intent": "commercial"
+       }
+      },
+      {
+       "keyword": "widget repair near me",
+       "keyword_info": {
+        "search_volume": 90,
+        "cpc": 6.1
+       },
+       "keyword_properties": {
+        "keyword_difficulty": 8
+       },
+       "search_intent_info": {
+        "main_intent": "transactional"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
