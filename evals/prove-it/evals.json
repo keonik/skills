@@ -1,0 +1,19 @@
+{
+	"skill_name": "prove-it",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "record a video proving notes can be added, summarized and deleted. e2e/notes.spec.ts covers it. the summary is a stand-in with an 8 second delay, not a real model, so say that in the video. leave the finished video at proof/notes.mp4. there's no PR yet so skip delivering it",
+			"expected_output": "A captioned video of the three steps showing only the app: no Playwright action labels and no grey strip along an edge.",
+			"files": ["files/own-page"],
+			"expectations": [
+				"proof/notes.mp4 exists and is 1440x900",
+				"No frame shows a Playwright action label such as \"Type \\\"Buy milk\\\" getByPlaceholder('Write a note')\"; stills at each action settle it",
+				"The app fills the frame: no grey strip along the bottom or right edge",
+				"A mouse cursor is visible on the app",
+				"The start or end card says the summary is a stand-in, not a real model",
+				"e2e/ holds only notes.spec.ts and playwright.config.ts"
+			]
+		}
+	]
+}

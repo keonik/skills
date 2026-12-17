@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Notes</title><style>
+body{margin:0;font:20px system-ui;display:flex;height:100vh;color:#1b2430}
+#sidebar{width:300px;background:#223;color:#ccd;padding:16px}
+main{flex:1;padding:72px 48px}input,button{font:inherit;padding:8px 14px}li{margin:10px 0}
+#spin{display:none;width:40px;height:40px;border:5px solid #ccd;border-top-color:#36f;border-radius:50%;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+#toast{position:fixed;right:24px;bottom:120px;background:#333;color:#fff;padding:14px;display:none}
+</style></head><body><nav id="sidebar"><b>Workspace</b><p>Projects</p><p>Archive</p></nav><main>
+<button id="toggle-sidebar">Toggle Sidebar</button><h1>Notes</h1>
+<input id="note" placeholder="Write a note" size="40"> <button id="save">Save</button>
+<ul id="list"></ul><button id="summarize">Summarize</button><p id="summary"></p><div id="spin"></div>
+</main><div id="toast">Summary ready</div><script src="app.js"></script></body></html>
