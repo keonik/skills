@@ -10,9 +10,9 @@ Probe: `git remote -v`.
 
 ## pr (global)
 
-Probe: `command -v eel`.
+Probe: `command -v eel`, else `command -v bunx` or `command -v npx` (eel runs as `@keonik/eel`).
 
-- `Diagram check:` `eel` if installed, else `text-tree` (no Mermaid; use trees). Missing and wanted: install from the GitHub release or `cargo install eel`. Default with no file: check with `eel` if it is installed, else a text tree.
+- `Diagram check:` `eel` if eel is available (on PATH, or through `bunx`/`npx`), else `text-tree` (no Mermaid; use trees). Wanted but not on PATH: `bunx @keonik/eel` needs no install; to install, `npm i -g @keonik/eel`, `cargo install eel`, or a release binary. Default with no file: check with `eel` if it is available, else a text tree.
 - `Evidence:` `screenshots`, `video` (via `prove-it`) or `tests`; the tier `pr` leads with. Default `screenshots`.
 
 ## prove-it (global)
