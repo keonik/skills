@@ -46,13 +46,13 @@ Always read `references/policy.md`: what counts as done, validation tiers, what 
 
 ## 4. Read the units file
 
-The repo's units file, when it has one (by default `.workflow/automations/deps/units.md`). It holds only what detection can't know:
+The repo's units file, when it has one: the path the request names, else `Units file:` in `docs/agents/dependencies.md`, else `docs/agents/dependencies-units.md`. It holds only what detection can't know:
 
 ```markdown
 # Deps units
 
 Mode: safe-path            <!-- or full; a person's request can override it -->
-Validation: see .agents/run.md   <!-- or the commands themselves, per unit -->
+Validation: see docs/run.md   <!-- or the commands themselves, per unit -->
 
 ## Risk tiers
 - Tier 2: react, react-dom, leaflet
@@ -64,9 +64,9 @@ Validation: see .agents/run.md   <!-- or the commands themselves, per unit -->
 - base branch: develop
 ```
 
-- **Mode**: `safe-path` or `full` (defined in `references/run.md`). `docs/agents/dependencies.md` (repo, then `~/.claude/docs/agents/`) holds `Mode:`, `Validation:`, `Base branch:`, `Test timeout:`, `Image scan:` and `Pre-PR review:`, and `docs/agents/forge.md` the forge, and the units file overrides it. With neither, use `full` and suggest `setup` once.
+- **Mode**: `safe-path` or `full` (defined in `references/run.md`). `docs/agents/dependencies.md` (repo, then `~/.claude/docs/agents/`) holds `Units file:`, `Mode:`, `Validation:`, `Base branch:`, `Test timeout:`, `Image scan:` and `Pre-PR review:`, and `docs/agents/forge.md` the forge, and the units file overrides it. With neither, use `full` and suggest `setup` once.
 - **Validation**: the commands that prove a change, or a pointer to the repo's run doc. When AGENTS.md or
-  CLAUDE.md points at a run doc (such as `.agents/run.md`), read the steps there. No file and no run doc: find the checks the repo has (scripts, CI config) and name
+  CLAUDE.md points at a run doc (such as `docs/run.md`), read the steps there. No file and no run doc: find the checks the repo has (scripts, CI config) and name
   them in the report or PR.
 - **Risk tiers**: packages whose tier the policy's table wouldn't guess. Anything unlisted takes the
   table's tier.

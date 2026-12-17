@@ -14,7 +14,7 @@ One table per area, one row per feature:
 | ID | What you get | How to reach it | Stage |
 |---|---|---|---|
 | `share-link` | A link that restores the same view | **Share**, top right | **Shown.** #214 video, 2026-12-02 |
-| `ask-history` | Where an aircraft was at a past time | "Where was AFL1637 on 22 February?" | **Built.** Test `history.spec.ts`, never run in CI |
+| `ask-history` | What an order looked like at a past date | "What was in order 1042 on 22 February?" | **Built.** Test `history.spec.ts`, never run in CI |
 ```
 
 - **A feature is something a user can see, do or ask for.** Each row should be enough for one demo scene or one

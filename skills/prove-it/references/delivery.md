@@ -17,12 +17,13 @@ The REST API has no attachment upload, so use one of these. Stills go the same w
 Upload to the project and paste the returned markdown into the MR body or a comment. Stills upload the same way.
 
 ```sh
-T=$(glab auth status --hostname gitlab.com -t 2>&1 | awk '/Token:/ {print $NF}')
+T=$(glab auth status --hostname <host> -t 2>&1 | awk '/Token:/ {print $NF}')
 curl -s -H "Authorization: Bearer $T" --form "file=@demo.mp4" \
-  "https://gitlab.com/api/v4/projects/<namespace>%2F<project>/uploads" | jq -r .markdown
+  "https://<host>/api/v4/projects/<namespace>%2F<project>/uploads" | jq -r .markdown
 # → ![demo](/uploads/<hash>/demo.mp4)
 ```
 
+- `<host>` is the host in `git remote get-url origin`: `gitlab.com`, or the team's own GitLab.
 - `glab` keeps an OAuth token, so send `Bearer`. `PRIVATE-TOKEN` returns 401.
 - `glab api -F file=@…` returns 400 on this endpoint; use curl.
 
