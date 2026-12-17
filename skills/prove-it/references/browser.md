@@ -5,7 +5,8 @@
 Write the demo as a throwaway copy of the feature's real spec (e.g. `zz-demo-<name>.spec.ts`), run it through the
 repo's own Playwright config, and delete it after; the committed spec stays clean. Running through the config keeps the
 repo's `webServer`, `baseURL`, port and model env vars, so the take hits the same app the tests do. Open the config
-first and pass whatever env it reads (port, base URL, model id).
+first and pass whatever env it reads (port, base URL, model id). If it sets `channel` to `chrome` or `chromium`, run with
+`--headed`: headless, those can record a grey strip along the bottom of the page.
 
 The demo copy adds:
 
@@ -14,7 +15,7 @@ The demo copy adds:
   ```ts
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.screencast.start({ path: 'raw/take.webm', size: { width: 1440, height: 900 }, fps: 30 });
-  await page.screencast.showActions();
+  await page.screencast.showActions({ style: { title: 'display: none' } }); // cursor only: titles print locators and typed values
   const t0 = Date.now(); // lands within a frame of the video clock
   ```
   On older versions use a context with `recordVideo: { dir, size: { width: 1440, height: 900 } }`, always with `size`:
@@ -25,7 +26,8 @@ The demo copy adds:
 - the times the cut needs, as `Date.now() - t0`: the start of each step and each slow wait's start and end. Write them
   into `raw/cut.json` (shape in SKILL.md step 6) at the end of the test.
 
-If Playwright wants a newer Chromium than is cached, `launchOptions: { channel: 'chrome' }` uses installed Chrome.
+If Playwright wants a newer Chromium than is cached, run `npx playwright install chromium`, or use installed Chrome with
+`launchOptions: { channel: 'chrome' }` and `--headed`.
 
 ## Side by side
 
