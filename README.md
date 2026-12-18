@@ -23,4 +23,29 @@ npx skills update -g
 | `wiki` | Conventions for a repo's `wiki/` of decisions, problems, playbooks and the product's feature list with how proven each feature is: typed frontmatter, dated sourced claims, seeding, and a lint script. |
 | `benchmark` | Compare versions, settings or runtimes fairly: current releases, matched settings, checked outputs, repeated runs, and a report in the repo. |
 
+## How to use them
+
+**Run `setup` once per repo** (`/setup` in Claude Code). It's the one skill you call by name. It asks the questions the others would ask every run and writes the answers to `docs/agents/`, so every later run starts from the repo's own choices.
+
+**Then ask in plain words.** The rest load when your request matches their description: "audit the dependencies", "prove this works", "write the PR body". Name the skill only if it didn't load.
+
+Where each one fits in a change:
+
+- **Before you plan** — `adr-governs` lists the decisions that cover the files you're about to touch. Read them before the agent proposes something an ADR already ruled out.
+- **While you decide** — `benchmark` when the answer is a number, `wiki` when the decision or the fix is worth keeping but too small for an ADR.
+- **Before you call it done** — `prove-it`. Tests passing isn't the bar; watching it work the way a user would is. Most of its value is the bugs the recording finds.
+- **When you open the PR** — `pr`, with the video from `prove-it` as Evidence.
+- **On a schedule** — `dependencies` for a security or upgrade run that ends in one PR, `delete-comment` to pay down comments a few files at a time.
+- **For a customer** — `product-demo`, one user's journey start to finish.
+
+A few habits make any of them work better:
+
+- **Give the reason, not just the task.** "Upgrade X because CVE-Y" lets the agent stop at the right version. "Upgrade X" doesn't.
+- **One change per PR.** Agents bundle readily. Reviewers can't.
+- **Keep decisions in the repo.** ADRs and `wiki/` pages are what the next session reads instead of rediscovering. Chat history is gone after the chat ends.
+- **Watch the result, not the log.** Look at the screen, the frames, the actual output. An agent's summary of its own work is a claim.
+- **When the agent gets something wrong, fix it in the repo**: a test, a lint rule, a line in the skill. Repeating the correction in chat fixes nothing next time.
+
+They pair with [mattpocock/skills](https://github.com/mattpocock/skills) (`grilling`, `to-spec`, `tdd`, `code-review`), and `setup` shares its `docs/agents/` folder. Some agents ship with skills turned off; check your tool's settings if none of them load.
+
 MIT. Forked skills credit their authors in their own CREDITS.md.
