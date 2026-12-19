@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+names='claude|anthropic|sonnet|opus|haiku|fable|chatgpt|gpt-?[0-9a-z.]*|openai|codex|o[0-9]-?(mini|pro)?|copilot|gemini|bard|cursor|aider|devin|windsurf|codeium|cody|tabnine|amazon q|llama|mistral|grok|deepseek|qwen|kimi|glm|llm|ai'
+word="(^|[^[:alnum:]])($names)([^[:alnum:]]|$)"
+pattern="(^|[[:space:]])(assisted-by|generated-by|ai-assisted|ai-generated|made-with|claude-session)[[:space:]]*:|(co-authored-by|co-developed-by|signed-off-by)[[:space:]]*:.*($word|noreply@(anthropic|openai)\\.com)|(generated|written|created|authored|assisted|made|built|produced)[[:space:]]+(with|by|using)[[:space:]]+(.*[^[:alnum:]])?($names)([^[:alnum:]]|$)|🤖.*generated|claude\\.com/claude-code|noreply@(anthropic|openai)\\.com"
+zero=0000000000000000000000000000000000000000
+empty_tree=$(git hash-object -t tree /dev/null)
+fail=0
+while read -r _ local_sha _ remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then
+    commits=$(git rev-list "$local_sha" --not --remotes)
+  else
+    commits=$(git rev-list "$remote_sha..$local_sha")
+  fi
+  [ -n "$commits" ] || continue
+  msgs=$(for c in $commits; do git log -1 --format='%h %B' "$c"; done | grep -n -i -E "$pattern")
+  oldest=$(printf '%s\n' "$commits" | tail -1)
+  base=$(git rev-parse --verify -q "$oldest^" || echo "$empty_tree")
+  added=$(git diff "$base" "$local_sha" | grep -E '^\+[^+]' | grep -i -E "$pattern")
+  if [ -n "$msgs$added" ]; then
+    fail=1
+    echo "Push blocked: AI attribution in unpushed work." >&2
+    [ -n "$msgs" ] && { echo "Commit messages:" >&2; printf '%s\n' "$msgs" | head -5 >&2; }
+    [ -n "$added" ] && { echo "Added lines:" >&2; printf '%s\n' "$added" | head -5 >&2; }
+  fi
+done
+exit $fail

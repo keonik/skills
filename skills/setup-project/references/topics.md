@@ -2,6 +2,13 @@
 
 Each topic: probe, choices (recommended first), file. Files are `Key: value` lines. Defaults are what the skill does with no file.
 
+## setup-project (global)
+
+Probe: `ls ~/.claude/skills`; `~/.claude/docs/agents/setup-project.md`.
+
+- `Registry:` the name of the skill that wires a project into the user's own lists (a pointer in a home repo, schedules, a portfolio), or `none`. Ask whether such a skill exists; name it if it does. Default `none`.
+- `Attribution guard:` `on` or `off`; see [guards.md](guards.md). Recommend `off` unless the user says they keep AI attribution out of commits.
+
 ## forge (repo)
 
 Probe: `git remote -v`.
@@ -49,7 +56,7 @@ Probe: `git ls-files` with the skill's detection regex; any units file; AGENTS.m
 - `Test timeout:` seconds a unit's tests may run. Default `900`.
 - `Image scan:` `trivy` if installed with Docker, else `none` (images are surveyed by tag only).
 - `Pre-PR review:` name of the repo's review skill, else `none`.
-- Risk tiers and exceptions stay in the units file; setup doesn't write them.
+- Risk tiers and exceptions stay in the units file; setup-project doesn't write them.
 
 ## wiki (repo)
 

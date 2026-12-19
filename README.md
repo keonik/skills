@@ -19,13 +19,13 @@ npx skills update -g
 | `delete-comment` | Clear a scope's comments against a repo's comment ratchet, and set the ratchet up (an oxlint rule next to any JS linter, or a bash script for any language) where there is none. Started from a poteto tweet; see its CREDITS.md. |
 | `adr-governs` | ADR frontmatter naming the files each decision governs; `adrs <paths>` lists the ADRs to read before a change, and `adrs --check` keeps the globs honest in CI. |
 | `dependencies` | Dependency audits and security or upgrade runs across bun, Go, uv, Rust (Cargo), Gradle (Android/JVM), container images and GitHub Actions; reads only the ecosystems a repo has. |
-| `setup` | Ask once the choices the other skills would ask each run (diagram checker, recorder, forge, dependency mode, wiki, ratchet, benchmark reports) and record them in `docs/agents/`. Process from mattpocock/skills; see its CREDITS.md. |
+| `setup-project` | Set a project up in one pass: the remote, the choices the other skills would ask each run (diagram checker, recorder, forge, dependency mode, wiki, ratchet, benchmark reports) recorded in `docs/agents/`, optional local git guards, then a hand-off to your own registry skill. Choices process from mattpocock/skills; see its CREDITS.md. |
 | `wiki` | Conventions for a repo's `wiki/` of decisions, problems, playbooks and the product's feature list with how proven each feature is: typed frontmatter, dated sourced claims, seeding, and a lint script. |
 | `benchmark` | Compare versions, settings or runtimes fairly: current releases, matched settings, checked outputs, repeated runs, and a report in the repo. |
 
 ## How to use them
 
-**Run `setup` once per repo** (`/setup` in Claude Code). It's the one skill you call by name. It asks the questions the others would ask every run and writes the answers to `docs/agents/`, so every later run starts from the repo's own choices.
+**Run `setup-project` once per repo** (`/setup-project` in Claude Code). It's the one skill you call by name. It asks the questions the others would ask every run and writes the answers to `docs/agents/`, so every later run starts from the repo's own choices.
 
 **Then ask in plain words.** The rest load when your request matches their description: "audit the dependencies", "prove this works", "write the PR body". Name the skill only if it didn't load.
 
@@ -46,6 +46,6 @@ A few habits make any of them work better:
 - **Watch the result, not the log.** Look at the screen, the frames, the actual output. An agent's summary of its own work is a claim.
 - **When the agent gets something wrong, fix it in the repo**: a test, a lint rule, a line in the skill. Repeating the correction in chat fixes nothing next time.
 
-They pair with [mattpocock/skills](https://github.com/mattpocock/skills) (`grilling`, `to-spec`, `tdd`, `code-review`), and `setup` shares its `docs/agents/` folder. Some agents ship with skills turned off; check your tool's settings if none of them load.
+They pair with [mattpocock/skills](https://github.com/mattpocock/skills) (`grilling`, `to-spec`, `tdd`, `code-review`), and `setup-project` shares its `docs/agents/` folder. Some agents ship with skills turned off; check your tool's settings if none of them load.
 
 MIT. Forked skills credit their authors in their own CREDITS.md.

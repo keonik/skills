@@ -9,7 +9,7 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Read `docs/agents/pr.md` (repo, then `~/.claude/docs/agents/`) for `Diagram check:` and `Evidence:`; with none, use the defaults below and suggest `setup` once.
+Read `docs/agents/pr.md` (repo, then `~/.claude/docs/agents/`) for `Diagram check:` and `Evidence:`; with none, use the defaults below and suggest `setup-project` once.
 
 Use this template for writing the PR body:
 
