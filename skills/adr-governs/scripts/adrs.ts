@@ -11,6 +11,8 @@ export type Adr = {
 };
 
 const ADR_DIR = "docs/adr";
+const SUPERSEDED_DIR = `${ADR_DIR}/superseded`;
+const NUMBERED = /^(\d{4}|NNNN)-.+\.md$/;
 
 export function readAdr(root: string, file: string): Adr {
   const text = readFileSync(join(root, file), "utf8");
@@ -30,12 +32,25 @@ export function readAdr(root: string, file: string): Adr {
 
 export function loadAdrs(root: string): Adr[] {
   return readdirSync(join(root, ADR_DIR))
-    .filter((name) => /^(\d{4}|NNNN)-.+\.md$/.test(name))
+    .filter((name) => NUMBERED.test(name))
     .toSorted()
     .map((name) => readAdr(root, `${ADR_DIR}/${name}`));
 }
 
 const STATUS = /^(accepted|retired|superseded by \d{4})$/;
+
+function supersededNumbers(root: string): Set<string> {
+  try {
+    return new Set(
+      readdirSync(join(root, SUPERSEDED_DIR))
+        .filter((name) => NUMBERED.test(name))
+        .map((name) => name.slice(0, 4)),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
 const active = (adr: Adr) => adr.status === "accepted";
 
 export function governedFiles(root: string, adr: Adr): string[] {
@@ -46,20 +61,23 @@ export function governedFiles(root: string, adr: Adr): string[] {
 
 export function problems(root: string, adrs: Adr[]): string[] {
   const found: string[] = [];
-  const numbers = new Set(adrs.map((adr) => adr.file.match(/\/(\d{4})-/)?.[1]));
+  const retiredNumbers = supersededNumbers(root);
   for (const adr of adrs) {
+    const number = adr.file.match(/\/(\d{4})-/)?.[1];
+    if (number && retiredNumbers.has(number))
+      found.push(`${adr.file}: number ${number} is already used in ${SUPERSEDED_DIR}/, and numbers are never reused`);
     if (adr.invalid) {
       found.push(`${adr.file}: invalid frontmatter: ${adr.invalid}`);
       continue;
     }
-    const replacedBy = adr.status?.match(/^superseded by (\d{4})$/)?.[1];
-    if (replacedBy && !numbers.has(replacedBy))
-      found.push(`${adr.file}: superseded by ${replacedBy}, which does not exist`);
     if (!adr.status || !STATUS.test(adr.status)) {
       found.push(`${adr.file}: status must be accepted, retired or "superseded by NNNN"`);
       continue;
     }
-    if (!active(adr)) continue;
+    if (!active(adr)) {
+      found.push(`${adr.file}: status is ${adr.status}, so it belongs in ${SUPERSEDED_DIR}/`);
+      continue;
+    }
     if (!adr.summary) found.push(`${adr.file}: no summary`);
     if (adr.governs.length === 0) found.push(`${adr.file}: governs lists no files`);
     for (const glob of adr.governs) {

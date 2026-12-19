@@ -85,6 +85,7 @@ Probe: `scripts/comments.sh`, an oxlint config with a no-comments rule, a `comme
 Probe: `docs/adr/`, `scripts/adrs.ts`, an `adrs` script in `package.json`; `command -v bun`.
 
 - `ADR dir:` `docs/adr` unless the probe finds another. `wiki` and `delete-comment` read it too.
+- `Superseded dir:` default `docs/adr/superseded`. Superseded and retired ADRs move here, keeping number and file name; the lookup skips it.
 - `Lookup:` `bun run adrs`, `bun scripts/adrs.ts`, or `none`. Needs Bun 1.2.21+; with no Bun, record `none` and don't offer the setup PR.
 
 ## Left per run

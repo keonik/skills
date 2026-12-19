@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+here="$(cd "$(dirname "$0")/../defaults" && pwd)"
+dest="${CLAUDE_DOCS_AGENTS:-$HOME/.claude/docs/agents}"
+force=0
+[ "$1" = "--force" ] && { force=1; shift; }
+[ $# -eq 0 ] || { echo "usage: install-defaults [--force]" >&2; exit 1; }
+mkdir -p "$dest" || exit 1
+for src in "$here"/*.md; do
+  name=$(basename "$src")
+  if [ ! -e "$dest/$name" ]; then
+    cp "$src" "$dest/$name" && echo "$name: installed"
+  elif cmp -s "$src" "$dest/$name"; then
+    echo "$name: up to date"
+  elif [ "$force" = 1 ]; then
+    cp "$src" "$dest/$name" && echo "$name: overwritten"
+  else
+    echo "$name: differs, kept yours (--force to overwrite)"
+  fi
+done

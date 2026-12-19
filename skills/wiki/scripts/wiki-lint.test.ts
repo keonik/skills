@@ -15,6 +15,8 @@ const page = (type: string, status: string) =>
   `---\ntype: ${type}\nsummary: One line.\nstatus: ${status}\ndate: 2026-12-14\n---\n\n# Title\n`;
 
 write("docs/adr/0007-paywall.md", "");
+write("docs/adr/superseded/0003-billing.md", "");
+write("wiki/decision-billing.md", page("decision", "superseded by ADR 0003"));
 write("wiki/decision-paywall.md", page("decision", "superseded by ADR 0007"));
 write("wiki/decision-hosting.md", page("decision", "superseded by decision-hosting-v2"));
 write("wiki/decision-hosting-v2.md", page("decision", "active"));
@@ -24,10 +26,10 @@ write("wiki/features.md", "| ID | Stage |\n|---|---|\n| `share-link` | **Shown, 
 write("wiki/knowledge-map.md", "# Map\n\nSee [hosting](decision-hosting-v2.md).\n");
 write(
   "wiki/index.md",
-  "# Index\n\n- [map](knowledge-map.md)\n- [paywall](./decision-paywall.md#why)\n- [hosting](decision-hosting.md)\n- [hosting v2](decision-hosting-v2.md)\n- [review](decision-review.md)\n- [docs](decision-docs.md)\n- [features](features.md)\n",
+  "# Index\n\n- [map](knowledge-map.md)\n- [billing](decision-billing.md)\n- [paywall](./decision-paywall.md#why)\n- [hosting](decision-hosting.md)\n- [hosting v2](decision-hosting-v2.md)\n- [review](decision-review.md)\n- [docs](decision-docs.md)\n- [features](features.md)\n",
 );
 
-test("a sound wiki passes, superseded by a page or ADR that exists, a skill or a URL", () => {
+test("a sound wiki passes, superseded by a page or an ADR that exists in docs/adr/ or docs/adr/superseded/, a skill or a URL", () => {
   expect(problems(root)).toEqual([]);
 });
 

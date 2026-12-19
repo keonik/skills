@@ -49,7 +49,7 @@ A decision that is hard to reverse, surprising without context and the result of
 `adr-governs` skill). Everything else is a `decision-*` page. The wiki never restates an ADR; `knowledge-map.md`
 links to it. When a `decision-*` page grows into an ADR, write the ADR and set the page's status to
 `superseded by ADR NNNN`, keeping the history the ADR leaves out. A page with nothing beyond an ADR (one the ADR
-fully covers, or one that only records why the ADR was retired) is deleted, and `knowledge-map.md` links the ADR.
+fully covers, or one that only records why an ADR was retired or superseded, which the ADR in `docs/adr/superseded/` keeps) is deleted, and `knowledge-map.md` links the ADR. A page that points at an ADR that has since moved to `docs/adr/superseded/` keeps its link to the number.
 
 ## Writing a page
 
@@ -84,6 +84,6 @@ bun <this skill>/scripts/wiki-lint.ts [wiki]
 
 It checks the frontmatter and filename prefix, that each row in `features.md` has its own ID and a known stage, that no page sits in a subfolder, that `index.md` lists every page
 (so none is an orphan), that every relative `.md` link resolves (it ignores links containing `:`, such as URLs), and
-that a `superseded by` page or `docs/adr/NNNN-*.md` exists (change `ADR_DIR` for ADRs kept elsewhere); any other
+that a `superseded by` page or `NNNN-*.md` in `docs/adr/` or `docs/adr/superseded/` exists (change `ADR_DIRS` for ADRs kept elsewhere); any other
 target, such as a skill or a URL, is taken as written. Done when it prints `wiki ok`. Then read for what it can't
 judge: a bare "currently", an undated claim, a code claim without a sha, an ADR restated instead of linked.

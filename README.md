@@ -25,7 +25,7 @@ npx skills update -g
 
 ## How to use them
 
-**Run `setup-project` once per repo** (`/setup-project` in Claude Code). It's the one skill you call by name. It asks the questions the others would ask every run and writes the answers to `docs/agents/`, so every later run starts from the repo's own choices.
+**Run `setup-project` once per repo** (`/setup-project` in Claude Code). It's the one skill you call by name. It asks the questions the others would ask every run and writes the answers to `docs/agents/`, so every later run starts from the repo's own choices. On a new machine, run `skills/setup-project/scripts/install-defaults` (from wherever the skill is installed) to copy the default `delete-comment`, `adr-governs`, `wiki` and `domain` settings into `~/.claude/docs/agents/`; it never overwrites a file you have.
 
 **Then ask in plain words.** The rest load when your request matches their description: "audit the dependencies", "prove this works", "write the PR body". Name the skill only if it didn't load.
 
