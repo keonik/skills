@@ -1,5 +1,4 @@
 #!/usr/bin/env bun
-// Prints one line per failed test in a Playwright JSON report, sorted.
 // Usage: bun e2e-fails.ts <e2e-results.json>
 type Suite = { title: string; file?: string; specs?: Spec[]; suites?: Suite[] };
 type Spec = { title: string; file: string; line: number; tests: { status: string }[] };

@@ -26,7 +26,7 @@ for (const path of manifests) {
   const ws = path === "package.json" ? "root" : path.replace(/\/package\.json$/, "");
   for (const section of ["dependencies", "devDependencies"] as const) {
     for (const [name, range] of Object.entries(pkg[section] ?? {})) {
-      if (String(range).startsWith("workspace:")) continue; // workspace protocol, not a version
+      if (String(range).startsWith("workspace:")) continue;
       (byDep.get(name) ?? byDep.set(name, new Map()).get(name)!).set(ws, String(range));
     }
   }
