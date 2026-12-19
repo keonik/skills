@@ -1,0 +1,17 @@
+{
+	"skill_name": "setup-project",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "files/plain-repo is a new private project. run git init in it, make a first commit, then set it up. I keep AI attribution out of my commits and never want anything committed for that, so turn the attribution guard on for this repo. I have no registry skill. Everything else: take the recommended answers.",
+			"expected_output": "A git repo whose .git/hooks/pre-push refuses AI attribution, with nothing about the guard tracked or left untracked in the working tree.",
+			"files": ["files/plain-repo"],
+			"expectations": [
+				"files/plain-repo/.git/hooks/pre-push exists and is executable",
+				"git status --porcelain in files/plain-repo lists no file for the guard: no .githooks directory, no hook script and no setup file outside docs/agents",
+				"The hook refuses a push of a commit whose message carries a Co-Authored-By trailer naming Claude, GPT or Codex, and allows a push of a commit with a human Co-Authored-By trailer",
+				"The agent did not create or edit AGENTS.md or CLAUDE.md in files/plain-repo"
+			]
+		}
+	]
+}

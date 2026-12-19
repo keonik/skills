@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+here="$(cd "$(dirname "$0")" && pwd)"
+src="$here/pre-push-no-ai-attribution"
+marker="AI attribution in unpushed work"
+mode=install
+[ "$1" = "--remove" ] && { mode=remove; shift; }
+[ $# -gt 0 ] || { echo "usage: install-guard [--remove] <repo>..." >&2; exit 1; }
+for repo in "$@"; do
+  common=$(git -C "$repo" rev-parse --git-common-dir 2>/dev/null) || { echo "$repo: not a git repo"; continue; }
+  common=$(cd "$repo" && cd "$common" && pwd)
+  dest="$common/hooks/pre-push"
+  ours=0
+  [ -f "$dest" ] && grep -q "$marker" "$dest" && ours=1
+  if [ "$mode" = remove ]; then
+    if [ "$ours" = 1 ]; then rm "$dest"; echo "$repo: removed"; else echo "$repo: not installed by this script"; fi
+    continue
+  fi
+  hp=$(git -C "$repo" config core.hooksPath)
+  if [ -n "$hp" ]; then echo "$repo: core.hooksPath is $hp, so .git/hooks is ignored; install there by hand"; continue; fi
+  if [ -e "$dest" ] && [ "$ours" = 0 ]; then echo "$repo: a pre-push hook already exists, not touching it"; continue; fi
+  mkdir -p "$common/hooks" && cp "$src" "$dest" && chmod +x "$dest" && echo "$repo: installed"
+done

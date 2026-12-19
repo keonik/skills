@@ -7,7 +7,7 @@ description: Measure whether one version, setting, library or runtime is better 
 
 Someone will make a decision from this report. An unfair comparison is worse than none, because it looks like evidence.
 
-Read `docs/agents/benchmark.md` (repo, then `~/.claude/docs/agents/`) for `Report dir:` and `Min runs:`; with none, use the defaults below and suggest `setup` once.
+Read `docs/agents/benchmark.md` (repo, then `~/.claude/docs/agents/`) for `Report dir:` and `Min runs:`; with none, use the defaults below and suggest `setup-project` once.
 
 ## Steps
 
