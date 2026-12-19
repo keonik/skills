@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Changed filenames reach the format gate as literal arguments. Bun is stubbed, so this runs offline.
 set -euo pipefail
 script=$(cd "$(dirname "$0")" && pwd)/validate.sh
 tmp=$(mktemp -d)

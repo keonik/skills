@@ -1,9 +1,4 @@
 #!/usr/bin/env bun
-// Reports dependencies declared in >=2 workspaces, flagging version drift.
-// Workspaces are the root package.json plus every package.json matched by its `workspaces` globs
-// (array form or `{ packages: [...] }`); manifests outside those globs (fixtures, examples) are ignored.
-// Peer ranges are compatibility statements, not drift, so they are skipped.
-// Run from repo root: bun scripts/drift.ts [--all]
 import { Glob } from "bun";
 
 const showAll = process.argv.includes("--all");
