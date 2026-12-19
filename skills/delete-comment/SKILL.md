@@ -75,7 +75,8 @@ when every comment in scope has a row.
   One ADR per decision, whose title states it. Closely related rules may share one as bullets, each naming the
   module or symbol it governs (not a line number). Stay within the repo's length limit, or 450 words if it has none.
   Leave out a rule a test already pins: the test's name carries the reason. Read the existing ADRs first: amend one
-  that covers the decision, and drop a comment an ADR already records. Put a rejected alternative under Considered Options only when the comment or code names
+  that covers the decision, and drop a comment an ADR already records. An ADR the pass replaces or retires moves to
+  `docs/adr/superseded/` with its number and file name, status `superseded by NNNN` or `retired`; never delete it. Put a rejected alternative under Considered Options only when the comment or code names
   it; never invent one. List the files the ADR explains in its frontmatter as repo-relative globs
   (`governs:`) and run `adrs --check`; the `adr-governs` skill has the template and sets the lookup up in a repo
   that lacks it.

@@ -14,6 +14,11 @@ triage labels and domain docs are written by that skill, not this one. See [CRED
 Lookup order for every topic: the repo's `docs/agents/<topic>.md`, then `~/.claude/docs/agents/<topic>.md`, then the skill's
 default. A repo file overrides the global one.
 
+[`defaults/`](defaults/) holds the global file for `delete-comment`, `adr-governs` and `wiki`, and `domain.md`: ADRs in
+`docs/adr/`, superseded ones in `docs/adr/superseded/`, a flat `wiki/`, the bash comment ratchet. Run
+`scripts/install-defaults` once per machine to copy the ones `~/.claude/docs/agents/` lacks. It never overwrites a file
+unless given `--force`. Run it before the first `Choices` phase, and after updating the skills.
+
 ## Process
 
 1. **Mode.** One of `new` (no repo yet), `existing`, `rename` (name, owner or path changed) or `retire` (archived or deleted).

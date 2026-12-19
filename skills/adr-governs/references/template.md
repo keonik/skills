@@ -29,7 +29,9 @@ decisions: split it.
 - **`governs`:** the files where breaking one of the ADR's rules would be a mistake. A glob that matches nothing fails
   the check, so a move or rename forces the ADR to follow.
 - **`summary`:** what `adrs <paths>` prints, so a reader can decide from it alone whether to open the ADR.
-- **Status:** retired and superseded ADRs drop out of lookups and need no `governs`.
-- **Replacing an ADR:** follow the repo's own rule if it has one. Otherwise delete the old ADR in the PR that adds the
-  new one, so every ADR in the folder is current. The new ADR names the old number and gives its reason under
-  Considered options ("we did X, and dropped it because Y"). Repoint every mention of the old number, and never reuse it.
+- **Status:** `retired` and `superseded by NNNN` ADRs need no `governs` and live in `docs/adr/superseded/`, which the lookup and `--check` skip. `--check` fails on a live ADR with either status.
+- **Replacing or retiring an ADR:** move the old ADR to `docs/adr/superseded/` in the PR that adds the new one (or
+  removes its subject), keeping its number and file name, and set its status to `superseded by NNNN` or `retired`. The
+  new ADR names the old number and gives its reason under Considered options ("we did X, and dropped it because Y").
+  Numbers are never reused, in either folder: `--check` fails a live ADR whose number is taken in `superseded/`. Keep
+  `docs/adr/` flat otherwise.

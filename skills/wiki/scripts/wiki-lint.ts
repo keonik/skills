@@ -4,7 +4,7 @@ import { join, sep } from "node:path";
 const TYPES = ["decision", "problem", "subsystem", "playbook", "preference"];
 const UNTYPED = ["index.md", "knowledge-map.md", "features.md"];
 const STAGE = /\*\*(?:(?:Built|Tested|Shown|Measured)(?:, known problem)?|Ready)\.\*\*/g;
-const ADR_DIR = "docs/adr";
+const ADR_DIRS = ["docs/adr", "docs/adr/superseded"];
 const STATUS = /^(active|retired|superseded by (?<target>.+))$/;
 const PAGE = new RegExp(`^(${TYPES.join("|")})-[^\\s:#]+$|^[^\\s:#]+\\.md$`);
 const LINK = /\]\((?:\.\/)?([^)#:\s]+\.md)(?:#[^)]*)?\)/g;
@@ -48,8 +48,11 @@ export function problems(root: string, wiki = "wiki"): string[] {
     const target = status.groups?.target ?? "";
     const adr = target.match(/^ADR (\d{4})$/)?.[1];
     if (adr) {
-      const adrDir = join(root, ADR_DIR);
-      if (!existsSync(adrDir) || !readdirSync(adrDir).some((name) => name.startsWith(`${adr}-`)))
+      const exists = ADR_DIRS.some((dir) => {
+        const adrDir = join(root, dir);
+        return existsSync(adrDir) && readdirSync(adrDir).some((name) => name.startsWith(`${adr}-`));
+      });
+      if (!exists)
         found.push(`${at}: superseded by ADR ${adr}, which does not exist`);
     } else if (PAGE.test(target) && !existsSync(join(dir, target.endsWith(".md") ? target : `${target}.md`)))
       found.push(`${at}: superseded by ${target}, which does not exist`);
