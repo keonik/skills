@@ -87,7 +87,7 @@ check_script() { # a `format`/`fmt` script counts only when it checks rather tha
 	for n; do bun -e 'process.exit(/--check\b/.test(require("./package.json").scripts?.[process.argv[1]] ?? "") ? 0 : 1)' "$n" && { echo "bun run $n"; return; }; done
 	return 1
 }
-cfg() { compgen -G "$1" >/dev/null; } # a config file matching the glob exists
+cfg() { compgen -G "$1" >/dev/null; }
 
 # This branch's own changes, committed or not: from the fork point, so main's newer commits don't count.
 # The gates run through bash -c: %q keeps a filename from running as a command, ./ from being read as an option.

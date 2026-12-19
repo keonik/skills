@@ -7,7 +7,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$(git rev-parse --show-toplevel)"
-pm=$(bash "$here/bun-pin.sh") # the project's Bun
+pm=$(bash "$here/bun-pin.sh")
 bun_() { bunx "bun@$pm" "$@"; }
 trunk=${DEPS_BASE:-main} # the branch PRs target; set DEPS_BASE when it isn't main
 
