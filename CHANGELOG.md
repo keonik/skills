@@ -4,6 +4,34 @@ User-facing changes to these skills, newest first. Entries under **BREAKING CHAN
 
 `npx skills update -g` does not install skills added since your last install, and it keeps skills that were deleted here. Re-run `npx skills add keonik/skills -g` to pick up new skills.
 
+## [2.0.0](https://github.com/keonik/skills/compare/v1.0.0...v2.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **pr-queue:** run `npx skills remove -g pr-queue prune-branches`; both skills add little over a plain prompt
+
+### Features
+
+* **benchmark:** add a skill for fair before-and-after and A/B comparisons ([#32](https://github.com/keonik/skills/issues/32)) ([effe2c8](https://github.com/keonik/skills/commit/effe2c8dd791f9acc12be35888f7fc24694db728))
+* **pr-queue:** remove the pr-queue and prune-branches skills ([8a3bfe9](https://github.com/keonik/skills/commit/8a3bfe968472a53d913abf226602a9bf3e6f3ebe))
+* **pr:** check Mermaid diagrams with eel before posting them ([#31](https://github.com/keonik/skills/issues/31)) ([2462b19](https://github.com/keonik/skills/commit/2462b194d38bf917a950704d70728749bc61b919))
+* **product-demo:** add a skill for customer demos, built from prove-it and from demos people sent back ([2d8c08a](https://github.com/keonik/skills/commit/2d8c08a9af0fb9b222a2f1d8e571cb124b62f569))
+* **product-demo:** add a skill for customer demos, built on prove-it ([#28](https://github.com/keonik/skills/issues/28)) ([2d8c08a](https://github.com/keonik/skills/commit/2d8c08a9af0fb9b222a2f1d8e571cb124b62f569))
+* **setup:** record each skill's choices once instead of asking every run ([#38](https://github.com/keonik/skills/issues/38)) ([b3fd863](https://github.com/keonik/skills/commit/b3fd8639f1b599bb14b1893d15e8731c74d202bf))
+* **wiki:** keep a feature list with proof stages that demos, tests and evals work from ([#27](https://github.com/keonik/skills/issues/27)) ([1b8084c](https://github.com/keonik/skills/commit/1b8084cb326babd88a282ac203a04b85cf95d24b))
+
+
+### Bug Fixes
+
+* **adr-governs:** delete a replaced ADR unless the repo has its own rule ([#36](https://github.com/keonik/skills/issues/36)) ([3351557](https://github.com/keonik/skills/commit/3351557465bbe7de98d54127af909396a06ebc0c))
+* **adr-governs:** keep ADRs to one short paragraph, under 150 words ([#34](https://github.com/keonik/skills/issues/34)) ([c20e500](https://github.com/keonik/skills/commit/c20e5008d8f1511d66f19e040ef6ed85694c6320))
+* **delete-comment:** write fewer, shorter ADRs from deleted comments ([#35](https://github.com/keonik/skills/issues/35)) ([cdca7fe](https://github.com/keonik/skills/commit/cdca7fe89088c1403e7e74356989d3092f0b2c80))
+* **dependencies, wiki, prove-it, setup:** stop assuming one repo's folders, forge host and product ([#45](https://github.com/keonik/skills/issues/45)) ([e28d6d5](https://github.com/keonik/skills/commit/e28d6d5afc47d3b184d68d29eb2f00035b0383dd))
+* **prove-it:** keep Playwright's action labels and Chrome's grey strip out of recordings ([#42](https://github.com/keonik/skills/issues/42)) ([6675655](https://github.com/keonik/skills/commit/66756557d8aa92b35b78c11c971aa71f4917e1db))
+* **pr:** read the saved diagram check choice ([#40](https://github.com/keonik/skills/issues/40)) ([0387bf2](https://github.com/keonik/skills/commit/0387bf2d6e83ec166890e12944c1694635bc7018))
+* **pr:** run eel through bunx when it is not installed ([#41](https://github.com/keonik/skills/issues/41)) ([5a2dada](https://github.com/keonik/skills/commit/5a2dada3c4a802875808e17a7891179b5314bcb5))
+
 ## 2026-12-15
 
 - `dependencies` covers Rust (Cargo) and Gradle (Android/JVM) projects: detected from `Cargo.toml`/`Cargo.lock` and `build.gradle(.kts)`, `gradle.lockfile` or a versions catalog, each with its own survey, advisory sources, pinning, update and validation steps (#26).
