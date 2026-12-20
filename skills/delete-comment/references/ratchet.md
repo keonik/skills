@@ -5,38 +5,31 @@ regenerates the baseline and can only lower it. Set it up as its own PR, before 
 
 ## JavaScript and TypeScript
 
-The rule always runs on oxlint, whatever the repo lints with. In a repo that uses Biome, ESLint, deno lint or no linter,
-oxlint runs only this one rule next to the existing linter. oxlint carries the rule everywhere because Biome's plugins
-can't read a per-file baseline.
+The rule runs in `bun lint`, Bun's built-in linter, whatever else the repo lints with. Nothing is installed: `bun lint`
+loads the plugin from `bunfig.toml`, `.oxlintrc.json` or an ESLint config, and Biome's plugins can't read a per-file
+baseline. Check `bun --version` is 1.5.0 or later first.
 
 1. Copy [`../scripts/no-comments.js`](../scripts/no-comments.js), [`../scripts/comment-baseline.ts`](../scripts/comment-baseline.ts)
    and [`../scripts/no-comments.test.ts`](../scripts/no-comments.test.ts) into the repo's `scripts/`. The plugin reads
    `../comment-baseline.json` relative to itself, so it has to live one level below the repo root.
-2. Turn the rule on in `.oxlintrc.json`: `"jsPlugins": ["./scripts/no-comments.js"]` and
-   `"rules": { "local/no-comments": "error" }`.
-   - **oxlint already in the repo**: add those two keys to its existing config.
-   - **Any other linter**: add `oxlint` as a dev dependency and create `.oxlintrc.json` with those two keys plus
-     `"categories": { "correctness": "off" }`, so oxlint reports nothing but comments and never competes with the
-     repo's linter. Add `oxlint` to the repo's `lint` script after the existing linter (`biome lint . && oxlint`).
-     ESLint can also load the plugin for editor feedback, since it uses the ESLint rule API, but CI and
-     `comments:baseline` still go through oxlint.
+2. Turn the rule on where `bun lint` reads its config:
+   - **No linter**: in `bunfig.toml`, `[lint]` with `plugins = ["./scripts/no-comments.js"]` and `[lint.rules]` with
+     `"local/no-comments" = "error"`. Bun's default rules stay on beside it. Add `"lint": "bun lint"` to `package.json`.
+   - **oxlint config**: add `"jsPlugins": ["./scripts/no-comments.js"]` and `"rules": { "local/no-comments": "error" }`
+     to `.oxlintrc.json`. Set the `lint` script to `bun lint`.
+   - **ESLint config**: in `eslint.config.js`, `import local from "./scripts/no-comments.js"`, then add
+     `plugins: { local }` and `rules: { "local/no-comments": "error" }` to a config object. Set the `lint` script to `bun lint`.
+   - **Biome or any other linter**: create `.oxlintrc.json` with the `jsPlugins` and `rules` keys above plus
+     `"categories": { "correctness": "off" }`, so `bun lint` reports nothing but comments and never competes with the
+     repo's linter. Add `bun lint` to the repo's `lint` script after the existing linter (`biome lint . && bun lint`).
 3. Add `"comments:baseline": "bun scripts/comment-baseline.ts"` to `package.json`.
-4. Seed the baseline once with every current comment. Write an empty `{}`, collect the counts into a temp file, then
-   move it into place. Never redirect output straight onto `comment-baseline.json`: the plugin reads that file while
-   the linter runs.
-
-   ```sh
-   echo '{}' > comment-baseline.json
-   COMMENT_BASELINE=off npx oxlint -A all -D local/no-comments -f json \
-     | jq -S 'reduce (.diagnostics[] | select(.code=="local(no-comments)") | .filename) as $f ({}; .[$f] += 1)' > /tmp/cb.json
-   mv /tmp/cb.json comment-baseline.json
-   ```
-
-5. Exclude generated files (OpenAPI types, route trees) through `ignorePatterns` in `.oxlintrc.json`, not the baseline. Their
-   comments come back on every regeneration.
+4. Seed the baseline once with every current comment: write an empty `{}` to `comment-baseline.json` (the plugin needs
+   the file to load), then run `bun scripts/comment-baseline.ts --seed`.
+5. Exclude generated files (OpenAPI types, route trees) with `[lint] ignorePatterns` in `bunfig.toml`, or `ignorePatterns`
+   in `.oxlintrc.json`, not the baseline. Their comments come back on every regeneration.
 6. Trim the `directive` regex in `no-comments.js` to the tools the repo actually uses. Every entry is a way to slip a
    comment past the ratchet.
-7. Run `oxlint` and the test in CI, and replace the repo's comment guidance in AGENTS.md or CLAUDE.md with: no new comments; a reason
+7. Run `bun lint` and the test in CI, and replace the repo's comment guidance in AGENTS.md or CLAUDE.md with: no new comments; a reason
    goes in a name, a test name, an ADR or a `wiki/decision-*.md` page; when lint reports a stale baseline, run `comments:baseline`; a renamed file
    carries its entry by hand.
 

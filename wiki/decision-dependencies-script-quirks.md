@@ -1,6 +1,6 @@
 ---
 type: decision
-summary: "dependencies scripts: why bun-pin.sh ignores a missing pin site, validate.sh shims bun and defaults to oxlint."
+summary: "dependencies scripts: why bun-pin.sh ignores a missing pin site, validate.sh shims bun and defaults to bun lint."
 status: active
 date: 2026-12-19
 ---
@@ -17,8 +17,10 @@ Reasons that were comments in `skills/dependencies/scripts/` and are too small f
 - **`validate.sh` puts a symlink called `bun` first on `PATH`.** `bunx bun@<pin>` may resolve to a binary named
   `bun.exe`, and the gates call plain `bun`, so a shim called `bun` is needed. The script then fails with "could not
   put bun … first on PATH" if the shim's version differs from the pinned one.
-- **`validate.sh` falls back to `bunx oxlint` when the project names no linter.** Bun has no linter yet. Switch the
-  fallback to `bun lint` when Bun ships one (revisit when the pinned Bun gains it).
+- **`validate.sh` falls back to `bun lint --no-script` when the project names no linter.** Bun 1.5 ships a linter
+  ([docs](https://bun.com/docs/lint)), as it ships `bun fmt`, `bun check` and `bun test`, so no outside linter is
+  needed. *Superseded 2026-12-20:* the earlier claim, as of 2026-12-19, was "validate.sh falls back to `bunx oxlint`.
+  Bun has no linter yet. Switch the fallback to `bun lint` when Bun ships one." It shipped in Bun 1.5.0.
 
 Other reasons for these scripts are in `skills/dependencies/references/bun.md`: the pinned Bun over a local canary,
 the refusal to run with a root `.env`, and why a conflicted `bun.lock` is resolved mechanically while a conflicted

@@ -70,9 +70,9 @@ Probe: `ls wiki/`; the forge's visibility (`gh repo view --json isPrivate -q .is
 
 ## delete-comment (repo)
 
-Probe: `scripts/comments.sh`, an oxlint config with a no-comments rule, a `comment-baseline.json`; `ls docs/adr`; `.git/hooks/pre-commit` and Husky, lefthook or pre-commit config.
+Probe: `scripts/comments.sh`, a `bun lint` plugin or an oxlint or ESLint config with a no-comments rule, a `comment-baseline.json`; `ls docs/adr`; `.git/hooks/pre-commit` and Husky, lefthook or pre-commit config.
 
-- `Ratchet:` `oxlint` (JS or TS repo), `bash` (any language, needs ast-grep and jq), or `none` (the skill proposes setting one up as its own PR). An existing check settles it.
+- `Ratchet:` `bun lint` (JS or TS repo), `bash` (any language, needs ast-grep and jq), or `none` (the skill proposes setting one up as its own PR). An existing check settles it.
 - `Baseline:`, `Regenerate:` file and command, from the probe.
 - `PR size:` comments per pass. Default `300`.
 - `ADR words:` default `450`, or the repo's own limit.

@@ -37,4 +37,7 @@ bash "$script" >"$tmp/out" 2>&1 || fail "validate.sh failed: $(cat "$tmp/out")"
 echo x >"it's.ts" && git add -A && git commit -qm apostrophe
 bash "$script" >"$tmp/out" 2>&1 || fail "an apostrophe in a filename broke validate.sh: $(cat "$tmp/out")"
 grep -qxF "./it's.ts" "$BUN_ARGS" || fail "formatter got: $(cat "$BUN_ARGS")"
+bash "$script" --dry-run >"$tmp/out" 2>&1 || fail "dry run failed: $(cat "$tmp/out")"
+grep -q 'bun lint --no-script' "$tmp/out" || fail "a repo with no linter did not default to bun lint: $(cat "$tmp/out")"
+! grep -q oxlint "$tmp/out" || fail "a repo with no linter defaulted to oxlint: $(cat "$tmp/out")"
 echo "validate.sh: ok"

@@ -80,7 +80,7 @@ fmt=$(script format:check fmt:check check:format prettier:check || check_script 
 lint=$(script lint) ||
 	if cfg 'biome.json*'; then lint="bunx biome lint ."
 	elif cfg 'eslint.config.*' || cfg '.eslintrc*'; then lint="bunx eslint ."
-	else lint="bunx oxlint"; fi
+	else lint="bun lint --no-script"; fi
 types=$(script typecheck type-check check:types types tsc) || types="bun check --no-script ."
 [ "$format" = 1 ] || fmt=""
 
