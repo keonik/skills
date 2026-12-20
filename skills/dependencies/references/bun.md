@@ -71,7 +71,7 @@ Bun that reads it. A version the pinned Bun didn't write means the run used the 
 `bash scripts/validate.sh --gate '<cmd>'... <dir>...` runs the following (set `DEPS_BASE=<branch>` when PRs
 target a branch other than `main`; `sync-main.sh` reads it too; `--dry-run` prints all of it and runs none):
 - The project's own format check, lint and typecheck: a script by its usual name (`format:check`, `lint`,
-  `typecheck`…), else the tool its config names (Biome, ESLint, oxfmt, oxlint), else `bun fmt --check`, `oxlint` and
+  `typecheck`…), else the tool its config names (Biome, ESLint, oxfmt, oxlint), else `bun fmt --check`, `bun lint` and
   `bun check`. Format is checked on changed files only, never written.
 - Then each `--gate` (build and the like, from the repo's validation), `bun dedupe --check` and a frozen install.
   A gate that fails on the base branch too is a warning, not a failure.

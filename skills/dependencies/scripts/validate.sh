@@ -6,7 +6,7 @@
 #
 # Format, lint and typecheck gates are the project's own: a package.json script by its usual name, else the
 # tool its config file names (Biome, ESLint, oxfmt, oxlint), else the defaults: `bun fmt --check` (which reads
-# .prettierrc), `bun check`, and oxlint (Bun has no linter yet).
+# .prettierrc), `bun check` and `bun lint`.
 # Format is checked, never written, and only on files this branch changes. --gate adds more project commands
 # (build, standards); this script adds `bun dedupe --check` and a frozen install. A gate that also fails on
 # the base branch is reported, not failed. Everything runs on the Bun the project pins (bun-pin.sh), never the
@@ -101,7 +101,7 @@ fmt=$(script format:check fmt:check check:format prettier:check || check_script 
 lint=$(script lint) ||
 	if cfg 'biome.json*'; then lint="bunx biome lint ."
 	elif cfg 'eslint.config.*' || cfg '.eslintrc*'; then lint="bunx eslint ."
-	else lint="bunx oxlint"; fi # reads .oxlintrc when there is one # ponytail: Bun has no linter yet; switch to bun lint when it ships
+	else lint="bun lint --no-script"; fi
 types=$(script typecheck type-check check:types types tsc) || types="bun check --no-script ."
 [ "$format" = 1 ] || fmt=""
 

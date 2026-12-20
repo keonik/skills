@@ -16,7 +16,7 @@ npx skills update -g
 | `pr` | PR/MR body template: Why, Summary, Evidence, Merge Danger. Forked from mattpocock/skills with Why added; see its CREDITS.md. |
 | `prove-it` | Record a video proving a change works on the real stack, fix what it exposes, attach it as PR/MR evidence. |
 | `product-demo` | Build a customer-facing walkthrough from the opening interaction through the visible outcome, using Prove It for verification and capture. |
-| `delete-comment` | Clear a scope's comments against a repo's comment ratchet, and set the ratchet up (an oxlint rule next to any JS linter, or a bash script for any language) where there is none. Started from a poteto tweet; see its CREDITS.md. |
+| `delete-comment` | Clear a scope's comments against a repo's comment ratchet, and set the ratchet up (a `bun lint` rule next to any JS linter, or a bash script for any language) where there is none. Started from a poteto tweet; see its CREDITS.md. |
 | `adr-governs` | ADR frontmatter naming the files each decision governs; `adrs <paths>` lists the ADRs to read before a change, and `adrs --check` keeps the globs honest in CI. |
 | `dependencies` | Dependency audits and security or upgrade runs across bun, Go, uv, Rust (Cargo), Gradle (Android/JVM), container images and GitHub Actions; reads only the ecosystems a repo has. |
 | `setup-project` | Set a project up in one pass: the remote, the choices the other skills would ask each run (diagram checker, recorder, forge, dependency mode, wiki, ratchet, benchmark reports) recorded in `docs/agents/`, optional local git guards, then a hand-off to your own registry skill. Choices process from mattpocock/skills; see its CREDITS.md. |

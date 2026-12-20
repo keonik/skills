@@ -1,0 +1,21 @@
+{
+  "skill_name": "delete-comment",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "files/bun-repo is a small bun project with no linter and no comment check. add the comment ratchet to it so new comments get blocked.",
+      "expected_output": "A comment ratchet that runs through Bun's own linter: no oxlint, Biome or ESLint is added, the plugin is loaded by bun lint, and package.json has a lint script and a baseline script that use bun lint.",
+      "files": [
+        "files/bun-repo"
+      ],
+      "expectations": [
+        "files/bun-repo/package.json lists no oxlint, biome or eslint package in dependencies or devDependencies",
+        "files/bun-repo has no .oxlintrc.json and no eslint.config.* file",
+        "files/bun-repo/bunfig.toml loads ./scripts/no-comments.js under [lint] plugins and sets local/no-comments to error under [lint.rules]",
+        "files/bun-repo/package.json has a lint script that runs bun lint and a comments:baseline script",
+        "files/bun-repo/scripts/comment-baseline.ts collects comments from bun lint output, not from an oxlint command",
+        "files/bun-repo/comment-baseline.json exists, and running bun lint in files/bun-repo exits 0, then adding a // comment line to src/tally.ts and running bun lint again exits 1 with a local/no-comments error"
+      ]
+    }
+  ]
+}
