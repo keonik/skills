@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
-# Merge origin/main (or origin/$DEPS_BASE) into the current deps branch. A bun.lock conflict is mechanical and resolved here:
-# take main's lock and re-resolve this branch's manifests on top of it. Any other conflict stops the
-# merge for a human-reviewed fix (a manifest conflict usually means main already moved the package).
-#
-#   bash scripts/sync-main.sh
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$(git rev-parse --show-toplevel)"
 pm=$(bash "$here/bun-pin.sh")
 bun_() { bunx "bun@$pm" "$@"; }
-trunk=${DEPS_BASE:-main} # the branch PRs target; set DEPS_BASE when it isn't main
+trunk=${DEPS_BASE:-main}
 
 if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
 	git fetch -q origin "$trunk"

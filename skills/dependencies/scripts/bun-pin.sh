@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Print the Bun version the project pins: packageManager, else a Dockerfile's ARG BUN_VERSION or oven/bun tag,
-# else CI's bun-version, else .bun-version, else the local one (and say so on stderr). Run from the repo root.
-# `|| true`: a pin site that isn't there must not end the caller under set -e.
 set -euo pipefail
 v='[0-9]+\.[0-9]+(\.[0-9]+)?'
 pm=$(bun -e 'console.log(require("./package.json").packageManager?.split("@")[1] ?? "")')

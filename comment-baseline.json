@@ -1,10 +1,1 @@
-{
-  "skills/dependencies/scripts/bun-pin.sh": 3,
-  "skills/dependencies/scripts/drift.ts": 5,
-  "skills/dependencies/scripts/e2e-fails.ts": 1,
-  "skills/dependencies/scripts/junit-fails.ts": 2,
-  "skills/dependencies/scripts/sync-main.sh": 6,
-  "skills/dependencies/scripts/validate.sh": 27,
-  "skills/dependencies/scripts/validate.test.sh": 1,
-  "skills/prove-it/scripts/cut.mjs": 5
-}
+{}

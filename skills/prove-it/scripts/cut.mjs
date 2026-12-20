@@ -1,14 +1,10 @@
 #!/usr/bin/env node
-// Cut a raw take into a proof video: start card, trimmed take, waits sped up with a caption, step captions, end card.
-// Usage: node cut.mjs cut.json        Self-test: node cut.mjs --selftest
-// Times in cut.json are milliseconds of the raw take. Same input, same frames: re-run it after every caption edit.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 
 const WAIT_CAPTION = 'Fast-forwarding while the model thinks';
 
-// Raw segments in order: [fromMs, toMs, speed].
 export function segments({ from = 0, to, waits = [], speed = 4 }) {
   const segs = [];
   let cur = from;
@@ -22,7 +18,6 @@ export function segments({ from = 0, to, waits = [], speed = 4 }) {
   return segs;
 }
 
-// Raw ms -> seconds in the cut (after the start card).
 export function toCut(ms, segs, card) {
   let t = card;
   for (const [a, b, sp] of segs) {

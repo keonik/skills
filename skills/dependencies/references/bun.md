@@ -4,8 +4,8 @@ The repo's validation supplies the gate commands. Run everything from the repo r
 
 ## Use the project's Bun, not yours
 
-Run on the version the project pins: `bunx bun@$(bash scripts/bun-pin.sh) …` (its header says where it
-looks). A local binary may be a canary that behaves differently from CI and production. The scripts here do
+Run on the version the project pins: `bunx bun@$(bash scripts/bun-pin.sh) …` (`packageManager`, else a Dockerfile,
+CI or `.bun-version`). A local binary may be a canary that behaves differently from CI and production. The scripts here do
 this themselves. Every pin site (each Dockerfile, CI, `@types/bun`) moves in one commit: when they disagree, CI
 and production run different Buns and nothing says so. The pinned Bun, or a nested override, can raise
 `bun.lock`'s `lockfileVersion`; an older Bun then fails `--frozen-lockfile`, so every pin site must be on a
