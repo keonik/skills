@@ -4,6 +4,18 @@ User-facing changes to these skills, newest first. Entries under **BREAKING CHAN
 
 `npx skills update -g` does not install skills added since your last install, and it keeps skills that were deleted here. Re-run `npx skills add keonik/skills -g` to pick up new skills.
 
+## [2.1.0](https://github.com/keonik/skills/compare/v2.0.0...v2.1.0) (2026-12-20)
+
+
+### Features
+
+* **adr-governs, wiki, delete-comment, setup-project:** move replaced ADRs to docs/adr/superseded and ship default settings files ([#49](https://github.com/keonik/skills/issues/49)) ([dd45fe1](https://github.com/keonik/skills/commit/dd45fe1afc00e2ce79c05ef916a6d28fe40e7d2a))
+
+
+### Bug Fixes
+
+* **delete-comment, dependencies, setup-project:** use bun lint instead of oxlint ([#52](https://github.com/keonik/skills/issues/52)) ([d921342](https://github.com/keonik/skills/commit/d9213420a1d8686e5c3a73a6a247569baa91eafc))
+
 ## [2.0.0](https://github.com/keonik/skills/compare/v1.0.0...v2.0.0) (2026-12-19)
 
 
