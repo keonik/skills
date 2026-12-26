@@ -2,7 +2,6 @@
  "id": "paper",
  "dark": false,
  "radius": 10,
- "backdrop": 0.07,
  "fonts": {
   "display": "inter/extras/ttf/Inter-Bold.ttf",
   "body": "inter/extras/ttf/Inter-Regular.ttf",

@@ -5,13 +5,5 @@ erDiagram
     int id PK
     string email UK
   }
-  posts {
-    int id PK
-    int author_id FK
-    string title
-  }
-  comments {
-    int id PK
-    int post_id FK
-    text body
-  }
+  posts { int author_id FK }
+  comments { int post_id FK }

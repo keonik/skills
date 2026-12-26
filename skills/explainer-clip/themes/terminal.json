@@ -2,7 +2,6 @@
  "id": "terminal",
  "dark": true,
  "radius": 0,
- "backdrop": 0.05,
  "grid": 0.22,
  "fonts": {
   "display": "geist/geist-font/GeistMono/ttf/GeistMono-Medium.ttf",

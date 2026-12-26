@@ -1,15 +1,26 @@
 {
  "id": "bench_please",
  "name": "bench-please",
- "tagline": "One small API, measured the same way.",
  "theme": "night",
  "install": "./bench.sh --rounds 10",
  "url": "github.com/keonik/bench-please",
  "scenes": [
   {
    "type": "title",
-   "seconds": 3.6,
-   "kicker": "CPU per request on one core",
+   "hero": "rings",
+   "beats": [
+    {
+     "say": "This is bench please. One small bookshop API, written over and over.",
+     "words": "One small API."
+    },
+    {
+     "say": "Every version is measured the same way, on Postgres and on SQLite.",
+     "words": "Measured the same way."
+    }
+   ]
+  },
+  {
+   "type": "statement",
    "chips": [
     "Bun",
     "Rust",
@@ -17,144 +28,208 @@
     "Node",
     "Java",
     "C#"
+   ],
+   "beats": [
+    {
+     "say": "Bun, Rust, Go, Node, Java, C sharp and more all answer the same requests.",
+     "words": "Many languages."
+    }
+   ]
+  },
+  {
+   "type": "statement",
+   "beats": [
+    {
+     "say": "Each service gets one processor core. The number to compare is how much time of that core a single request costs.",
+     "words": "CPU per request."
+    },
+    {
+     "say": "Lower is better.",
+     "words": "Lower is better."
+    }
    ]
   },
   {
    "type": "bars",
-   "seconds": 5.5,
    "title": "Postgres",
-   "subtitle": "CPU microseconds per book lookup · lower is better",
-   "label_width": 260,
-   "groups": [
+   "rows": [
     {
-     "rows": [
-      {
-       "label": "Rust · axum",
-       "value": 41.4,
-       "text": "41.4 us",
-       "highlight": true,
-       "source": {
-        "file": "../../README.md",
-        "line": "| Rust: axum + tokio-postgres | 24.0 | 41.4 | 62.4 | 62.4 | 24,345 | 3.77 ms | 9.4 MB | 11.2 MB | 1.5 MB |",
-        "values": [
-         "41.4"
-        ]
-       }
-      },
-      {
-       "label": "Bun AOT · Bun.serve",
-       "value": 59.9,
-       "text": "59.9 us",
-       "highlight": false,
-       "source": {
-        "file": "../../README.md",
-        "line": "| Bun AOT: Bun.serve + Bun.SQL | 24.5 | 59.9 | 86.2 | 89.5 | 16,968 | 5.34 ms | 25.7 MB | 27.3 MB | 42.9 MB |",
-        "values": [
-         "59.9"
-        ]
-       }
-      },
-      {
-       "label": "Go · Fiber",
-       "value": 65.2,
-       "text": "65.2 us",
-       "highlight": false,
-       "source": {
-        "file": "../../README.md",
-        "line": "| Go: Fiber + pgx | 25.3 | 65.2 | 111.4 | 100.2 | 15,606 | 6.11 ms | 14.1 MB | 21.9 MB | 14.5 MB |",
-        "values": [
-         "65.2"
-        ]
-       }
-      },
-      {
-       "label": "Go · net/http",
-       "value": 74.8,
-       "text": "74.8 us",
-       "highlight": false,
-       "source": {
-        "file": "../../README.md",
-        "line": "| Go: net/http + pgx | 34.8 | 74.8 | 122.8 | 117.7 | 13,636 | 6.52 ms | 11.6 MB | 18.3 MB | 11.1 MB |",
-        "values": [
-         "74.8"
-        ]
-       }
-      }
-     ]
+     "label": "Rust · axum",
+     "value": 41.4,
+     "text": "41.4 us",
+     "highlight": true,
+     "source": {
+      "file": "../../README.md",
+      "line": "| Rust: axum + tokio-postgres | 24.0 | 41.4 | 62.4 | 62.4 | 24,345 | 3.77 ms | 9.4 MB | 11.2 MB | 1.5 MB |",
+      "values": [
+       "41.4"
+      ]
+     }
+    },
+    {
+     "label": "Bun AOT · Bun.serve",
+     "value": 59.9,
+     "text": "59.9 us",
+     "highlight": false,
+     "source": {
+      "file": "../../README.md",
+      "line": "| Bun AOT: Bun.serve + Bun.SQL | 24.5 | 59.9 | 86.2 | 89.5 | 16,968 | 5.34 ms | 25.7 MB | 27.3 MB | 42.9 MB |",
+      "values": [
+       "59.9"
+      ]
+     }
+    },
+    {
+     "label": "Go · Fiber",
+     "value": 65.2,
+     "text": "65.2 us",
+     "highlight": false,
+     "source": {
+      "file": "../../README.md",
+      "line": "| Go: Fiber + pgx | 25.3 | 65.2 | 111.4 | 100.2 | 15,606 | 6.11 ms | 14.1 MB | 21.9 MB | 14.5 MB |",
+      "values": [
+       "65.2"
+      ]
+     }
+    },
+    {
+     "label": "Go · net/http",
+     "value": 74.8,
+     "text": "74.8 us",
+     "highlight": false,
+     "source": {
+      "file": "../../README.md",
+      "line": "| Go: net/http + pgx | 34.8 | 74.8 | 122.8 | 117.7 | 13,636 | 6.52 ms | 11.6 MB | 18.3 MB | 11.1 MB |",
+      "values": [
+       "74.8"
+      ]
+     }
     }
    ],
-   "footnote": "One dedicated core · median of 10 turns · Hetzner CCX, 18 Dec 2026"
+   "beats": [
+    {
+     "say": "Start with a book lookup on Postgres. Rust with axum spends 41.4 microseconds.",
+     "words": "Rust: 41.4 us",
+     "show": [
+      "Rust · axum"
+     ]
+    },
+    {
+     "say": "Bun, compiled ahead of time, spends 59.9.",
+     "words": "Bun AOT: 59.9 us",
+     "show": [
+      "Bun AOT · Bun.serve"
+     ]
+    },
+    {
+     "say": "Go comes next. Fiber takes 65.2, and the standard library takes 74.8.",
+     "words": "Then Go.",
+     "show": [
+      "Go · Fiber",
+      "Go · net/http"
+     ]
+    }
+   ]
   },
   {
    "type": "bars",
-   "seconds": 5.5,
    "title": "SQLite",
-   "subtitle": "CPU microseconds per book lookup · lower is better",
-   "label_width": 260,
-   "groups": [
+   "rows": [
     {
-     "rows": [
-      {
-       "label": "Rust · axum",
-       "value": 34.3,
-       "text": "34.3 us",
-       "highlight": true,
-       "source": {
-        "file": "../../README.md",
-        "line": "| Rust: axum + rusqlite | 24.1 | 34.3 | 60.1 | 61.1 | 29,588 | 2.41 ms | 9.3 MB | 12.9 MB | 3.2 MB |",
-        "values": [
-         "34.3"
-        ]
-       }
-      },
-      {
-       "label": "Bun AOT · Bun.serve",
-       "value": 36.2,
-       "text": "36.2 us",
-       "highlight": false,
-       "source": {
-        "file": "../../README.md",
-        "line": "| Bun AOT: Bun.serve + bun:sqlite | 24.4 | 36.2 | 86.4 | 69.7 | 27,992 | 4.40 ms | 23.8 MB | 27.7 MB | 42.2 MB |",
-        "values": [
-         "36.2"
-        ]
-       }
-      },
-      {
-       "label": "Go · Fiber",
-       "value": 42.3,
-       "text": "42.3 us",
-       "highlight": false,
-       "source": {
-        "file": "../../README.md",
-        "line": "| Go: Fiber + zombiezen | 25.2 | 42.3 | 83.4 | 80.8 | 24,052 | 5.18 ms | 13.3 MB | 22.3 MB | 14.7 MB |",
-        "values": [
-         "42.3"
-        ]
-       }
-      },
-      {
-       "label": "Go · net/http",
-       "value": 55.5,
-       "text": "55.5 us",
-       "highlight": false,
-       "source": {
-        "file": "../../README.md",
-        "line": "| Go: net/http + zombiezen | 34.3 | 55.5 | 95.9 | 96.6 | 18,314 | 6.86 ms | 10.2 MB | 19.9 MB | 10.7 MB |",
-        "values": [
-         "55.5"
-        ]
-       }
-      }
+     "label": "Rust · axum",
+     "value": 34.3,
+     "text": "34.3 us",
+     "highlight": true,
+     "source": {
+      "file": "../../README.md",
+      "line": "| Rust: axum + rusqlite | 24.1 | 34.3 | 60.1 | 61.1 | 29,588 | 2.41 ms | 9.3 MB | 12.9 MB | 3.2 MB |",
+      "values": [
+       "34.3"
+      ]
+     }
+    },
+    {
+     "label": "Bun AOT · Bun.serve",
+     "value": 36.2,
+     "text": "36.2 us",
+     "highlight": false,
+     "source": {
+      "file": "../../README.md",
+      "line": "| Bun AOT: Bun.serve + bun:sqlite | 24.4 | 36.2 | 86.4 | 69.7 | 27,992 | 4.40 ms | 23.8 MB | 27.7 MB | 42.2 MB |",
+      "values": [
+       "36.2"
+      ]
+     }
+    },
+    {
+     "label": "Go · Fiber",
+     "value": 42.3,
+     "text": "42.3 us",
+     "highlight": false,
+     "source": {
+      "file": "../../README.md",
+      "line": "| Go: Fiber + zombiezen | 25.2 | 42.3 | 83.4 | 80.8 | 24,052 | 5.18 ms | 13.3 MB | 22.3 MB | 14.7 MB |",
+      "values": [
+       "42.3"
+      ]
+     }
+    },
+    {
+     "label": "Go · net/http",
+     "value": 55.5,
+     "text": "55.5 us",
+     "highlight": false,
+     "source": {
+      "file": "../../README.md",
+      "line": "| Go: net/http + zombiezen | 34.3 | 55.5 | 95.9 | 96.6 | 18,314 | 6.86 ms | 10.2 MB | 19.9 MB | 10.7 MB |",
+      "values": [
+       "55.5"
+      ]
+     }
+    }
+   ],
+   "beats": [
+    {
+     "say": "Now the same lookup on SQLite. Every bar gets shorter.",
+     "words": "Same lookup, SQLite."
+    },
+    {
+     "say": "And the gap between Rust and Bun nearly closes: 34.3 microseconds against 36.2.",
+     "words": "34.3 against 36.2"
+    }
+   ]
+  },
+  {
+   "type": "statement",
+   "sources": [
+    {
+     "file": "../../README.md",
+     "line": "`./bench.sh --db sqlite --rounds 10` (SQLite). **Every number is the median of 10 turns of 3 s per route**, after 15 s of warm-up per route,",
+     "values": [
+      "10"
      ]
     }
    ],
-   "footnote": "One dedicated core · median of 10 turns · Hetzner CCX, 18 Dec 2026"
+   "beats": [
+    {
+     "say": "Each number is the median of 10 turns, on a dedicated cloud server.",
+     "words": "Median of 10 turns."
+    },
+    {
+     "say": "This is not a multi core throughput test. Runtimes that use many cores would gain more with more of them.",
+     "words": "One core only."
+    }
+   ]
   },
   {
    "type": "end",
-   "seconds": 3.4,
-   "also": "Not a multi-core throughput test"
+   "hero": "rings",
+   "beats": [
+    {
+     "say": "Run it yourself. Everything is on GitHub.",
+     "words": "Run it yourself."
+    }
+   ]
   }
  ]
 }

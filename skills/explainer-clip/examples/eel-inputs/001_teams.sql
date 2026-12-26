@@ -7,5 +7,3 @@ CREATE TABLE members (
   team_id int NOT NULL REFERENCES teams,
   email text UNIQUE
 );
-ALTER TABLE members
-  ADD COLUMN joined_at timestamptz;

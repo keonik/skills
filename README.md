@@ -16,7 +16,7 @@ npx skills update -g
 | `pr` | PR/MR body template: Why, Summary, Evidence, Merge Danger. Forked from mattpocock/skills with Why added; see its CREDITS.md. |
 | `prove-it` | Record a video proving a change works on the real stack, fix what it exposes, attach it as PR/MR evidence. |
 | `product-demo` | Build a customer-facing walkthrough from the opening interaction through the visible outcome, using Prove It for verification and capture. |
-| `explainer-clip` | A short branded motion-graphics clip of a project's numbers, diagrams or screenshots, from a JSON manifest, with every number tied to a committed line. Renders with Bloodshot; see its CREDITS.md. |
+| `explainer-clip` | A short narrated, branded motion-graphics clip of a project's numbers, diagrams or screenshots, from a JSON manifest, with every number tied to a committed line. Renders with Bloodshot and speaks with a local model; see its CREDITS.md. |
 | `delete-comment` | Clear a scope's comments against a repo's comment ratchet, and set the ratchet up (a `bun lint` rule next to any JS linter, or a bash script for any language) where there is none. Started from a poteto tweet; see its CREDITS.md. |
 | `adr-governs` | ADR frontmatter naming the files each decision governs; `adrs <paths>` lists the ADRs to read before a change, and `adrs --check` keeps the globs honest in CI. |
 | `dependencies` | Dependency audits and security or upgrade runs across bun, Go, uv, Rust (Cargo), Gradle (Android/JVM), container images and GitHub Actions; reads only the ecosystems a repo has. |

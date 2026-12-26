@@ -1,18 +1,19 @@
-priv const EDGE_IN: u64 = 450000000u64
-priv const EDGE_OUT: u64 = 280000000u64
-
 pub struct Faces { pub display: bloodshot.FaceTable, pub body: bloodshot.FaceTable, pub bold: bloodshot.FaceTable, pub mono: bloodshot.FaceTable }
 
-priv fn visible(t: u64, a: u64, b: u64) -> bool { t >= a && t < b }
+priv const NEVER: u64 = 9000000000000000u64
 
-priv fn env(t: u64, a: u64, b: u64, delay_ms: u64) -> f32 {
-    let inn = bloodshot.ramp(t, a + bloodshot.ms(delay_ms), EDGE_IN)
-    let out = 1.0 - bloodshot.ramp(t, b - EDGE_OUT - bloodshot.ms(20), EDGE_OUT)
-    inn * out
+priv fn env(t: u64, a: u64, b: u64) -> f32 {
+    let inn = bloodshot.ramp(t, a, bloodshot.ms(300))
+    if b >= NEVER { return inn }
+    inn * (1.0 - bloodshot.ramp(t, b - bloodshot.ms(240), bloodshot.ms(220)))
 }
 
-priv fn rise(t: u64, a: u64, delay_ms: u64) -> f32 {
-    (1.0 - bloodshot.ease_quint_out(bloodshot.ramp(t, a + bloodshot.ms(delay_ms), bloodshot.ms(700)))) * 16.0
+priv fn rise(t: u64, a: u64) -> f32 {
+    (1.0 - bloodshot.ease_quint_out(bloodshot.ramp(t, a, bloodshot.ms(550)))) * 18.0
+}
+
+priv fn settle(t: u64, a: u64) -> f32 {
+    bloodshot.spring01(t, a, ui.motion.Spring { duration: 0.55, bounce: 0.28 })
 }
 
 priv fn fit(f: bloodshot.FaceTable, s: str, size: f32, max_w: f32) -> f32 {
@@ -30,10 +31,12 @@ priv fn line(f: bloodshot.FaceTable, mut v: ui.View<bloodshot.PreviewMsg>, mut s
     put(f, mut v, mut stage, key, text, x, y, fit(f, text, size, max_w), ink)
 }
 
-priv fn center(f: bloodshot.FaceTable, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str,
-    text: str, cx: f32, y: f32, size: f32, max_w: f32, ink: ui.Color) {
-    let s = fit(f, text, size, max_w)
-    put(f, mut v, mut stage, key, text, cx - f.advance(text, s) * 0.5, y, s, ink)
+priv fn word(f: bloodshot.FaceTable, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str,
+    t: u64, a: u64, b: u64, text: str, x: f32, y: f32, size: f32, accent: bool) -> f32 {
+    let al = env(t, a, b)
+    let ink = if accent { c_accent_text(al) } else { c_text(al) }
+    put(f, mut v, mut stage, key, text, x, y + rise(t, a), size, ink)
+    f.advance("$text ", size)
 }
 
 priv fn panel(mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w: f32, h: f32, r: f32,
@@ -44,36 +47,29 @@ priv fn panel(mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w:
     }
 }
 
-priv fn backdrop(t: u64, a: u64, b: u64, mut stage: bloodshot.Stage, slot: u32) {
-    stage.image(slot, ui.Rect.new(0.0, 0.0, 960.0, 540.0), env(t, a, b, 0u64) * BACKDROP)
-}
-
-priv fn background(mut v: ui.View<bloodshot.PreviewMsg>) {
+priv fn background(mut v: ui.View<bloodshot.PreviewMsg>, key: str) {
+    panel(mut v, "${key}bg", 0.0, 0.0, 960.0, 540.0, 0.0, c_bg(1.0), c_clear())
     if GRID > 0.0 {
         for i in 1..24u64 {
-            panel(mut v, "gv$i", i.to_f32() * 40.0, 0.0, 1.0, 540.0, 0.0, c_border(GRID), c_clear())
+            panel(mut v, "${key}gv$i", i.to_f32() * 40.0, 0.0, 1.0, 540.0, 0.0, c_border(GRID), c_clear())
         }
         for i in 1..14u64 {
-            panel(mut v, "gh$i", 0.0, i.to_f32() * 40.0, 960.0, 1.0, 0.0, c_border(GRID), c_clear())
+            panel(mut v, "${key}gh$i", 0.0, i.to_f32() * 40.0, 960.0, 1.0, 0.0, c_border(GRID), c_clear())
         }
     }
 }
 
 priv fn chip(f: bloodshot.FaceTable, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str,
-    text: str, x: f32, y: f32, size: f32, active: f32, a: f32) -> f32 {
-    let w = f.advance(text, size) + 24.0
-    let h = size + 18.0
-    panel(mut v, "${key}p", x, y, w, h, RADIUS, c_surface(a), c_border(a))
-    if active > 0.0 {
-        panel(mut v, "${key}on", x, y, w, h, RADIUS, c_clear(), c_accent(a * active))
-        panel(mut v, "${key}u", x + 10.0, y + h - 4.0, w - 20.0, 4.0, 2.0, c_accent(a * active), c_clear())
-    }
-    let ink = if active > 0.5 { c_text(a) } else { c_muted(a) }
-    put(f, mut v, mut stage, "${key}t", text, x + 12.0, y + 7.0, size, ink)
-    w
+    t: u64, a: u64, text: str, x: f32, y: f32, size: f32) -> f32 {
+    let w = f.advance(text, size) + 36.0
+    let al = env(t, a, NEVER)
+    let drop = (1.0 - settle(t, a)) * 40.0
+    panel(mut v, "${key}p", x, y + drop, w, size + 26.0, RADIUS, c_surface(al), c_accent(al))
+    put(f, mut v, mut stage, "${key}t", text, x + 18.0, y + 11.0 + drop, size, c_text(al))
+    w + 16.0
 }
 
-priv fn chips_width(f: bloodshot.FaceTable, text: str, size: f32) -> f32 { f.advance(text, size) + 24.0 }
+priv fn chips_width(f: bloodshot.FaceTable, text: str, size: f32) -> f32 { f.advance(text, size) + 52.0 }
 
 @derive(Copy)
 priv struct Shot { cx: f32, cy: f32, s: f32 }
@@ -82,7 +78,7 @@ priv fn camera(from: Shot, to: Shot, u: f32) -> Shot {
     if u <= 0.0 { return from }
     let s = from.s * std.f32.pow(to.s / from.s, u)
     let span = 1.0 - from.s / to.s
-    let k = if span > 0.001 { (1.0 - from.s / s) / span } else { u }
+    let k = if span > 0.001 || span < -0.001 { (1.0 - from.s / s) / span } else { u }
     Shot { cx: from.cx + (to.cx - from.cx) * k, cy: from.cy + (to.cy - from.cy) * k, s }
 }
 
@@ -92,93 +88,119 @@ priv fn plate(mut stage: bloodshot.Stage, slot: u32, shot: Shot, iw: f32, ih: f3
     stage.image_clipped(slot, rect, view, a, false)
 }
 
-priv fn outline(mut stage: bloodshot.Stage, slot: u32, shot: Shot, view: ui.Rect, x: f32, y: f32, w: f32, h: f32, a: f32) {
-    let px = view.x + view.w * 0.5 + (x - shot.cx) * shot.s
-    let py = view.y + view.h * 0.5 + (y - shot.cy) * shot.s
-    let pw = w * shot.s
-    let ph = h * shot.s
-    if px < view.x || py < view.y || px + pw > view.x + view.w || py + ph > view.y + view.h { return }
-    stage.image(slot, ui.Rect.new(px, py, pw, 2.5), a)
-    stage.image(slot, ui.Rect.new(px, py + ph - 2.5, pw, 2.5), a)
-    stage.image(slot, ui.Rect.new(px, py, 2.5, ph), a)
-    stage.image(slot, ui.Rect.new(px + pw - 2.5, py, 2.5, ph), a)
+priv fn bar(f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, t: u64, a: u64,
+    label: str, y: f32, h: f32, from: f32, to: f32, morph: f32, accent: bool) -> f32 {
+    let al = env(t, a, NEVER)
+    let grow = bloodshot.ease_quint_out(bloodshot.ramp(t, a + bloodshot.ms(100), bloodshot.ms(900)))
+    let frac = from + (to - from) * morph
+    let w = std.f32.max(430.0 * frac * grow, 6.0)
+    line(f.body, mut v, mut stage, "${key}l", label, 48.0, y + h * 0.5 - 20.0 + rise(t, a), 33.0, 276.0, c_text(al))
+    let ink = if accent { c_accent(al) } else { c_other(al) }
+    panel(mut v, "${key}b", 340.0, y, w, h, RADIUS * 0.5, ink, c_clear())
+    340.0 + w + 16.0
 }
 
-priv fn title_scene(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
-    key: str, name: str, tagline: str, kicker: str) {
-    center(f.body, mut v, mut stage, "${key}k", kicker, 480.0, 100.0 + rise(t, a, 0u64), 24.0, 860.0, c_accent_text(env(t, a, b, 0u64)))
-    center(f.display, mut v, mut stage, "${key}n", name, 480.0, 140.0 + rise(t, a, 100u64), 112.0, 860.0, c_text(env(t, a, b, 100u64)))
-    let grow = bloodshot.ease_quint_out(bloodshot.ramp(t, a + bloodshot.ms(350), bloodshot.ms(700)))
-    panel(mut v, "${key}r", 480.0 - 70.0 * grow, 292.0, 140.0 * grow, 5.0, 2.0, c_accent(env(t, a, b, 300u64)), c_clear())
-    center(f.bold, mut v, mut stage, "${key}g", tagline, 480.0, 322.0 + rise(t, a, 450u64), 38.0, 860.0, c_text(env(t, a, b, 450u64)))
+@derive(Copy)
+pub struct Props { pub slab: bloodshot.MeshId, pub ring: bloodshot.MeshId, pub ball: bloodshot.MeshId, pub rod: bloodshot.MeshId, pub card: bloodshot.MeshId }
+
+priv fn props(mut g: bloodshot.Geometry3D) -> Props {
+    Props {
+        slab: g.add(bloodshot.Mesh3D.slab(bloodshot.v3(2.0, 0.34, 2.0), 0.14))
+        ring: g.add(bloodshot.Mesh3D.ring(1.0, 1.16, 0.14, 0.04, 96))
+        ball: g.add(bloodshot.Mesh3D.sphere(1.0, 4))
+        rod: g.add(bloodshot.Mesh3D.slab(bloodshot.v3(1.0, 0.07, 0.07), 0.03))
+        card: g.add(bloodshot.Mesh3D.panel())
+    }
 }
 
-priv fn end_scene(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
-    key: str, name: str, install: str, url: str, also: str) {
-    center(f.display, mut v, mut stage, "${key}n", name, 480.0, 92.0 + rise(t, a, 0u64), 76.0, 860.0, c_text(env(t, a, b, 0u64)))
-    let size = fit(f.mono, install, 28.0, 780.0)
-    let w = f.mono.advance(install, size) + 72.0
-    let x = 480.0 - w * 0.5
-    panel(mut v, "${key}p", x, 232.0, w, 72.0, RADIUS, c_surface(env(t, a, b, 200u64)), c_accent(env(t, a, b, 200u64)))
-    put(f.mono, mut v, mut stage, "${key}i", install, x + 36.0, 268.0 - size * 0.62, size, c_text(env(t, a, b, 200u64)))
-    center(f.bold, mut v, mut stage, "${key}u", url, 480.0, 344.0 + rise(t, a, 350u64), 30.0, 860.0, c_accent_text(env(t, a, b, 350u64)))
-    center(f.body, mut v, mut stage, "${key}a", also, 480.0, 396.0, 24.0, 860.0, c_muted(env(t, a, b, 450u64)))
+priv fn turned(angle: f32, tilt: f32, at: bloodshot.V3) -> bloodshot.Transform3D {
+    let c = std.f32.cos(angle)
+    let s = std.f32.sin(angle)
+    let ct = std.f32.cos(tilt)
+    let st = std.f32.sin(tilt)
+    bloodshot.Transform3D {
+        x: bloodshot.v3(c, 0.0, 0.0 - s)
+        y: bloodshot.v3(s * st, ct, c * st)
+        z: bloodshot.v3(s * ct, 0.0 - st, c * ct)
+        origin: at
+    }
 }
 
-priv fn heading(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
-    key: str, title: str, subtitle: str) {
-    line(f.display, mut v, mut stage, "${key}h", title, 48.0, 34.0 + rise(t, a, 0u64), 42.0, 860.0, c_text(env(t, a, b, 0u64)))
-    line(f.body, mut v, mut stage, "${key}s", subtitle, 48.0, 96.0, 24.0, 860.0, c_muted(env(t, a, b, 120u64)))
+priv fn glossy(accent: bool) -> bloodshot.Material3D {
+    if accent {
+        bloodshot.Material3D { albedo: bloodshot.v3(0.045, 0.23, 0.92), roughness: 0.28, clearcoat: 0.5, coat_roughness: 0.12 }
+    } else {
+        bloodshot.Material3D { albedo: bloodshot.v3(0.06, 0.09, 0.19), roughness: 0.36, clearcoat: 0.35, coat_roughness: 0.2 }
+    }
 }
 
-priv fn footnote(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
-    key: str, text: str) {
-    line(f.body, mut v, mut stage, "${key}f", text, 48.0, 494.0, 24.0, 864.0, c_muted(env(t, a, b, 300u64)))
+priv fn hero_stack(p: Props, mut s: bloodshot.Scene3D, t: u64, a: u64, secs: f32) {
+    for i in 0..4u64 {
+        let land = settle(t, a + bloodshot.ms(150 + i * 260))
+        let y = i.to_f32() * 0.52 - 0.8 + (1.0 - land) * 5.0
+        let spin = 0.55 + secs * 0.16 + (1.0 - land) * 1.4 + i.to_f32() * 0.09 * std.f32.sin(secs * 0.9)
+        s.instance(p.slab, turned(spin, 0.0, bloodshot.v3(0.0, y, 0.0)), glossy(i == 3u64))
+    }
 }
 
-priv fn group_label(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
-    key: str, text: str, y: f32) {
-    line(f.bold, mut v, mut stage, key, text, 48.0, y, 24.0, 860.0, c_accent_text(env(t, a, b, 200u64)))
+priv fn hero_rings(p: Props, mut s: bloodshot.Scene3D, t: u64, a: u64, secs: f32) {
+    let grow = 0.6 + 0.4 * settle(t, a + bloodshot.ms(100))
+    for i in 0..3u64 {
+        let k = i.to_f32()
+        let spin = secs * (0.45 + k * 0.2) + k * 1.9
+        let base = turned(spin, 0.5 + k * 0.85 + secs * 0.3, bloodshot.v3(0.0, 0.0, 0.0))
+        let size = (1.5 - k * 0.34) * std.f32.max(grow, 0.01)
+        s.instance(p.ring, bloodshot.Transform3D { x: base.x.mul(size), y: base.y.mul(size), z: base.z.mul(size), origin: base.origin }, glossy(i == 1u64))
+    }
+    s.instance(p.ball, bloodshot.Transform3D { x: bloodshot.v3(0.34 * grow, 0.0, 0.0), y: bloodshot.v3(0.0, 0.34 * grow, 0.0), z: bloodshot.v3(0.0, 0.0, 0.34 * grow) }, glossy(true))
 }
 
-priv fn bar(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
-    key: str, label: str, value: str, y: f32, h: f32, label_w: f32, frac: f32, ink: u8) {
-    let al = env(t, a, b, 250u64)
-    let grow = bloodshot.ease_quint_out(bloodshot.ramp(t, a + bloodshot.ms(300), bloodshot.ms(900)))
-    let x0 = 60.0 + label_w
-    let track = 912.0 - x0 - 130.0
-    let w = std.f32.max(track * frac * grow, 4.0)
-    line(f.body, mut v, mut stage, "${key}l", label, 48.0, y + h * 0.5 - 14.0, 24.0, label_w, c_text(al))
-    panel(mut v, "${key}b", x0, y, w, h, RADIUS * 0.4, c_chart(ink, al), c_clear())
-    put(f.bold, mut v, mut stage, "${key}v", value, x0 + w + 12.0, y + h * 0.5 - 15.0, 24.0, c_text(al))
+priv fn node_at(i: u64, angle: f32) -> bloodshot.V3 {
+    let k = i.to_f32()
+    let a = angle + k * 1.2566
+    if i == 5u64 { return bloodshot.v3(0.0, 0.1, 0.0) }
+    bloodshot.v3(std.f32.cos(a) * 1.55, std.f32.sin(k * 2.4) * 0.85, std.f32.sin(a) * 1.55)
 }
 
-priv fn window(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
-    key: str, kicker: str, command: str, stat: str) {
-    let al = env(t, a, b, 0u64)
-    line(f.body, mut v, mut stage, "${key}k", kicker, 40.0, 22.0 + rise(t, a, 0u64), 24.0, 420.0, c_muted(al))
-    let w = f.display.advance(stat, fit(f.display, stat, 34.0, 440.0))
-    put(f.display, mut v, mut stage, "${key}s", stat, 920.0 - w, 26.0 + rise(t, a, 1200u64), fit(f.display, stat, 34.0, 440.0), c_accent_text(env(t, a, b, 1200u64)))
-    panel(mut v, "${key}w", 40.0, 80.0, 880.0, 440.0, RADIUS, c_surface(al), c_border(al))
-    panel(mut v, "${key}d", 40.0, 130.0, 880.0, 1.0, 0.0, c_border(al), c_clear())
-    let typed = bloodshot.typed_prefix(command, bloodshot.ramp(t, a + bloodshot.ms(250), bloodshot.ms(1100)))
-    let size = fit(f.mono, command, 22.0, 836.0)
-    put(f.mono, mut v, mut stage, "${key}c", typed, 62.0, 105.0 - size * 0.6, size, c_text(al))
+priv fn hero_nodes(p: Props, mut s: bloodshot.Scene3D, t: u64, a: u64, secs: f32) {
+    let angle = 0.3 + secs * 0.28
+    for i in 0..6u64 {
+        let pop = settle(t, a + bloodshot.ms(150 + i * 140))
+        let r = (if i == 5u64 { 0.46 } else { 0.27 }) * std.f32.max(pop, 0.01)
+        let at = node_at(i, angle)
+        s.instance(p.ball, bloodshot.Transform3D { x: bloodshot.v3(r, 0.0, 0.0), y: bloodshot.v3(0.0, r, 0.0), z: bloodshot.v3(0.0, 0.0, r), origin: at }, glossy(i == 5u64 || i == 1u64))
+    }
+    let hub = node_at(5u64, angle)
+    for i in 0..5u64 {
+        let reach = settle(t, a + bloodshot.ms(500 + i * 140))
+        let end = node_at(i, angle)
+        let along = end.sub(hub).mul(reach)
+        let side = along.cross(bloodshot.v3(0.0, 1.0, 0.0)).unit()
+        let up = side.cross(along).unit()
+        if reach > 0.02 {
+            s.instance(p.rod, bloodshot.Transform3D { x: along, y: up, z: side, origin: hub.add(along.mul(0.5)) }, glossy(false))
+        }
+    }
 }
 
-priv fn code_panel(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
-    key: str, file: str) {
-    let al = env(t, a, b, 0u64)
-    panel(mut v, "${key}c", 40.0, 160.0, 440.0, 356.0, RADIUS, c_surface(al), c_border(al))
-    panel(mut v, "${key}p", 496.0, 160.0, 424.0, 356.0, RADIUS, c_surface(al), c_border(al))
-    line(f.bold, mut v, mut stage, "${key}f", file, 62.0 + rise(t, a, 0u64), 176.0, 24.0, 400.0, c_accent_text(al))
-}
-
-priv fn code_line(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
-    key: str, text: str, y: f32, size: f32) {
-    put(f.mono, mut v, mut stage, key, text, 62.0 + rise(t, a, 0u64), y, size, c_text(env(t, a, b, 40u64)))
-}
-
-priv fn result(t: u64, a: u64, b: u64, mut stage: bloodshot.Stage, slot: u32, w: f32, h: f32) {
-    stage.image(slot, ui.Rect.new(708.0 - w * 0.5, 338.0 - h * 0.5 + rise(t, a, 0u64), w, h), env(t, a, b, 80u64))
+priv fn hero(p: Props, mut stage: bloodshot.Stage, t: u64, a: u64, kind: u8, extra: f32) {
+    let secs = bloodshot.secs(if t > a { t - a } else { 0u64 })
+    let angle = 0.35 - secs * 0.045 - extra * 0.55
+    let reach = 8.6 - bloodshot.ease_quint_out(bloodshot.ramp(t, a, bloodshot.ms(2400))) * 1.1
+    let eye = bloodshot.v3(std.f32.sin(angle) * reach, 2.5 + extra * 0.8, std.f32.cos(angle) * reach)
+    let right = bloodshot.v3(std.f32.cos(angle), 0.0, 0.0 - std.f32.sin(angle))
+    let aim = right.mul(-2.05)
+    let cam = bloodshot.Camera3D.photograph(eye, aim, reach, 0.24, 0.42, 0.0)
+    stage.scene3d.begin(cam, bloodshot.Trace3D {
+        spp: 8u32, bounces: 4u32, sample_key: .Some(7u64), denoise_passes: 4u32, coverage_filter: 0.6
+        environment: ENVIRONMENT, exposure: 1.0
+    })
+    if kind == 0u8 { hero_stack(p, mut stage.scene3d, t, a, secs) }
+    if kind == 1u8 { hero_rings(p, mut stage.scene3d, t, a, secs) }
+    if kind == 2u8 { hero_nodes(p, mut stage.scene3d, t, a, secs) }
+    let up = bloodshot.v3(0.0, 1.0, 0.0)
+    let origin = bloodshot.v3(0.0, 0.0, 0.0)
+    stage.scene3d.area_light(p.card, bloodshot.v3(-3.5, 4.5, 3.5), origin, up, 2.6, 2.6, bloodshot.v3(120.0, 130.0, 150.0))
+    stage.scene3d.area_light(p.card, bloodshot.v3(4.0, 1.5, -2.5), origin, up, 0.9, 3.4, bloodshot.v3(40.0, 85.0, 190.0))
+    stage.scene3d.area_light(p.card, bloodshot.v3(1.5, 0.5, 5.0), origin, up, 1.5, 1.5, bloodshot.v3(14.0, 18.0, 30.0))
 }

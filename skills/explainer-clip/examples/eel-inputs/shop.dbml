@@ -6,10 +6,4 @@ Table customers {
 Table orders {
   id int [pk]
   customer_id int [ref: > customers.id]
-  status order_status
-}
-
-Enum order_status {
-  placed
-  shipped
 }

@@ -38,4 +38,10 @@ font inter 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e \
 font geist d1d0044f445342e257e83689207d38c0ebb027906b37f353d31ffb773af13232 \
   https://github.com/vercel/geist-font/releases/download/v1.10.0/geist-font-v1.10.0.zip
 
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$cache/tts"
+cp "$here/tts/package.json" "$here/tts/bun.lock" "$cache/tts/"
+(cd "$cache/tts" && bun install --frozen-lockfile --silent)
+EXPLAINER_CLIP_HOME=$cache bun "$here/narrate.ts" --batch '["Ready."]' --voice af_heart
+
 echo "explainer-clip ready in $cache"

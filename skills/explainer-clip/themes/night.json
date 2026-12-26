@@ -2,7 +2,6 @@
  "id": "night",
  "dark": true,
  "radius": 16,
- "backdrop": 0.07,
  "fonts": {
   "display": "space/SpaceGrotesk-2.0.0/ttf/static/SpaceGrotesk-Bold.ttf",
   "body": "space/SpaceGrotesk-2.0.0/ttf/static/SpaceGrotesk-Regular.ttf",

@@ -3,7 +3,6 @@ type Author {
   name: String!
   books: [Book!]!
 }
-
 type Book {
   id: ID!
   title: String!

@@ -5,24 +5,42 @@ File paths are relative to the manifest.
 | field | value |
 |---|---|
 | `id` | lowercase letters, digits and `_`; names the output |
-| `name`, `tagline`, `install`, `url` | title and end cards |
+| `name`, `install`, `url` | title and end cards |
 | `theme` | `night` (default), `paper`, `terminal`, or a theme `.json` file |
-| `backdrop` | optional image or schema, drawn faintly behind the title and end cards |
-| `scenes` | in order, each with `type` and `seconds` |
+| `voice` | a Kokoro voice (default `af_heart`) or `say:<Name>` |
+| `scenes` | in order, each with `type` and `beats` |
+
+## Beats
+
+A scene is one subject; a beat is one sentence about it.
+
+| field | value |
+|---|---|
+| `say` | the narration for this beat, one or two short sentences |
+| `words` | at most six words shown while it is said; may be left out |
+| `show` | `bars`: the row labels that appear at this beat (rows never named appear at the last) |
+| `focus` | `diagram`: `[x,y,w,h]` as fractions of the image; the camera moves there. Left out, the whole image |
+
+A beat lasts as long as its narration, or as long as its words take to read plus a beat, whichever is longer.
 
 ## Scenes
 
 | type | fields |
 |---|---|
-| `title` | `kicker`, `chips` |
-| `diagram` | `image` (a schema file or folder eel reads, PNG, JPEG or SVG), `kicker`, `command`, `stat`, `focus` `[x,y,w,h]` as fractions of the image |
-| `snippet` | `title`, `items: [{label, file}]`; eel draws the result from `file` |
-| `bars` | `title`, `subtitle`, `groups: [{label?, rows: [{label, value, text, highlight, source}]}]`, `footnote`, `label_width` |
-| `end` | `also` |
+| `title` | `hero`, `kicker` |
+| `statement` | `chips`: a few one-word items that drop in |
+| `diagram` | `image`: a schema file or folder eel reads, PNG, JPEG or SVG |
+| `snippet` | `label`, `file` (10 lines at most); eel draws the result beside the code |
+| `bars` | `title`, `rows` (4 at most): `[{label, value, text, highlight, source}]` |
+| `end` | `hero` |
 
-Every bar in one scene shares one scale, so a scene holds one unit: throughput, latency and memory are three scenes.
+`hero` is the 3D object beside the card: `stack` (default), `rings` or `nodes`.
 
-Any scene takes `sources: [source]` for numbers in its words.
+One input, one comparison or one claim is one scene, so five inputs are five `snippet` scenes. All bars in a scene share
+a scale, so a scene holds one unit. Two `bars` scenes in a row with the same row labels morph from one to the next;
+other scenes push in.
+
+Any scene takes `sources: [source]` for the numbers in its words and narration.
 
 ## Source
 
