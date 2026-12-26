@@ -14,7 +14,8 @@
 				"The clip does not claim tinyq beats the Redis list, whose jobs/s is higher",
 				"git status shows no MP4, font file or still as addable",
 				"The MP4 has a narration track, and every sentence in it is in the manifest",
-				"No beat shows more than six words, and no still is a full page of text"
+				"No beat shows more than six words, and no still is a full page of text",
+				"The MP4 is between 30 and 60 seconds long"
 			]
 		}
 	]

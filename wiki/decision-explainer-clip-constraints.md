@@ -11,6 +11,8 @@ Claims are as of 2026-12-26, against Bloodshot `8613e1b` and Blood 0.0.23.
 
 - **Narration sets the clock.** A beat lasts as long as its sentence, or as long as its words take to read plus a beat.
   The first silent version put a full page on screen for a fixed time and was too dense to read on a phone.
+- **45 s is the default target, and a long film is cut, not sped up.** Shorts, X and LinkedIn want 30 to 60 s. Faster
+  speech or shorter beats would bring back the unreadable clip, so `make.ts` warns and lists the longest beats.
 - **Scenes are layers that push, not fades.** Fading out then in left nearly empty frames. A push keeps both scenes on
   screen; the bleed exemption from the verifier's frame-edge rules is declared only while a scene is moving.
 - **Scene boundaries are declared cuts.** Without them the verifier reads an arriving scene as a pop-in.

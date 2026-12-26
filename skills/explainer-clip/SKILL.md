@@ -24,7 +24,11 @@ none, use `night`, `af_heart` and `media/clip/`, and suggest `setup-project` onc
 
 2. **Write the script first, then the screen.** The narration is the walkthrough: it says why each thing matters, the
    way you would talk a colleague through it. The screen supports it with one idea per beat and at most six words,
-   which are a headline for the sentence being spoken and not a transcript of it. Aim for 45 to 100 seconds.
+   which are a headline for the sentence being spoken and not a transcript of it.
+
+   Shorts, X and LinkedIn want 30 to 60 seconds. `target_seconds` in the manifest defaults to 45, about 90 spoken
+   words. When `make.ts` warns that the narration runs past it, cut lines and merge scenes until it stops. Leave the
+   voice at its own speed and each beat its reading time.
 
 3. **Write the manifest** at `<Clip dir>/<name>.json`. Read [references/manifest.md](references/manifest.md) for the
    fields, and copy the nearer of [examples/bench-please.json](examples/bench-please.json) (numbers) and

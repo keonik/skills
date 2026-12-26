@@ -8,6 +8,7 @@ File paths are relative to the manifest.
 | `name`, `install`, `url` | title and end cards |
 | `theme` | `night` (default), `paper`, `terminal`, or a theme `.json` file |
 | `voice` | a Kokoro voice (default `af_heart`) or `say:<Name>` |
+| `target_seconds` | the length to stay under (default 45); `make.ts` warns when the film runs past it |
 | `scenes` | in order, each with `type` and `beats` |
 
 ## Beats

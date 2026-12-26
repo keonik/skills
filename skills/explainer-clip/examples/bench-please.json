@@ -2,6 +2,7 @@
  "id": "bench_please",
  "name": "bench-please",
  "theme": "night",
+ "target_seconds": 45,
  "install": "./bench.sh --rounds 10",
  "url": "github.com/keonik/bench-please",
  "scenes": [
@@ -10,12 +11,8 @@
    "hero": "rings",
    "beats": [
     {
-     "say": "This is bench please. One small bookshop API, written over and over.",
+     "say": "This is bench please: one small API, measured the same way.",
      "words": "One small API."
-    },
-    {
-     "say": "Every version is measured the same way, on Postgres and on SQLite.",
-     "words": "Measured the same way."
     }
    ]
   },
@@ -31,7 +28,7 @@
    ],
    "beats": [
     {
-     "say": "Bun, Rust, Go, Node, Java, C sharp and more all answer the same requests.",
+     "say": "Written in Bun, Rust, Go, Node and more.",
      "words": "Many languages."
     }
    ]
@@ -40,18 +37,14 @@
    "type": "statement",
    "beats": [
     {
-     "say": "Each service gets one processor core. The number to compare is how much time of that core a single request costs.",
+     "say": "The score is CPU time per request. Lower is better.",
      "words": "CPU per request."
-    },
-    {
-     "say": "Lower is better.",
-     "words": "Lower is better."
     }
    ]
   },
   {
    "type": "bars",
-   "title": "Postgres",
+   "title": "Postgres · median of 10 turns",
    "rows": [
     {
      "label": "Rust · axum",
@@ -108,32 +101,35 @@
    ],
    "beats": [
     {
-     "say": "Start with a book lookup on Postgres. Rust with axum spends 41.4 microseconds.",
+     "say": "On Postgres, Rust spends 41.4 microseconds.",
      "words": "Rust: 41.4 us",
      "show": [
       "Rust · axum"
      ]
     },
     {
-     "say": "Bun, compiled ahead of time, spends 59.9.",
-     "words": "Bun AOT: 59.9 us",
+     "say": "Compiled Bun, 59.9. Go comes after.",
+     "words": "Then Bun, then Go.",
      "show": [
-      "Bun AOT · Bun.serve"
-     ]
-    },
-    {
-     "say": "Go comes next. Fiber takes 65.2, and the standard library takes 74.8.",
-     "words": "Then Go.",
-     "show": [
+      "Bun AOT · Bun.serve",
       "Go · Fiber",
       "Go · net/http"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "file": "../../README.md",
+     "line": "`./bench.sh --db sqlite --rounds 10` (SQLite). **Every number is the median of 10 turns of 3 s per route**, after 15 s of warm-up per route,",
+     "values": [
+      "10"
      ]
     }
    ]
   },
   {
    "type": "bars",
-   "title": "SQLite",
+   "title": "SQLite · median of 10 turns",
    "rows": [
     {
      "label": "Rust · axum",
@@ -190,17 +186,10 @@
    ],
    "beats": [
     {
-     "say": "Now the same lookup on SQLite. Every bar gets shorter.",
-     "words": "Same lookup, SQLite."
-    },
-    {
-     "say": "And the gap between Rust and Bun nearly closes: 34.3 microseconds against 36.2.",
+     "say": "On SQLite, Rust and Bun nearly tie.",
      "words": "34.3 against 36.2"
     }
-   ]
-  },
-  {
-   "type": "statement",
+   ],
    "sources": [
     {
      "file": "../../README.md",
@@ -209,14 +198,13 @@
       "10"
      ]
     }
-   ],
+   ]
+  },
+  {
+   "type": "statement",
    "beats": [
     {
-     "say": "Each number is the median of 10 turns, on a dedicated cloud server.",
-     "words": "Median of 10 turns."
-    },
-    {
-     "say": "This is not a multi core throughput test. Runtimes that use many cores would gain more with more of them.",
+     "say": "One core only. This is not a throughput test.",
      "words": "One core only."
     }
    ]
@@ -226,7 +214,7 @@
    "hero": "rings",
    "beats": [
     {
-     "say": "Run it yourself. Everything is on GitHub.",
+     "say": "Run it yourself.",
      "words": "Run it yourself."
     }
    ]

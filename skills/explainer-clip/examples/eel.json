@@ -2,6 +2,7 @@
  "id": "eel",
  "name": "eel",
  "theme": "night",
+ "target_seconds": 45,
  "install": "npm i -g @keonik/eel",
  "url": "github.com/keonik/eel",
  "scenes": [
@@ -10,12 +11,8 @@
    "hero": "nodes",
    "beats": [
     {
-     "say": "Meet eel. You give it a schema, and it gives you a diagram.",
+     "say": "Meet eel. Schema goes in, a diagram comes out.",
      "words": "Schema in. Diagram out."
-    },
-    {
-     "say": "It is one Rust program. No browser, and no database.",
-     "words": "No browser. No database."
     }
    ]
   },
@@ -42,31 +39,17 @@
    ],
    "beats": [
     {
-     "say": "Here is a real one. Documenso keeps its database as a folder of 174 migrations.",
-     "words": "174 migrations."
+     "say": "From 174 migrations, it draws all 58 tables.",
+     "words": "174 migrations. 58 tables."
     },
     {
-     "say": "Point eel at the folder. It replays them, and draws all 58 tables with 73 foreign keys.",
-     "words": "58 tables. 73 keys."
-    },
-    {
-     "say": "Zoom in, and every column is there to read: names, types and keys.",
+     "say": "Zoom in, and every column is there.",
      "words": "Every column.",
      "focus": [
       0.39,
       0.32,
       0.22,
       0.14
-     ]
-    },
-    {
-     "say": "Follow a line, and you can see which tables belong together.",
-     "words": "Follow the lines.",
-     "focus": [
-      0.36,
-      0.4,
-      0.26,
-      0.17
      ]
     }
    ]
@@ -77,58 +60,29 @@
    "file": "eel-inputs/001_teams.sql",
    "beats": [
     {
-     "say": "It reads plain SQL, like a pair of create table statements.",
+     "say": "Plain SQL works.",
      "words": "Plain SQL."
     }
    ]
   },
   {
-   "type": "snippet",
-   "label": "Mermaid",
-   "file": "eel-inputs/schema.mmd",
+   "type": "statement",
+   "chips": [
+    "Mermaid",
+    "DBML",
+    "GraphQL",
+    "DOT"
+   ],
    "beats": [
     {
-     "say": "It reads Mermaid, the diagram language you may already have in your docs.",
-     "words": "Mermaid."
-    }
-   ]
-  },
-  {
-   "type": "snippet",
-   "label": "DBML",
-   "file": "eel-inputs/shop.dbml",
-   "beats": [
-    {
-     "say": "It reads DBML, from database design tools.",
-     "words": "DBML."
-    }
-   ]
-  },
-  {
-   "type": "snippet",
-   "label": "GraphQL",
-   "file": "eel-inputs/library.graphql",
-   "beats": [
-    {
-     "say": "It reads a GraphQL schema, and draws the types.",
-     "words": "GraphQL."
-    }
-   ]
-  },
-  {
-   "type": "snippet",
-   "label": "DOT",
-   "file": "eel-inputs/deploy.dot",
-   "beats": [
-    {
-     "say": "And it reads Graphviz dot, for graphs that are not databases at all.",
-     "words": "Graphviz DOT."
+     "say": "So do Mermaid, DBML, GraphQL and dot.",
+     "words": "Four more inputs."
     }
    ]
   },
   {
    "type": "bars",
-   "title": "Time · cal.com",
+   "title": "Time · cal.com · median of 7 runs",
    "rows": [
     {
      "label": "eel",
@@ -164,18 +118,25 @@
      "values": [
       "595"
      ]
+    },
+    {
+     "file": "../../bench/announce-v070.md",
+     "line": "Median of 7 runs, spread in brackets. New process each run, warm file cache, SVG output.",
+     "values": [
+      "7"
+     ]
     }
    ],
    "beats": [
     {
-     "say": "It is fast. On cal dot com, with 595 migrations, eel takes 0.11 seconds.",
+     "say": "On cal dot com, eel takes 0.11 seconds.",
      "words": "eel: 0.11 seconds",
      "show": [
       "eel"
      ]
     },
     {
-     "say": "The usual Prisma generator, with Mermaid's command line renderer, takes 2.24.",
+     "say": "The usual Prisma path takes 2.24.",
      "words": "The usual path: 2.24",
      "show": [
       "Mermaid CLI"
@@ -185,7 +146,7 @@
   },
   {
    "type": "bars",
-   "title": "Memory · cal.com",
+   "title": "Memory · cal.com · median of 7 runs",
    "rows": [
     {
      "label": "eel",
@@ -216,13 +177,10 @@
    ],
    "beats": [
     {
-     "say": "Memory is the bigger gap. 7 megabytes, against 1.4 gigabytes.",
+     "say": "And 7 megabytes of memory, not 1.4 gigabytes.",
      "words": "7 MB, not 1.4 GB."
     }
-   ]
-  },
-  {
-   "type": "statement",
+   ],
    "sources": [
     {
      "file": "../../bench/announce-v070.md",
@@ -231,12 +189,6 @@
       "7"
      ]
     }
-   ],
-   "beats": [
-    {
-     "say": "Those are medians of 7 runs on an Apple laptop. The full table is in the repository.",
-     "words": "Median of 7 runs."
-    }
    ]
   },
   {
@@ -244,7 +196,7 @@
    "hero": "nodes",
    "beats": [
     {
-     "say": "Install it with npm, or with cargo. Then point it at your own schema.",
+     "say": "Try it on your own schema.",
      "words": "Try your own schema."
     }
    ]

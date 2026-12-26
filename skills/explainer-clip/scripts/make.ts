@@ -162,6 +162,8 @@ type Beat = { say: string; words: string[]; start: number; end: number; voiceAt:
 type Scene = { raw: any; n: number; enter: "none" | "push" | "lift" | "morph"; enterFor: number; start: number; end: number; beats: Beat[]; values: number[] };
 
 if (!M.scenes?.length) fail("manifest has no scenes");
+const target: number = M.target_seconds ?? 45;
+if (!(target > 0)) fail("target_seconds is a number of seconds above 0");
 let pushes = 0;
 const scenes: Scene[] = M.scenes.map((raw: any, n: number): Scene => {
   const what = `scene ${n} (${raw.type})`;
@@ -224,6 +226,11 @@ for (const sc of scenes) {
   sc.end = clock;
 }
 const total = clock;
+if (total > target) {
+  const longest = scenes.flatMap((s) => s.beats).sort((a, b) => b.end - b.start - (a.end - a.start)).slice(0, 3);
+  console.warn(`make: WARNING narration runs ${total.toFixed(1)} s, ${(total - target).toFixed(1)} s past the ${target} s target. Cut lines; the longest beats:`);
+  for (const b of longest) console.warn(`  ${(b.end - b.start).toFixed(1)} s  ${b.say}`);
+}
 
 let body = "";
 const cuts: number[] = [];
