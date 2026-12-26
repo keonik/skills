@@ -35,7 +35,7 @@ A beat lasts as long as its narration, or as long as its words take to read plus
 | `bars` | `title`, `rows` (4 at most): `[{label, value, text, highlight, source}]` |
 | `end` | `hero` |
 
-`hero` is the 3D object beside the card: `stack` (default), `rings` or `nodes`.
+`hero` is the 3D object beside the card: `stack` (default), `rings`, `nodes` or `eel` (a moray that slides out of a rock).
 
 One input, one comparison or one claim is one scene, so five inputs are five `snippet` scenes. All bars in a scene share
 a scale, so a scene holds one unit. Two `bars` scenes in a row with the same row labels morph from one to the next;

@@ -8,7 +8,7 @@
  "scenes": [
   {
    "type": "title",
-   "hero": "nodes",
+   "hero": "eel",
    "beats": [
     {
      "say": "Meet eel. Schema goes in, a diagram comes out.",
@@ -193,7 +193,7 @@
   },
   {
    "type": "end",
-   "hero": "nodes",
+   "hero": "eel",
    "beats": [
     {
      "say": "Try it on your own schema.",

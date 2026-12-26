@@ -101,15 +101,16 @@ priv fn bar(f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot
 }
 
 @derive(Copy)
-pub struct Props { pub slab: bloodshot.MeshId, pub ring: bloodshot.MeshId, pub ball: bloodshot.MeshId, pub rod: bloodshot.MeshId, pub card: bloodshot.MeshId }
+pub struct Props { pub slab: bloodshot.MeshId, pub ring: bloodshot.MeshId, pub ball: bloodshot.MeshId, pub rod: bloodshot.MeshId, pub card: bloodshot.MeshId, pub eel: Moray }
 
-priv fn props(mut g: bloodshot.Geometry3D) -> Props {
+priv fn props(mut g: bloodshot.Geometry3D) -> Props fails { bloodshot.Error } {
     Props {
         slab: g.add(bloodshot.Mesh3D.slab(bloodshot.v3(2.0, 0.34, 2.0), 0.14))
         ring: g.add(bloodshot.Mesh3D.ring(1.0, 1.16, 0.14, 0.04, 96))
         ball: g.add(bloodshot.Mesh3D.sphere(1.0, 4))
         rod: g.add(bloodshot.Mesh3D.slab(bloodshot.v3(1.0, 0.07, 0.07), 0.03))
         card: g.add(bloodshot.Mesh3D.panel())
+        eel: moray(mut g)?
     }
 }
 
@@ -198,6 +199,7 @@ priv fn hero(p: Props, mut stage: bloodshot.Stage, t: u64, a: u64, kind: u8, ext
     if kind == 0u8 { hero_stack(p, mut stage.scene3d, t, a, secs) }
     if kind == 1u8 { hero_rings(p, mut stage.scene3d, t, a, secs) }
     if kind == 2u8 { hero_nodes(p, mut stage.scene3d, t, a, secs) }
+    if kind == 3u8 { hero_eel(p, mut stage.scene3d, t, a, secs) }
     let up = bloodshot.v3(0.0, 1.0, 0.0)
     let origin = bloodshot.v3(0.0, 0.0, 0.0)
     stage.scene3d.area_light(p.card, bloodshot.v3(-3.5, 4.5, 3.5), origin, up, 2.6, 2.6, bloodshot.v3(120.0, 130.0, 150.0))

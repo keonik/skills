@@ -1,0 +1,257 @@
+@derive(Copy)
+pub struct Moray {
+    pub body: bloodshot.DynamicMesh3D, pub fin: bloodshot.DynamicMesh3D, pub tail: bloodshot.DynamicMesh3D
+    pub head: bloodshot.MeshId, pub jaw: bloodshot.MeshId, pub tooth: bloodshot.MeshId, pub rock: bloodshot.MeshId
+}
+
+priv const RINGS: u64 = 96u64
+priv const SIDES: u64 = 24u64
+
+@derive(Copy)
+priv struct Limb { part: u8, secs: f32, out: f32 }
+
+@derive(Copy)
+priv struct Spine { at: bloodshot.V3, along: bloodshot.V3, up: bloodshot.V3, side: bloodshot.V3 }
+
+priv fn swim(v: bloodshot.V3) -> bloodshot.V3 {
+    let c = std.f32.cos(0.3)
+    let s = std.f32.sin(0.3)
+    bloodshot.v3(v.x * c + v.z * s, v.y, v.z * c - v.x * s)
+}
+
+priv fn bez(a: bloodshot.V3, b: bloodshot.V3, c: bloodshot.V3, d: bloodshot.V3, s: f32) -> bloodshot.V3 {
+    let u = 1.0 - s
+    a.mul(u * u * u).add(b.mul(3.0 * u * u * s)).add(c.mul(3.0 * u * s * s)).add(d.mul(s * s * s))
+}
+
+priv fn course(limb: Limb, s: f32) -> bloodshot.V3 {
+    let tail = limb.part == 2u8
+    let p0 = if tail { bloodshot.v3(1.05, -1.3, -0.45) } else { bloodshot.v3(0.75, -1.3, 0.0) }
+    let p1 = if tail { bloodshot.v3(1.7, -0.6, -0.55) } else { bloodshot.v3(1.15, 0.25, -0.2) }
+    let p2 = if tail { bloodshot.v3(2.0, -0.45, -0.5) } else { bloodshot.v3(0.45, 1.05, 0.05) }
+    let p3 = if tail { bloodshot.v3(1.7, 0.2, -0.4) } else { bloodshot.v3(-0.5, 0.55, 0.5) }
+    if s < 0.0 { return p0.add(p0.sub(p1).mul(std.f32.min(s * -1.0, 0.36))) }
+    let free = ui.clamp01(s)
+    let reach = std.f32.sin(free * 2.6)
+    let phase = limb.secs * 2.4 - free * 5.5
+    let at = bez(p0, p1, p2, p3, free)
+    if tail { return at.add(bloodshot.v3(std.f32.sin(phase) * 0.26 * free, 0.0, std.f32.cos(phase) * 0.1 * free)) }
+    at.add(bloodshot.v3(std.f32.sin(phase) * 0.09 * reach, std.f32.sin(limb.secs * 1.5) * 0.09 * free, std.f32.sin(phase + 1.2) * 0.17 * reach))
+}
+
+priv fn spine(limb: Limb, s: f32) -> Spine {
+    let at = course(limb, s)
+    let along = course(limb, s + 0.01).sub(course(limb, s - 0.01)).unit()
+    let z = bloodshot.v3(0.0, 0.0, 1.0)
+    let side = z.sub(along.mul(along.dot(z))).unit()
+    let up = along.cross(side).unit()
+    Spine { at, along, up, side }
+}
+
+priv fn station(limb: Limb, u: f32) -> f32 {
+    if limb.part == 2u8 { return u - (1.0 - limb.out) * 0.8 }
+    u * 1.25 - 0.25 - (1.0 - limb.out) * 1.15
+}
+
+priv fn girth(limb: Limb, u: f32) -> f32 {
+    if limb.part == 2u8 { return std.f32.max(0.18 * (1.0 - u * u), 0.008) }
+    let s = ui.clamp01(station(limb, u))
+    let buried = ui.clamp01(1.0 + station(limb, u) * 3.0)
+    std.f32.max((0.23 + 0.05 * std.f32.sin(s * 3.14159) + 0.012 * s) * buried, 0.006)
+}
+
+priv fn skin(limb: Limb, u: f32, turn: f32) -> bloodshot.V3 {
+    let sp = spine(limb, station(limb, u))
+    let r = girth(limb, u)
+    let x = std.f32.cos(turn)
+    let y = std.f32.sin(turn)
+    if limb.part == 1u8 {
+        let fade = ui.clamp01((station(limb, u) - 0.05) * 5.0) * ui.clamp01((1.0 - u) * 12.0)
+        let tall = 0.13 * fade * (1.0 + 0.16 * std.f32.sin(u * 34.0 - limb.secs * 6.0))
+        let base = sp.at.add(sp.up.mul(r * 1.16 + tall * 0.5))
+        return base.add(sp.side.mul(x * 0.022 * fade)).add(sp.up.mul(y * (tall + 0.004)))
+    }
+    sp.at.add(sp.side.mul(x * r * 0.9)).add(sp.up.mul(y * r * 1.16))
+}
+
+impl bloodshot.PatchSource for Limb {
+    fn sample_vertex(source: Limb, index: u64, t_ns: u64) -> bloodshot.PatchVertex {
+        let u = (index / SIDES).to_f32() / (RINGS - 1u64).to_f32()
+        let turn = 6.283185 * (index % SIDES).to_f32() / SIDES.to_f32()
+        let p = skin(source, u, turn)
+        let round = skin(source, u, turn + 0.05).sub(skin(source, u, turn - 0.05))
+        let ahead = skin(source, u + 0.006, turn).sub(skin(source, u - 0.006, turn))
+        let n = round.cross(ahead)
+        let out = p.sub(spine(source, station(source, u)).at)
+        let normal = if n.length() < 0.0000001 { out } else if n.dot(out) < 0.0 { n.mul(-1.0) } else { n }
+        let safe = if normal.length() < 0.0001 { bloodshot.v3(0.0, 1.0, 0.0) } else { normal.unit() }
+        bloodshot.PatchVertex { point: swim(p), normal: swim(safe) }
+    }
+}
+
+priv fn hose() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    for i in 0..RINGS {
+        for h in 0..SIDES {
+            let a = 6.283185 * h.to_f32() / SIDES.to_f32()
+            let c = std.f32.cos(a)
+            let s = std.f32.sin(a)
+            m.vertex(bloodshot.v3(c * 0.2, i.to_f32() * 0.03, s * 0.2), bloodshot.v3(c, 0.0, s), h.to_f32() / SIDES.to_f32(), i.to_f32() / RINGS.to_f32())
+        }
+    }
+    for i in 0..RINGS - 1u64 {
+        for h in 0..SIDES {
+            let a = i * SIDES + h
+            let b = i * SIDES + (h + 1u64) % SIDES
+            m.triangle(a, b, b + SIDES)
+            m.triangle(a, b + SIDES, a + SIDES)
+        }
+    }
+    m
+}
+
+priv fn skull() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    m.sweep([
+        bloodshot.section3d(bloodshot.v3(-0.14, 0.0, 0.0), 0.228, 0.288)
+        bloodshot.section3d(bloodshot.v3(0.14, 0.07, 0.0), 0.25, 0.28)
+        bloodshot.section3d(bloodshot.v3(0.42, 0.08, 0.0), 0.18, 0.17)
+        bloodshot.section3d(bloodshot.v3(0.66, 0.06, 0.0), 0.11, 0.09)
+        bloodshot.section3d(bloodshot.v3(0.77, 0.05, 0.0), 0.03, 0.03)
+    ], bloodshot.v3(0.0, 0.0, 1.0), 28, 12)
+    m
+}
+
+priv fn chin() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    m.sweep([
+        bloodshot.section3d(bloodshot.v3(-0.2, 0.05, 0.0), 0.19, 0.16)
+        bloodshot.section3d(bloodshot.v3(0.12, -0.04, 0.0), 0.18, 0.1)
+        bloodshot.section3d(bloodshot.v3(0.42, -0.03, 0.0), 0.11, 0.065)
+        bloodshot.section3d(bloodshot.v3(0.6, 0.0, 0.0), 0.03, 0.03)
+    ], bloodshot.v3(0.0, 0.0, 1.0), 24, 12)
+    m
+}
+
+priv fn boulder() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D.sphere(1.0, 4)
+    for i in 0..m.positions.len() {
+        let p = m.positions[i]
+        let bump = 1.0 + 0.16 * std.f32.sin(p.x * 3.1 + 1.0) * std.f32.sin(p.y * 4.3) * std.f32.sin(p.z * 3.7 + 2.0)
+            + 0.07 * std.f32.sin(p.x * 7.0 + p.y * 5.0) * std.f32.sin(p.z * 8.0 - p.y * 3.0)
+        m.positions[i] = p.mul(bump)
+    }
+    bloodshot.mesh_recompute_normals(mut m)
+    m
+}
+
+priv fn moray(mut g: bloodshot.Geometry3D) -> Moray fails { bloodshot.Error } {
+    let tooth = bloodshot.Mesh3D.lathe([bloodshot.profile3d(0.0, 0.0), bloodshot.profile3d(1.0, 0.0), bloodshot.profile3d(0.0, 1.0)], 10)
+    Moray {
+        body: g.add_dynamic_mesh(hose(), false)?
+        fin: g.add_dynamic_mesh(hose(), false)?
+        tail: g.add_dynamic_mesh(hose(), false)?
+        head: g.add(skull())
+        jaw: g.add(chin())
+        tooth: g.add(move tooth)
+        rock: g.add(boulder())
+    }
+}
+
+priv fn matte(r: f32, g: f32, b: f32, rough: f32, coat: f32) -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo: bloodshot.v3(r, g, b), roughness: rough, clearcoat: coat, coat_roughness: 0.1 }
+}
+
+priv fn placed(origin: bloodshot.V3, x: bloodshot.V3, y: bloodshot.V3, z: bloodshot.V3) -> bloodshot.Transform3D {
+    bloodshot.Transform3D { x: swim(x), y: swim(y), z: swim(z), origin: swim(origin) }
+}
+
+priv fn blob(p: Props, mut s: bloodshot.Scene3D, at: bloodshot.V3, rx: f32, ry: f32, rz: f32, mat: bloodshot.Material3D) {
+    s.instance(p.ball, placed(at, bloodshot.v3(rx, 0.0, 0.0), bloodshot.v3(0.0, ry, 0.0), bloodshot.v3(0.0, 0.0, rz)), mat)
+}
+
+@derive(Copy)
+priv struct Frame { at: bloodshot.V3, fwd: bloodshot.V3, up: bloodshot.V3, right: bloodshot.V3 }
+
+priv fn spot(h: Frame, x: f32, y: f32, z: f32) -> bloodshot.V3 {
+    h.at.add(h.fwd.mul(x)).add(h.up.mul(y)).add(h.right.mul(z))
+}
+
+priv fn hero_eel(p: Props, mut s: bloodshot.Scene3D, t: u64, a: u64, secs: f32) {
+    let out = bloodshot.ease_at(bloodshot.Ease.Smoothstep, bloodshot.ramp(t, a + bloodshot.ms(150), bloodshot.ms(1900)))
+    let body = Limb { part: 0u8, secs, out }
+    let fin = Limb { part: 1u8, secs, out }
+    let tail = Limb { part: 2u8, secs, out }
+    let still = bloodshot.Transform3D { x: bloodshot.v3(1.0, 0.0, 0.0), y: bloodshot.v3(0.0, 1.0, 0.0), z: bloodshot.v3(0.0, 0.0, 1.0), origin: bloodshot.v3(0.0, 0.0, 0.0) }
+    let hide = matte(0.035, 0.22, 0.9, 0.3, 0.6)
+    let bright = matte(0.12, 0.5, 1.0, 0.3, 0.5)
+    let pale = matte(0.75, 0.8, 0.86, 0.2, 0.8)
+    let ink = matte(0.004, 0.006, 0.014, 0.12, 1.0)
+    s.dynamic_instance(p.eel.body, body, t, still, hide)
+    s.dynamic_instance(p.eel.fin, fin, t, still, bright)
+    s.dynamic_instance(p.eel.tail, tail, t, still, hide)
+
+    for i in 0..34u64 {
+        let k = i.to_f32()
+        let u = 0.3 + 0.64 * std.f32.fract(k * 0.618034)
+        let turn = 0.25 + 1.1 * std.f32.fract(k * 0.381966 + 0.2) * (if i % 2u64 == 0u64 { 1.0 } else { -1.0 })
+        let around = if i % 4u64 < 2u64 { turn } else { 3.14159 - turn }
+        if station(body, u) > 0.05 {
+            let at = skin(body, u, around)
+            let lift = at.sub(spine(body, station(body, u)).at).unit()
+            let r = 0.028 + 0.02 * std.f32.fract(k * 0.77)
+            blob(p, mut s, at.sub(lift.mul(r * 0.62)), r, r, r, bright)
+        }
+    }
+
+    let neck = spine(body, station(body, 1.0))
+    let gaze = std.f32.sin(secs * 1.1) * 0.22
+    let fwd = neck.along.add(bloodshot.v3(0.0, 0.14 + 0.08 * std.f32.sin(secs * 1.7), 0.38 + gaze)).unit()
+    let up = bloodshot.v3(0.0, 1.0, 0.0).sub(fwd.mul(fwd.y)).unit()
+    let right = fwd.cross(up).unit()
+    let face = Frame { at: neck.at, fwd, up, right }
+    s.instance(p.eel.head, placed(neck.at, fwd, up, right), hide)
+
+    let gape = 0.34 + 0.16 * std.f32.sin(secs * 3.0)
+    let cg = std.f32.cos(gape)
+    let sg = std.f32.sin(gape)
+    let jx = fwd.mul(cg).sub(up.mul(sg))
+    let jy = fwd.mul(sg).add(up.mul(cg))
+    let hinge = spot(face, 0.06, -0.14, 0.0)
+    s.instance(p.eel.jaw, placed(hinge, jx, jy, right), hide)
+
+    let blink = std.f32.fract(secs * 0.29 + 0.55)
+    let lid = if blink < 0.05 { 0.2 } else { 1.0 }
+    for i in 0..2u64 {
+        let w = if i == 0u64 { 1.0 } else { -1.0 }
+        blob(p, mut s, spot(face, 0.33, 0.24, w * 0.165), 0.1, 0.1 * lid, 0.1, pale)
+        blob(p, mut s, spot(face, 0.385, 0.245, w * 0.235), 0.048, 0.048 * lid, 0.048, ink)
+        blob(p, mut s, spot(face, 0.408, 0.265, w * 0.268), 0.014, 0.014 * lid, 0.014, pale)
+        blob(p, mut s, spot(face, 0.7, 0.15, w * 0.045), 0.026, 0.05, 0.026, bright)
+        for j in 0..3u64 {
+            let k = j.to_f32()
+            let x = 0.42 + k * 0.11
+            let z = w * (0.12 - k * 0.028)
+            s.instance(p.eel.tooth, placed(spot(face, x, -0.055 + k * 0.012, z), right.mul(0.022), up.mul(-0.085 + k * 0.012), fwd.mul(0.022)), pale)
+            let low = hinge.add(jx.mul(x - 0.1)).add(jy.mul(0.02)).add(right.mul(z * 0.9))
+            s.instance(p.eel.tooth, placed(low, right.mul(0.018), jy.mul(0.065), jx.mul(0.018)), pale)
+        }
+    }
+
+    let stone = matte(0.028, 0.04, 0.085, 0.75, 0.1)
+    let dim = matte(0.016, 0.024, 0.055, 0.8, 0.05)
+    s.instance(p.eel.rock, placed(bloodshot.v3(0.82, -1.42, 0.05), bloodshot.v3(0.82, 0.0, 0.0), bloodshot.v3(0.0, 0.62, 0.0), bloodshot.v3(0.0, 0.0, 0.66)), stone)
+    s.instance(p.eel.rock, placed(bloodshot.v3(-0.05, -1.72, 0.3), bloodshot.v3(0.0, 0.0, -0.46), bloodshot.v3(0.0, 0.36, 0.0), bloodshot.v3(0.52, 0.0, 0.0)), dim)
+    s.instance(p.eel.rock, placed(bloodshot.v3(1.65, -1.6, 0.1), bloodshot.v3(-0.55, 0.0, 0.0), bloodshot.v3(0.0, 0.5, 0.0), bloodshot.v3(0.0, 0.0, -0.5)), dim)
+    s.instance(p.eel.rock, placed(bloodshot.v3(0.3, -1.75, -0.55), bloodshot.v3(0.0, 0.0, 0.6), bloodshot.v3(0.0, 0.55, 0.0), bloodshot.v3(-0.7, 0.0, 0.0)), stone)
+
+    let water = matte(0.35, 0.6, 0.95, 0.08, 1.0)
+    for i in 0..7u64 {
+        let k = i.to_f32()
+        let age = std.f32.fract(secs * 0.22 + k * 0.618034)
+        let r = (0.022 + 0.03 * std.f32.fract(k * 0.43)) * ui.clamp01(age * 6.0) * ui.clamp01((1.0 - age) * 5.0) * out
+        if r > 0.003 {
+            blob(p, mut s, bloodshot.v3(-1.25 + 0.1 * std.f32.sin(age * 9.0 + k), 0.4 + age * 1.5, 0.55 - 0.2 * std.f32.fract(k * 0.31)), r, r, r, water)
+        }
+    }
+}

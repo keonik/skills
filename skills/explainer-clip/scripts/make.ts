@@ -32,7 +32,7 @@ if (!existsSync(OUT)) {
 const t0 = performance.now();
 
 const PUSH = 1.1, LIFT = 0.9, MORPH = 1.1, MAX_WORDS = 6, FOREVER = 1e6;
-const HEROES: Record<string, number> = { stack: 0, rings: 1, nodes: 2 };
+const HEROES: Record<string, number> = { stack: 0, rings: 1, nodes: 2, eel: 3 };
 
 const squash = (s: string) => s.replace(/\s+/g, " ");
 const committed = (file: string) => {
@@ -385,7 +385,7 @@ priv const ENVIRONMENT: bloodshot.V3 = bloodshot.V3 { x: ${f(env3[0])}, y: ${f(e
 ${colour("c_bg", C.bg)}${colour("c_surface", C.surface)}${colour("c_border", C.border)}${colour("c_text", C.text)}${colour("c_muted", C.muted)}${colour("c_accent", C.accent)}${colour("c_accent_text", C.accentText)}${colour("c_on_accent", C.onAccent)}${colour("c_other", C.other)}
 priv fn c_clear() -> ui.Color { ui.Color.clear() }
 
-${readFileSync(join(SKILL, "scripts/scenes.blood"), "utf8")}
+${["scenes", "eel"].map((x) => readFileSync(join(SKILL, `scripts/${x}.blood`), "utf8")).join("\n")}
 pub struct Clip { pub display: bloodshot.FaceTable, pub body: bloodshot.FaceTable, pub bold: bloodshot.FaceTable, pub mono: bloodshot.FaceTable, pub props: Props }
 
 impl bloodshot.Painter for Clip {
@@ -407,7 +407,7 @@ priv fn face(path: str, slot: u8) -> bloodshot.FaceTable needs { bloodshot.TextH
 
 pub fn ${slug}_scene() -> bloodshot.Scene<Clip> needs { bloodshot.TextHost } fails { bloodshot.Error } {
     let g = bloodshot.Geometry3D {}
-    let rig = Clip { ${fonts.map((x) => `${x.key}: face("${x.path}", ${x.slot}u8)?`).join(", ")}, props: props(mut g) }
+    let rig = Clip { ${fonts.map((x) => `${x.key}: face("${x.path}", ${x.slot}u8)?`).join(", ")}, props: props(mut g)? }
     let seq = bloodshot.Seq.new()
 ${beats.map((b) => `    seq.seek(${ns(b.at)})\n    let _ = seq.beat("${b.name}")\n`).join("")}    seq.seek(${ns(total)})
     bloodshot.Scene<Clip> {
