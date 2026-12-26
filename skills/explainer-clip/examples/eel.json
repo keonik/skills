@@ -1,0 +1,205 @@
+{
+ "id": "eel",
+ "name": "eel",
+ "theme": "night",
+ "target_seconds": 45,
+ "install": "npm i -g @keonik/eel",
+ "url": "github.com/keonik/eel",
+ "scenes": [
+  {
+   "type": "title",
+   "hero": "nodes",
+   "beats": [
+    {
+     "say": "Meet eel. Schema goes in, a diagram comes out.",
+     "words": "Schema in. Diagram out."
+    }
+   ]
+  },
+  {
+   "type": "diagram",
+   "image": "../../../documenso/packages/prisma/migrations",
+   "sources": [
+    {
+     "file": "../../bench/announce-v070.md",
+     "line": "| documenso (1af8027), 174 migrations | eel | 58 | 0.041 (0.039-0.044) | 6 |",
+     "values": [
+      "58",
+      "174"
+     ]
+    },
+    {
+     "file": "../../bench/announce-v070.md",
+     "line": "| documenso | 58 tables, 73 foreign keys | 58, 73 (and the same from its `pg_dump`) | 58, 73 |",
+     "values": [
+      "58",
+      "73"
+     ]
+    }
+   ],
+   "beats": [
+    {
+     "say": "From 174 migrations, it draws all 58 tables.",
+     "words": "174 migrations. 58 tables."
+    },
+    {
+     "say": "Zoom in, and every column is there.",
+     "words": "Every column.",
+     "focus": [
+      0.39,
+      0.32,
+      0.22,
+      0.14
+     ]
+    }
+   ]
+  },
+  {
+   "type": "snippet",
+   "label": "SQL",
+   "file": "eel-inputs/001_teams.sql",
+   "beats": [
+    {
+     "say": "Plain SQL works.",
+     "words": "Plain SQL."
+    }
+   ]
+  },
+  {
+   "type": "statement",
+   "chips": [
+    "Mermaid",
+    "DBML",
+    "GraphQL",
+    "DOT"
+   ],
+   "beats": [
+    {
+     "say": "So do Mermaid, DBML, GraphQL and dot.",
+     "words": "Four more inputs."
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "title": "Time · cal.com · median of 7 runs",
+   "rows": [
+    {
+     "label": "eel",
+     "value": 0.111,
+     "text": "0.11 s",
+     "highlight": true,
+     "source": {
+      "file": "../../bench/announce-v070.md",
+      "line": "| cal.com (ae027bb), 595 migrations | eel | 102 | 0.111 (0.107-0.116) | 7 |",
+      "values": [
+       "0.111"
+      ]
+     }
+    },
+    {
+     "label": "Mermaid CLI",
+     "value": 2.24,
+     "text": "2.24 s",
+     "highlight": false,
+     "source": {
+      "file": "../../bench/announce-v070.md",
+      "line": "| | generator, Mermaid CLI (default) | 100 | 2.24 (2.17-2.31) | 1,403 |",
+      "values": [
+       "2.24"
+      ]
+     }
+    }
+   ],
+   "sources": [
+    {
+     "file": "../../bench/announce-v070.md",
+     "line": "| cal.com (ae027bb), 595 migrations | eel | 102 | 0.111 (0.107-0.116) | 7 |",
+     "values": [
+      "595"
+     ]
+    },
+    {
+     "file": "../../bench/announce-v070.md",
+     "line": "Median of 7 runs, spread in brackets. New process each run, warm file cache, SVG output.",
+     "values": [
+      "7"
+     ]
+    }
+   ],
+   "beats": [
+    {
+     "say": "On cal dot com, eel takes 0.11 seconds.",
+     "words": "eel: 0.11 seconds",
+     "show": [
+      "eel"
+     ]
+    },
+    {
+     "say": "The usual Prisma path takes 2.24.",
+     "words": "The usual path: 2.24",
+     "show": [
+      "Mermaid CLI"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "title": "Memory · cal.com · median of 7 runs",
+   "rows": [
+    {
+     "label": "eel",
+     "value": 7,
+     "text": "7 MB",
+     "highlight": true,
+     "source": {
+      "file": "../../bench/announce-v070.md",
+      "line": "| cal.com (ae027bb), 595 migrations | eel | 102 | 0.111 (0.107-0.116) | 7 |",
+      "values": [
+       "7"
+      ]
+     }
+    },
+    {
+     "label": "Mermaid CLI",
+     "value": 1403,
+     "text": "1.4 GB",
+     "highlight": false,
+     "source": {
+      "file": "../../bench/announce-v070.md",
+      "line": "| | generator, Mermaid CLI (default) | 100 | 2.24 (2.17-2.31) | 1,403 |",
+      "values": [
+       "1,403"
+      ]
+     }
+    }
+   ],
+   "beats": [
+    {
+     "say": "And 7 megabytes of memory, not 1.4 gigabytes.",
+     "words": "7 MB, not 1.4 GB."
+    }
+   ],
+   "sources": [
+    {
+     "file": "../../bench/announce-v070.md",
+     "line": "Median of 7 runs, spread in brackets. New process each run, warm file cache, SVG output.",
+     "values": [
+      "7"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "hero": "nodes",
+   "beats": [
+    {
+     "say": "Try it on your own schema.",
+     "words": "Try your own schema."
+    }
+   ]
+  }
+ ]
+}

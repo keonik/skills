@@ -1,0 +1,22 @@
+{
+ "id": "paper",
+ "dark": false,
+ "radius": 10,
+ "fonts": {
+  "display": "inter/extras/ttf/Inter-Bold.ttf",
+  "body": "inter/extras/ttf/Inter-Regular.ttf",
+  "bold": "inter/extras/ttf/Inter-SemiBold.ttf",
+  "mono": "jb/fonts/ttf/JetBrainsMonoNL-Regular.ttf"
+ },
+ "colors": {
+  "bg": "#f6f8fc",
+  "surface": "#ffffff",
+  "border": "#d3dcec",
+  "text": "#0b1220",
+  "muted": "#4b5a75",
+  "accent": "#3b82f6",
+  "accentText": "#1e40af",
+  "onAccent": "#030712",
+  "other": "#aab7ce"
+ }
+}

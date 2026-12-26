@@ -1,0 +1,23 @@
+{
+ "id": "terminal",
+ "dark": true,
+ "radius": 0,
+ "grid": 0.22,
+ "fonts": {
+  "display": "geist/geist-font/GeistMono/ttf/GeistMono-Medium.ttf",
+  "body": "geist/geist-font/Geist/ttf/Geist-Regular.ttf",
+  "bold": "geist/geist-font/Geist/ttf/Geist-SemiBold.ttf",
+  "mono": "geist/geist-font/GeistMono/ttf/GeistMono-Regular.ttf"
+ },
+ "colors": {
+  "bg": "#030712",
+  "surface": "#050b18",
+  "border": "#27497f",
+  "text": "#dbe8ff",
+  "muted": "#8aa0c8",
+  "accent": "#3b82f6",
+  "accentText": "#7db2ff",
+  "onAccent": "#030712",
+  "other": "#334a74"
+ }
+}

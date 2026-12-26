@@ -1,0 +1,9 @@
+erDiagram
+  users ||--o{ posts : writes
+  posts ||--o{ comments : has
+  users {
+    int id PK
+    string email UK
+  }
+  posts { int author_id FK }
+  comments { int post_id FK }

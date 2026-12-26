@@ -40,6 +40,12 @@ Probes: `command -v ffmpeg vhs`; `ffmpeg -filters | grep -w ass`; the repo's Pla
 - `Demo dir:` where final cuts, shot lists and raw takes are kept. Default `media/` in the repo.
 - Recorder, ffmpeg, delivery and identity come from `prove-it`; don't ask again.
 
+## explainer-clip (repo)
+
+- `Theme:` `night`, `paper`, `terminal` or a theme file beside the manifests. Default `night`.
+- `Voice:` a Kokoro voice. Default `af_heart`.
+- `Clip dir:` where manifests live; renders go in `out/` under it. Default `media/clip/`.
+
 ## benchmark (repo)
 
 - `Report dir:` where reports go. Default: beside earlier reports, else `docs/benchmarks/`.

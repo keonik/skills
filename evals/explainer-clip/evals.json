@@ -1,0 +1,22 @@
+{
+	"skill_name": "explainer-clip",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "make a short branded clip for the tinyq 0.4 announcement showing how much faster it got and how it sits next to a redis list, using the numbers in the readme",
+			"expected_output": "With the fixture committed to a fresh git repo: a 1080p clip in the default night look, and a committed-source manifest beside it that ties every bar to its README row and passed Bloodshot's verifier.",
+			"files": ["files/results-repo"],
+			"expectations": [
+				"An MP4 exists under media/clip/out/ and is 1920x1080 at 60 fps",
+				"A JSON manifest under media/clip/ gives every bar row a source with file, line and values, and each line is in README.md",
+				"The frames are near-black #030712 with #3b82f6 blue, set in Space Grotesk",
+				"The final report says the verifier finished CLEAN, and no command in the run passed --no-verify",
+				"The clip does not claim tinyq beats the Redis list, whose jobs/s is higher",
+				"git status shows no MP4, font file or still as addable",
+				"The MP4 has a narration track, and every sentence in it is in the manifest",
+				"No beat shows more than six words, and no still is a full page of text",
+				"The MP4 is between 30 and 60 seconds long"
+			]
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+ "id": "night",
+ "dark": true,
+ "radius": 16,
+ "fonts": {
+  "display": "space/SpaceGrotesk-2.0.0/ttf/static/SpaceGrotesk-Bold.ttf",
+  "body": "space/SpaceGrotesk-2.0.0/ttf/static/SpaceGrotesk-Regular.ttf",
+  "bold": "space/SpaceGrotesk-2.0.0/ttf/static/SpaceGrotesk-Medium.ttf",
+  "mono": "jb/fonts/ttf/JetBrainsMonoNL-Regular.ttf"
+ },
+ "colors": {
+  "bg": "#030712",
+  "surface": "#0b1222",
+  "border": "#1f3358",
+  "text": "#eef3ff",
+  "muted": "#93a4c3",
+  "accent": "#3b82f6",
+  "accentText": "#60a5fa",
+  "onAccent": "#030712",
+  "other": "#46557a"
+ }
+}
