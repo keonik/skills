@@ -1,6 +1,6 @@
 ---
 name: prove-it
-description: Record a video proving a change works, driven the way a user would drive it, fixing the bugs the recording exposes, then attach it as evidence. Use when asked for a video of a change or proof for a PR/MR ("prove it works"), and after a large spec is built.
+description: Record a video proving a change works, driven the way a user would drive it, fixing the bugs the recording exposes, then attach it as evidence. Use when asked for a video of a change or proof for a PR/MR ("prove it works"), and after a large spec is built. For a customer's journey, use product-demo; for a motion-graphics explainer, explainer-clip.
 ---
 
 # Prove it

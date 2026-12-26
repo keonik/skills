@@ -1,0 +1,229 @@
+{
+ "id": "eel",
+ "name": "eel",
+ "tagline": "Your schema in. A diagram out.",
+ "theme": "night",
+ "install": "npm i -g @keonik/eel",
+ "url": "github.com/keonik/eel",
+ "backdrop": "../../../documenso/packages/prisma/migrations",
+ "scenes": [
+  {
+   "type": "title",
+   "seconds": 3.6,
+   "kicker": "One Rust binary · no browser · no database",
+   "chips": [
+    "Mermaid",
+    "SQL",
+    "DBML",
+    "GraphQL",
+    "DOT"
+   ]
+  },
+  {
+   "type": "diagram",
+   "seconds": 8.0,
+   "image": "../../../documenso/packages/prisma/migrations",
+   "kicker": "documenso · 174 migrations",
+   "command": "$ eel prisma/migrations -o erd.svg",
+   "stat": "58 tables · 73 foreign keys",
+   "focus": [
+    0.39,
+    0.32,
+    0.22,
+    0.14
+   ],
+   "sources": [
+    {
+     "file": "../../bench/announce-v070.md",
+     "line": "| documenso (1af8027), 174 migrations | eel | 58 | 0.041 (0.039-0.044) | 6 |",
+     "values": [
+      "58",
+      "174"
+     ]
+    },
+    {
+     "file": "../../bench/announce-v070.md",
+     "line": "| documenso | 58 tables, 73 foreign keys |",
+     "values": [
+      "58",
+      "73"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "snippet",
+   "seconds": 8.0,
+   "title": "Five kinds of input, one command",
+   "items": [
+    {
+     "label": "Mermaid",
+     "file": "eel-inputs/schema.mmd"
+    },
+    {
+     "label": "SQL",
+     "file": "eel-inputs/001_teams.sql"
+    },
+    {
+     "label": "DBML",
+     "file": "eel-inputs/shop.dbml"
+    },
+    {
+     "label": "GraphQL",
+     "file": "eel-inputs/library.graphql"
+    },
+    {
+     "label": "DOT",
+     "file": "eel-inputs/deploy.dot"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "seconds": 4.6,
+   "title": "Time to an SVG",
+   "subtitle": "vs prisma-erd-generator with Mermaid CLI, its default",
+   "groups": [
+    {
+     "label": "cal.com · 595 migrations",
+     "rows": [
+      {
+       "label": "eel",
+       "value": 0.111,
+       "text": "0.11 s",
+       "highlight": true,
+       "source": {
+        "file": "../../bench/announce-v070.md",
+        "line": "| cal.com (ae027bb), 595 migrations | eel | 102 | 0.111 (0.107-0.116) | 7 |",
+        "values": [
+         "0.111"
+        ]
+       }
+      },
+      {
+       "label": "Mermaid CLI",
+       "value": 2.24,
+       "text": "2.24 s",
+       "highlight": false,
+       "source": {
+        "file": "../../bench/announce-v070.md",
+        "line": "| | generator, Mermaid CLI (default) | 100 | 2.24 (2.17-2.31) | 1,403 |",
+        "values": [
+         "2.24"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "documenso · 174 migrations",
+     "rows": [
+      {
+       "label": "eel",
+       "value": 0.041,
+       "text": "0.041 s",
+       "highlight": true,
+       "source": {
+        "file": "../../bench/announce-v070.md",
+        "line": "| documenso (1af8027), 174 migrations | eel | 58 | 0.041 (0.039-0.044) | 6 |",
+        "values": [
+         "0.041"
+        ]
+       }
+      },
+      {
+       "label": "Mermaid CLI",
+       "value": 1.61,
+       "text": "1.61 s",
+       "highlight": false,
+       "source": {
+        "file": "../../bench/announce-v070.md",
+        "line": "| | generator, Mermaid CLI (default) | 58 | 1.61 (1.58-1.94) | 1,051 |",
+        "values": [
+         "1.61"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "footnote": "eel 0.7.0 · median of 7 runs · Apple M4 Max · bench/announce-v070.md"
+  },
+  {
+   "type": "bars",
+   "seconds": 4.6,
+   "title": "Peak memory",
+   "subtitle": "vs prisma-erd-generator with Mermaid CLI, its default",
+   "groups": [
+    {
+     "label": "cal.com · 595 migrations",
+     "rows": [
+      {
+       "label": "eel",
+       "value": 7,
+       "text": "7 MB",
+       "highlight": true,
+       "source": {
+        "file": "../../bench/announce-v070.md",
+        "line": "| cal.com (ae027bb), 595 migrations | eel | 102 | 0.111 (0.107-0.116) | 7 |",
+        "values": [
+         "7"
+        ]
+       }
+      },
+      {
+       "label": "Mermaid CLI",
+       "value": 1403,
+       "text": "1.4 GB",
+       "highlight": false,
+       "source": {
+        "file": "../../bench/announce-v070.md",
+        "line": "| | generator, Mermaid CLI (default) | 100 | 2.24 (2.17-2.31) | 1,403 |",
+        "values": [
+         "1,403"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "documenso · 174 migrations",
+     "rows": [
+      {
+       "label": "eel",
+       "value": 6,
+       "text": "6 MB",
+       "highlight": true,
+       "source": {
+        "file": "../../bench/announce-v070.md",
+        "line": "| documenso (1af8027), 174 migrations | eel | 58 | 0.041 (0.039-0.044) | 6 |",
+        "values": [
+         "6"
+        ]
+       }
+      },
+      {
+       "label": "Mermaid CLI",
+       "value": 1051,
+       "text": "1.05 GB",
+       "highlight": false,
+       "source": {
+        "file": "../../bench/announce-v070.md",
+        "line": "| | generator, Mermaid CLI (default) | 58 | 1.61 (1.58-1.94) | 1,051 |",
+        "values": [
+         "1,051"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "footnote": "eel 0.7.0 · median of 7 runs · Apple M4 Max · bench/announce-v070.md"
+  },
+  {
+   "type": "end",
+   "seconds": 3.4,
+   "also": "or: cargo install eel"
+  }
+ ]
+}

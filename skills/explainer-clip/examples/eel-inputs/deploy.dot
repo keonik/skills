@@ -1,0 +1,8 @@
+digraph deploy {
+  rankdir=LR
+  web -> api
+  api -> postgres
+  api -> redis
+  worker -> redis
+  worker -> postgres
+}

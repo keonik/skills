@@ -6,3 +6,4 @@ Decisions below the ADR bar for the scripts that ship inside the skills; the for
 ## Decisions
 
 - [decision-dependencies-script-quirks](decision-dependencies-script-quirks.md): Why `bun-pin.sh` and `validate.sh` handle a missing pin site, a `bun.exe` binary and a missing linter the way they do.
+- [decision-explainer-clip-constraints](decision-explainer-clip-constraints.md): Why the explainer-clip film is drawn the way it is, why Bloodshot is pinned, and what the number check covers.

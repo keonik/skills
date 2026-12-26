@@ -1,0 +1,184 @@
+priv const EDGE_IN: u64 = 450000000u64
+priv const EDGE_OUT: u64 = 280000000u64
+
+pub struct Faces { pub display: bloodshot.FaceTable, pub body: bloodshot.FaceTable, pub bold: bloodshot.FaceTable, pub mono: bloodshot.FaceTable }
+
+priv fn visible(t: u64, a: u64, b: u64) -> bool { t >= a && t < b }
+
+priv fn env(t: u64, a: u64, b: u64, delay_ms: u64) -> f32 {
+    let inn = bloodshot.ramp(t, a + bloodshot.ms(delay_ms), EDGE_IN)
+    let out = 1.0 - bloodshot.ramp(t, b - EDGE_OUT - bloodshot.ms(20), EDGE_OUT)
+    inn * out
+}
+
+priv fn rise(t: u64, a: u64, delay_ms: u64) -> f32 {
+    (1.0 - bloodshot.ease_quint_out(bloodshot.ramp(t, a + bloodshot.ms(delay_ms), bloodshot.ms(700)))) * 16.0
+}
+
+priv fn fit(f: bloodshot.FaceTable, s: str, size: f32, max_w: f32) -> f32 {
+    let w = f.advance(s, size)
+    if w > max_w { size * max_w / w } else { size }
+}
+
+priv fn put(f: bloodshot.FaceTable, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str,
+    text: str, x: f32, y: f32, size: f32, ink: ui.Color) {
+    if ink.a > 0.004 { f.draw_text(mut v, mut stage, key, text, x, y, size, ink, 1.0, 0u64) }
+}
+
+priv fn line(f: bloodshot.FaceTable, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str,
+    text: str, x: f32, y: f32, size: f32, max_w: f32, ink: ui.Color) {
+    put(f, mut v, mut stage, key, text, x, y, fit(f, text, size, max_w), ink)
+}
+
+priv fn center(f: bloodshot.FaceTable, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str,
+    text: str, cx: f32, y: f32, size: f32, max_w: f32, ink: ui.Color) {
+    let s = fit(f, text, size, max_w)
+    put(f, mut v, mut stage, key, text, cx - f.advance(text, s) * 0.5, y, s, ink)
+}
+
+priv fn panel(mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w: f32, h: f32, r: f32,
+    fill: ui.Color, border: ui.Color) {
+    if fill.a > 0.004 && w > 0.5 && h > 0.5 {
+        let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(x, y, w, h),
+            bloodshot.PanelSpec { radius: r, fill, border, border_w: if border.a > 0.004 { 1.0 } else { 0.0 } })
+    }
+}
+
+priv fn backdrop(t: u64, a: u64, b: u64, mut stage: bloodshot.Stage, slot: u32) {
+    stage.image(slot, ui.Rect.new(0.0, 0.0, 960.0, 540.0), env(t, a, b, 0u64) * BACKDROP)
+}
+
+priv fn background(mut v: ui.View<bloodshot.PreviewMsg>) {
+    if GRID > 0.0 {
+        for i in 1..24u64 {
+            panel(mut v, "gv$i", i.to_f32() * 40.0, 0.0, 1.0, 540.0, 0.0, c_border(GRID), c_clear())
+        }
+        for i in 1..14u64 {
+            panel(mut v, "gh$i", 0.0, i.to_f32() * 40.0, 960.0, 1.0, 0.0, c_border(GRID), c_clear())
+        }
+    }
+}
+
+priv fn chip(f: bloodshot.FaceTable, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str,
+    text: str, x: f32, y: f32, size: f32, active: f32, a: f32) -> f32 {
+    let w = f.advance(text, size) + 24.0
+    let h = size + 18.0
+    panel(mut v, "${key}p", x, y, w, h, RADIUS, c_surface(a), c_border(a))
+    if active > 0.0 {
+        panel(mut v, "${key}on", x, y, w, h, RADIUS, c_clear(), c_accent(a * active))
+        panel(mut v, "${key}u", x + 10.0, y + h - 4.0, w - 20.0, 4.0, 2.0, c_accent(a * active), c_clear())
+    }
+    let ink = if active > 0.5 { c_text(a) } else { c_muted(a) }
+    put(f, mut v, mut stage, "${key}t", text, x + 12.0, y + 7.0, size, ink)
+    w
+}
+
+priv fn chips_width(f: bloodshot.FaceTable, text: str, size: f32) -> f32 { f.advance(text, size) + 24.0 }
+
+@derive(Copy)
+priv struct Shot { cx: f32, cy: f32, s: f32 }
+
+priv fn camera(from: Shot, to: Shot, u: f32) -> Shot {
+    if u <= 0.0 { return from }
+    let s = from.s * std.f32.pow(to.s / from.s, u)
+    let span = 1.0 - from.s / to.s
+    let k = if span > 0.001 { (1.0 - from.s / s) / span } else { u }
+    Shot { cx: from.cx + (to.cx - from.cx) * k, cy: from.cy + (to.cy - from.cy) * k, s }
+}
+
+priv fn plate(mut stage: bloodshot.Stage, slot: u32, shot: Shot, iw: f32, ih: f32, view: ui.Rect, a: f32) {
+    let rect = ui.Rect.new(view.x + view.w * 0.5 - shot.cx * shot.s, view.y + view.h * 0.5 - shot.cy * shot.s,
+        iw * shot.s, ih * shot.s)
+    stage.image_clipped(slot, rect, view, a, false)
+}
+
+priv fn outline(mut stage: bloodshot.Stage, slot: u32, shot: Shot, view: ui.Rect, x: f32, y: f32, w: f32, h: f32, a: f32) {
+    let px = view.x + view.w * 0.5 + (x - shot.cx) * shot.s
+    let py = view.y + view.h * 0.5 + (y - shot.cy) * shot.s
+    let pw = w * shot.s
+    let ph = h * shot.s
+    if px < view.x || py < view.y || px + pw > view.x + view.w || py + ph > view.y + view.h { return }
+    stage.image(slot, ui.Rect.new(px, py, pw, 2.5), a)
+    stage.image(slot, ui.Rect.new(px, py + ph - 2.5, pw, 2.5), a)
+    stage.image(slot, ui.Rect.new(px, py, 2.5, ph), a)
+    stage.image(slot, ui.Rect.new(px + pw - 2.5, py, 2.5, ph), a)
+}
+
+priv fn title_scene(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, name: str, tagline: str, kicker: str) {
+    center(f.body, mut v, mut stage, "${key}k", kicker, 480.0, 100.0 + rise(t, a, 0u64), 24.0, 860.0, c_accent_text(env(t, a, b, 0u64)))
+    center(f.display, mut v, mut stage, "${key}n", name, 480.0, 140.0 + rise(t, a, 100u64), 112.0, 860.0, c_text(env(t, a, b, 100u64)))
+    let grow = bloodshot.ease_quint_out(bloodshot.ramp(t, a + bloodshot.ms(350), bloodshot.ms(700)))
+    panel(mut v, "${key}r", 480.0 - 70.0 * grow, 292.0, 140.0 * grow, 5.0, 2.0, c_accent(env(t, a, b, 300u64)), c_clear())
+    center(f.bold, mut v, mut stage, "${key}g", tagline, 480.0, 322.0 + rise(t, a, 450u64), 38.0, 860.0, c_text(env(t, a, b, 450u64)))
+}
+
+priv fn end_scene(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, name: str, install: str, url: str, also: str) {
+    center(f.display, mut v, mut stage, "${key}n", name, 480.0, 92.0 + rise(t, a, 0u64), 76.0, 860.0, c_text(env(t, a, b, 0u64)))
+    let size = fit(f.mono, install, 28.0, 780.0)
+    let w = f.mono.advance(install, size) + 72.0
+    let x = 480.0 - w * 0.5
+    panel(mut v, "${key}p", x, 232.0, w, 72.0, RADIUS, c_surface(env(t, a, b, 200u64)), c_accent(env(t, a, b, 200u64)))
+    put(f.mono, mut v, mut stage, "${key}i", install, x + 36.0, 268.0 - size * 0.62, size, c_text(env(t, a, b, 200u64)))
+    center(f.bold, mut v, mut stage, "${key}u", url, 480.0, 344.0 + rise(t, a, 350u64), 30.0, 860.0, c_accent_text(env(t, a, b, 350u64)))
+    center(f.body, mut v, mut stage, "${key}a", also, 480.0, 396.0, 24.0, 860.0, c_muted(env(t, a, b, 450u64)))
+}
+
+priv fn heading(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, title: str, subtitle: str) {
+    line(f.display, mut v, mut stage, "${key}h", title, 48.0, 34.0 + rise(t, a, 0u64), 42.0, 860.0, c_text(env(t, a, b, 0u64)))
+    line(f.body, mut v, mut stage, "${key}s", subtitle, 48.0, 96.0, 24.0, 860.0, c_muted(env(t, a, b, 120u64)))
+}
+
+priv fn footnote(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, text: str) {
+    line(f.body, mut v, mut stage, "${key}f", text, 48.0, 494.0, 24.0, 864.0, c_muted(env(t, a, b, 300u64)))
+}
+
+priv fn group_label(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, text: str, y: f32) {
+    line(f.bold, mut v, mut stage, key, text, 48.0, y, 24.0, 860.0, c_accent_text(env(t, a, b, 200u64)))
+}
+
+priv fn bar(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, label: str, value: str, y: f32, h: f32, label_w: f32, frac: f32, ink: u8) {
+    let al = env(t, a, b, 250u64)
+    let grow = bloodshot.ease_quint_out(bloodshot.ramp(t, a + bloodshot.ms(300), bloodshot.ms(900)))
+    let x0 = 60.0 + label_w
+    let track = 912.0 - x0 - 130.0
+    let w = std.f32.max(track * frac * grow, 4.0)
+    line(f.body, mut v, mut stage, "${key}l", label, 48.0, y + h * 0.5 - 14.0, 24.0, label_w, c_text(al))
+    panel(mut v, "${key}b", x0, y, w, h, RADIUS * 0.4, c_chart(ink, al), c_clear())
+    put(f.bold, mut v, mut stage, "${key}v", value, x0 + w + 12.0, y + h * 0.5 - 15.0, 24.0, c_text(al))
+}
+
+priv fn window(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, kicker: str, command: str, stat: str) {
+    let al = env(t, a, b, 0u64)
+    line(f.body, mut v, mut stage, "${key}k", kicker, 40.0, 22.0 + rise(t, a, 0u64), 24.0, 420.0, c_muted(al))
+    let w = f.display.advance(stat, fit(f.display, stat, 34.0, 440.0))
+    put(f.display, mut v, mut stage, "${key}s", stat, 920.0 - w, 26.0 + rise(t, a, 1200u64), fit(f.display, stat, 34.0, 440.0), c_accent_text(env(t, a, b, 1200u64)))
+    panel(mut v, "${key}w", 40.0, 80.0, 880.0, 440.0, RADIUS, c_surface(al), c_border(al))
+    panel(mut v, "${key}d", 40.0, 130.0, 880.0, 1.0, 0.0, c_border(al), c_clear())
+    let typed = bloodshot.typed_prefix(command, bloodshot.ramp(t, a + bloodshot.ms(250), bloodshot.ms(1100)))
+    let size = fit(f.mono, command, 22.0, 836.0)
+    put(f.mono, mut v, mut stage, "${key}c", typed, 62.0, 105.0 - size * 0.6, size, c_text(al))
+}
+
+priv fn code_panel(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, file: str) {
+    let al = env(t, a, b, 0u64)
+    panel(mut v, "${key}c", 40.0, 160.0, 440.0, 356.0, RADIUS, c_surface(al), c_border(al))
+    panel(mut v, "${key}p", 496.0, 160.0, 424.0, 356.0, RADIUS, c_surface(al), c_border(al))
+    line(f.bold, mut v, mut stage, "${key}f", file, 62.0 + rise(t, a, 0u64), 176.0, 24.0, 400.0, c_accent_text(al))
+}
+
+priv fn code_line(t: u64, a: u64, b: u64, f: Faces, mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, text: str, y: f32, size: f32) {
+    put(f.mono, mut v, mut stage, key, text, 62.0 + rise(t, a, 0u64), y, size, c_text(env(t, a, b, 40u64)))
+}
+
+priv fn result(t: u64, a: u64, b: u64, mut stage: bloodshot.Stage, slot: u32, w: f32, h: f32) {
+    stage.image(slot, ui.Rect.new(708.0 - w * 0.5, 338.0 - h * 0.5 + rise(t, a, 0u64), w, h), env(t, a, b, 80u64))
+}
