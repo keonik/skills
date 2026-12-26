@@ -1,17 +1,28 @@
 @derive(Copy)
 pub struct Moray {
-    pub body: bloodshot.DynamicMesh3D, pub fin: bloodshot.DynamicMesh3D, pub tail: bloodshot.DynamicMesh3D
-    pub head: bloodshot.MeshId, pub jaw: bloodshot.MeshId, pub tooth: bloodshot.MeshId, pub rock: bloodshot.MeshId
+    pub body: bloodshot.DynamicMesh3D, pub fin: bloodshot.DynamicMesh3D, pub jaw: bloodshot.DynamicMesh3D
+    pub tooth: bloodshot.MeshId, pub rock: bloodshot.MeshId
+    pub hide: bloodshot.Map3D, pub lip: bloodshot.Map3D
 }
 
-priv const RINGS: u64 = 96u64
-priv const SIDES: u64 = 24u64
+priv const RINGS: u64 = 300u64
+priv const SEAM: u64 = 49u64
+priv const HEAD: f32 = 0.75
+priv const END: f32 = 4.4
+priv const HINGE: f32 = 0.6
+priv const HIDE_LEN: f32 = 5.0
 
 @derive(Copy)
-priv struct Limb { part: u8, secs: f32, out: f32 }
+priv struct Limb { part: u8, secs: f32, slide: f32, gape: f32 }
 
 @derive(Copy)
-priv struct Spine { at: bloodshot.V3, along: bloodshot.V3, up: bloodshot.V3, side: bloodshot.V3 }
+priv struct Spine { at: bloodshot.V3, up: bloodshot.V3, side: bloodshot.V3 }
+
+@derive(Copy)
+priv struct Cut { top: f32, low: f32, wide: f32 }
+
+@derive(Copy)
+priv struct Head { snout: bloodshot.V3, fwd: bloodshot.V3, up: bloodshot.V3, right: bloodshot.V3 }
 
 priv fn swim(v: bloodshot.V3) -> bloodshot.V3 {
     let c = std.f32.cos(0.3)
@@ -24,121 +35,242 @@ priv fn bez(a: bloodshot.V3, b: bloodshot.V3, c: bloodshot.V3, d: bloodshot.V3, 
     a.mul(u * u * u).add(b.mul(3.0 * u * u * s)).add(c.mul(3.0 * u * s * s)).add(d.mul(s * s * s))
 }
 
-priv fn course(limb: Limb, s: f32) -> bloodshot.V3 {
-    let tail = limb.part == 2u8
-    let p0 = if tail { bloodshot.v3(1.05, -1.3, -0.45) } else { bloodshot.v3(0.75, -1.3, 0.0) }
-    let p1 = if tail { bloodshot.v3(1.7, -0.6, -0.55) } else { bloodshot.v3(1.15, 0.25, -0.2) }
-    let p2 = if tail { bloodshot.v3(2.0, -0.45, -0.5) } else { bloodshot.v3(0.45, 1.05, 0.05) }
-    let p3 = if tail { bloodshot.v3(1.7, 0.2, -0.4) } else { bloodshot.v3(-0.5, 0.55, 0.5) }
-    if s < 0.0 { return p0.add(p0.sub(p1).mul(std.f32.min(s * -1.0, 0.36))) }
-    let free = ui.clamp01(s)
-    let reach = std.f32.sin(free * 2.6)
-    let phase = limb.secs * 2.4 - free * 5.5
-    let at = bez(p0, p1, p2, p3, free)
-    if tail { return at.add(bloodshot.v3(std.f32.sin(phase) * 0.26 * free, 0.0, std.f32.cos(phase) * 0.1 * free)) }
-    at.add(bloodshot.v3(std.f32.sin(phase) * 0.09 * reach, std.f32.sin(limb.secs * 1.5) * 0.09 * free, std.f32.sin(phase + 1.2) * 0.17 * reach))
+priv fn rest(x: f32) -> bloodshot.V3 {
+    let p = bloodshot.v3(-0.3, 0.68, 0.35)
+    let c1 = bloodshot.v3(0.4, 0.92, 0.08)
+    let c2 = bloodshot.v3(1.8, 0.85, -0.3)
+    let m = bloodshot.v3(1.05, 0.0, -0.1)
+    let c3 = bloodshot.v3(0.3, -0.85, 0.1)
+    let c4 = bloodshot.v3(0.25, -1.1, 0.3)
+    let e = bloodshot.v3(1.15, -1.65, 0.1)
+    let q = (x - HEAD) / 1.8
+    if q < 0.0 { return p.add(p.sub(c1).unit().mul(HEAD - x)) }
+    if q < 1.0 { return bez(p, c1, c2, m, q) }
+    if q < 2.0 { return bez(m, c3, c4, e, q - 1.0) }
+    e.add(bloodshot.v3(0.0, -1.0, 0.0).mul(std.f32.min((q - 2.0) * 1.8, 0.45)))
 }
 
-priv fn spine(limb: Limb, s: f32) -> Spine {
-    let at = course(limb, s)
-    let along = course(limb, s + 0.01).sub(course(limb, s - 0.01)).unit()
+priv fn course(limb: Limb, x: f32) -> bloodshot.V3 {
+    let at = rest(x)
+    let grow = ui.clamp01((x - HEAD) / 0.9)
+    let hold = ui.clamp01((END - x) / 0.8)
+    let along = rest(x + 0.03).sub(rest(x - 0.03)).unit()
+    let across = bloodshot.v3(0.0 - along.y, along.x, 0.0)
+    let phase = x * 3.4 - limb.secs * 3.0
+    let near = 1.0 - ui.clamp01((x - HEAD) / 1.6)
+    let bob = bloodshot.v3(0.0, std.f32.sin(limb.secs * 1.5) * 0.06, std.f32.sin(limb.secs * 1.1) * 0.05).mul(near)
+    at.add(across.mul(std.f32.sin(phase) * 0.13 * grow * hold))
+        .add(bloodshot.v3(0.0, 0.0, std.f32.cos(phase) * 0.1 * grow * hold))
+        .add(bob)
+}
+
+priv fn spine(limb: Limb, d: f32) -> Spine {
+    let x = if d < HEAD { HEAD + limb.slide } else { d + limb.slide }
+    let back = course(limb, x + 0.02).sub(course(limb, x - 0.02)).unit()
+    let centre = course(limb, x)
+    let at = if d < HEAD { centre.add(back.mul(d - HEAD)) } else { centre }
     let z = bloodshot.v3(0.0, 0.0, 1.0)
-    let side = z.sub(along.mul(along.dot(z))).unit()
-    let up = along.cross(side).unit()
-    Spine { at, along, up, side }
+    let side = z.sub(back.mul(back.dot(z))).unit()
+    let up = side.cross(back).unit()
+    Spine { at, up, side }
 }
 
-priv fn station(limb: Limb, u: f32) -> f32 {
-    if limb.part == 2u8 { return u - (1.0 - limb.out) * 0.8 }
-    u * 1.25 - 0.25 - (1.0 - limb.out) * 1.15
+priv fn glide(d: f32, a: f32, b: f32, va: f32, vb: f32) -> f32 {
+    let u = ui.clamp01((d - a) / (b - a))
+    va + (vb - va) * u * u * (3.0 - 2.0 * u)
 }
 
-priv fn girth(limb: Limb, u: f32) -> f32 {
-    if limb.part == 2u8 { return std.f32.max(0.18 * (1.0 - u * u), 0.008) }
-    let s = ui.clamp01(station(limb, u))
-    let buried = ui.clamp01(1.0 + station(limb, u) * 3.0)
-    std.f32.max((0.23 + 0.05 * std.f32.sin(s * 3.14159) + 0.012 * s) * buried, 0.006)
+priv fn ramp5(d: f32, k1: f32, k2: f32, k3: f32, k4: f32, v0: f32, v1: f32, v2: f32, v3: f32, v4: f32) -> f32 {
+    if d < k1 { return v0 + (v1 - v0) * std.f32.sqrt(ui.clamp01(d / k1)) }
+    if d < k2 { return v1 + (v2 - v1) * (d - k1) / (k2 - k1) }
+    if d < k3 { return glide(d, k2, k3, v2, v3) }
+    glide(d, k3, k4, v3, v4)
 }
 
-priv fn skin(limb: Limb, u: f32, turn: f32) -> bloodshot.V3 {
-    let sp = spine(limb, station(limb, u))
-    let r = girth(limb, u)
+priv fn skull_cut(d: f32) -> Cut {
+    Cut {
+        top: ramp5(d, 0.08, 0.34, 0.68, 1.3, 0.022, 0.155, 0.3, 0.45, 0.275)
+        low: ramp5(d, 0.08, 0.5, 0.72, 1.3, 0.016, 0.055, 0.095, 0.3, 0.275)
+        wide: ramp5(d, 0.08, 0.34, 0.7, 1.3, 0.018, 0.115, 0.215, 0.275, 0.19)
+    }
+}
+
+priv fn jaw_cut(x: f32) -> Cut {
+    let tip = ui.clamp01((0.6 - x) * 8.0)
+    Cut {
+        top: 0.003 + 0.01 * tip
+        low: ramp5(x + 0.14, 0.12, 0.3, 0.55, 0.74, 0.045, 0.3, 0.255, 0.165, 0.014)
+        wide: ramp5(x + 0.14, 0.12, 0.3, 0.55, 0.74, 0.09, 0.26, 0.21, 0.135, 0.014)
+    }
+}
+
+priv fn along_ring(part: u8, u: f32) -> f32 {
+    if part == 3u8 { return 0.74 * u - 0.14 }
+    if part == 1u8 { return 0.72 + (END - 0.95) * u }
+    if u < 0.4 { return 1.3 * (u / 0.4) }
+    1.3 + (END - 0.7) * (u - 0.4) / 0.6
+}
+
+priv fn skin(limb: Limb, d: f32, turn: f32) -> bloodshot.V3 {
     let x = std.f32.cos(turn)
     let y = std.f32.sin(turn)
-    if limb.part == 1u8 {
-        let fade = ui.clamp01((station(limb, u) - 0.05) * 5.0) * ui.clamp01((1.0 - u) * 12.0)
-        let tall = 0.13 * fade * (1.0 + 0.16 * std.f32.sin(u * 34.0 - limb.secs * 6.0))
-        let base = sp.at.add(sp.up.mul(r * 1.16 + tall * 0.5))
-        return base.add(sp.side.mul(x * 0.022 * fade)).add(sp.up.mul(y * (tall + 0.004)))
+    if limb.part == 3u8 {
+        let h = spine(limb, HINGE)
+        let out = spine(limb, 0.0).at.sub(h.at).unit()
+        let cg = std.f32.cos(limb.gape)
+        let sg = std.f32.sin(limb.gape)
+        let jx = out.mul(cg).sub(h.up.mul(sg))
+        let jy = out.mul(sg).add(h.up.mul(cg))
+        let c = jaw_cut(d)
+        let lift = if y > 0.0 { y * c.top } else { y * c.low }
+        return h.at.sub(h.up.mul(0.012)).add(jx.mul(d)).add(jy.mul(lift)).add(h.side.mul(x * c.wide))
     }
-    sp.at.add(sp.side.mul(x * r * 0.9)).add(sp.up.mul(y * r * 1.16))
+    let sp = spine(limb, d)
+    let buried = ui.clamp01((END + 0.4 - d - limb.slide) * 2.5)
+    let c = skull_cut(d)
+    if limb.part == 1u8 {
+        let fade = ui.clamp01((d - 0.72) * 2.2) * ui.clamp01((END - 0.3 - d) * 2.0) * buried
+        let tall = (0.21 + 0.022 * std.f32.sin(d * 11.0 - limb.secs * 5.0)) * fade
+        let base = sp.at.add(sp.up.mul(c.top * 0.9 * buried + tall * 0.5))
+        let ray = std.f32.sin(d * 34.0) * 0.012 * ui.clamp01(y + 0.6)
+        return base.add(sp.side.mul((x * (0.004 + 0.022 * ui.clamp01(0.5 - y)) + ray) * fade)).add(sp.up.mul(y * (tall * 0.62 + 0.002)))
+    }
+    let fold = if d > 0.7 && d < 1.15 && y < 0.3 { 1.0 + 0.022 * std.f32.sin(d * 75.0) } else { 1.0 }
+    let size = buried * fold
+    let deep = if y > 0.0 { c.top } else { c.low }
+    sp.at.add(sp.side.mul(x * c.wide * size)).add(sp.up.mul(y * size * deep))
+}
+
+priv fn loom(limb: Limb, d: f32, v: bloodshot.V3) -> bloodshot.V3 {
+    let k = 1.0 + 0.26 * ui.clamp01((1.05 - d) / 0.45)
+    let neck = spine(limb, 0.85).at
+    neck.add(v.sub(neck).mul(k))
+}
+
+priv fn flesh(limb: Limb, d: f32, turn: f32) -> bloodshot.V3 {
+    let reach = if limb.part == 3u8 { 0.0 } else { d }
+    loom(limb, reach, skin(limb, d, turn))
 }
 
 impl bloodshot.PatchSource for Limb {
     fn sample_vertex(source: Limb, index: u64, t_ns: u64) -> bloodshot.PatchVertex {
-        let u = (index / SIDES).to_f32() / (RINGS - 1u64).to_f32()
-        let turn = 6.283185 * (index % SIDES).to_f32() / SIDES.to_f32()
-        let p = skin(source, u, turn)
-        let round = skin(source, u, turn + 0.05).sub(skin(source, u, turn - 0.05))
-        let ahead = skin(source, u + 0.006, turn).sub(skin(source, u - 0.006, turn))
+        let ring = (index / SEAM).to_f32() / (RINGS - 1u64).to_f32()
+        let turn = 6.283185 * (index % SEAM).to_f32() / (SEAM - 1u64).to_f32() - 1.570796
+        let d = along_ring(source.part, ring)
+        let p = flesh(source, d, turn)
+        let round = flesh(source, d, turn + 0.04).sub(flesh(source, d, turn - 0.04))
+        let ahead = flesh(source, d + 0.006, turn).sub(flesh(source, d - 0.006, turn))
         let n = round.cross(ahead)
-        let out = p.sub(spine(source, station(source, u)).at)
-        let normal = if n.length() < 0.0000001 { out } else if n.dot(out) < 0.0 { n.mul(-1.0) } else { n }
-        let safe = if normal.length() < 0.0001 { bloodshot.v3(0.0, 1.0, 0.0) } else { normal.unit() }
+        let middle = flesh(source, d, 0.0).add(flesh(source, d, 3.141593)).mul(0.5)
+        let out = p.sub(middle)
+        let normal = if n.length() < 0.00000001 { out } else if n.dot(out) < 0.0 { n.mul(-1.0) } else { n }
+        let safe = if normal.length() < 0.00001 { bloodshot.v3(0.0, 1.0, 0.0) } else { normal.unit() }
         bloodshot.PatchVertex { point: swim(p), normal: swim(safe) }
     }
 }
 
-priv fn hose() -> bloodshot.Mesh3D {
+priv fn sleeve(part: u8) -> bloodshot.Mesh3D {
     let m = bloodshot.Mesh3D {}
     for i in 0..RINGS {
-        for h in 0..SIDES {
-            let a = 6.283185 * h.to_f32() / SIDES.to_f32()
-            let c = std.f32.cos(a)
-            let s = std.f32.sin(a)
-            m.vertex(bloodshot.v3(c * 0.2, i.to_f32() * 0.03, s * 0.2), bloodshot.v3(c, 0.0, s), h.to_f32() / SIDES.to_f32(), i.to_f32() / RINGS.to_f32())
+        let d = along_ring(part, i.to_f32() / (RINGS - 1u64).to_f32())
+        let v = if part == 3u8 { (d + 0.14) / 0.74 } else { d / HIDE_LEN }
+        for h in 0..SEAM {
+            let around = h.to_f32() / (SEAM - 1u64).to_f32()
+            let c = std.f32.cos(6.283185 * around)
+            let s = std.f32.sin(6.283185 * around)
+            m.vertex(bloodshot.v3(c * 0.2, d, s * 0.2), bloodshot.v3(c, 0.0, s), around, v)
         }
     }
     for i in 0..RINGS - 1u64 {
-        for h in 0..SIDES {
-            let a = i * SIDES + h
-            let b = i * SIDES + (h + 1u64) % SIDES
-            m.triangle(a, b, b + SIDES)
-            m.triangle(a, b + SIDES, a + SIDES)
+        for h in 0..SEAM - 1u64 {
+            let a = i * SEAM + h
+            m.triangle(a, a + 1u64, a + 1u64 + SEAM)
+            m.triangle(a, a + 1u64 + SEAM, a + SEAM)
         }
     }
     m
 }
 
-priv fn skull() -> bloodshot.Mesh3D {
-    let m = bloodshot.Mesh3D {}
-    m.sweep([
-        bloodshot.section3d(bloodshot.v3(-0.14, 0.0, 0.0), 0.228, 0.288)
-        bloodshot.section3d(bloodshot.v3(0.14, 0.07, 0.0), 0.25, 0.28)
-        bloodshot.section3d(bloodshot.v3(0.42, 0.08, 0.0), 0.18, 0.17)
-        bloodshot.section3d(bloodshot.v3(0.66, 0.06, 0.0), 0.11, 0.09)
-        bloodshot.section3d(bloodshot.v3(0.77, 0.05, 0.0), 0.03, 0.03)
-    ], bloodshot.v3(0.0, 0.0, 1.0), 28, 12)
-    m
+priv fn hash(x: f32, y: f32, z: f32) -> f32 {
+    std.f32.fract(std.f32.sin(x * 127.1 + y * 311.7 + z * 74.7) * 4375.85)
 }
 
-priv fn chin() -> bloodshot.Mesh3D {
-    let m = bloodshot.Mesh3D {}
-    m.sweep([
-        bloodshot.section3d(bloodshot.v3(-0.2, 0.05, 0.0), 0.19, 0.16)
-        bloodshot.section3d(bloodshot.v3(0.12, -0.04, 0.0), 0.18, 0.1)
-        bloodshot.section3d(bloodshot.v3(0.42, -0.03, 0.0), 0.11, 0.065)
-        bloodshot.section3d(bloodshot.v3(0.6, 0.0, 0.0), 0.03, 0.03)
-    ], bloodshot.v3(0.0, 0.0, 1.0), 24, 12)
-    m
+priv fn cells(p: bloodshot.V3) -> (f32, f32) {
+    let bx = std.f32.floor(p.x)
+    let by = std.f32.floor(p.y)
+    let bz = std.f32.floor(p.z)
+    let near: f32 = 9.0
+    let next: f32 = 9.0
+    for i in 0..27u64 {
+        let x = bx + (i % 3u64).to_f32() - 1.0
+        let y = by + (i / 3u64 % 3u64).to_f32() - 1.0
+        let z = bz + (i / 9u64).to_f32() - 1.0
+        let at = bloodshot.v3(x + hash(x, y, z), y + hash(y, z, x), z + hash(z, x, y))
+        let r = at.sub(p).length()
+        if r < near {
+            next = near
+            near = r
+        } else if r < next {
+            next = r
+        }
+    }
+    (near, next)
+}
+
+priv fn mix3(a: bloodshot.V3, b: bloodshot.V3, u: f32) -> bloodshot.V3 {
+    a.add(b.sub(a).mul(ui.clamp01(u)))
+}
+
+priv fn pelt(around: f32, d: f32, jaw: bool) -> bloodshot.V3 {
+    let a = 6.283185 * around - 1.570796
+    let lift = std.f32.sin(a)
+    let p = bloodshot.v3(std.f32.cos(a) * 0.21, lift * 0.25, d)
+    let big = cells(p.mul(9.0))
+    let small = cells(p.mul(23.0).add(bloodshot.v3(7.0, 3.0, 1.0)))
+    let drift = std.f32.sin(p.x * 31.0 + p.z * 17.0) * std.f32.sin(p.y * 29.0 - p.z * 23.0)
+    let deep = bloodshot.v3(6.0, 18.0, 62.0)
+    let base = bloodshot.v3(32.0, 98.0, 220.0)
+    let pale = bloodshot.v3(160.0, 212.0, 255.0)
+    let net = ui.clamp01((0.3 - (big.1 - big.0)) * 6.0)
+    let blotch = ui.clamp01((0.55 - big.0) * 5.0)
+    let c = mix3(base, deep, blotch)
+    let fleck = ui.clamp01((0.38 - small.0) * 9.0)
+    c = mix3(c, pale, fleck * (0.35 + 0.65 * net))
+    c = mix3(c, bloodshot.v3(120.0, 170.0, 240.0), ui.clamp01((0.0 - lift - 0.55) * 2.5) * 0.45)
+    c = c.mul(1.0 + 0.12 * drift)
+    let mouth = bloodshot.v3(60.0, 10.0, 44.0)
+    if jaw { return mix3(c, mouth, (lift - 0.35) * 8.0) }
+    if d < 0.62 {
+        c = mix3(c, mouth, (0.0 - lift - 0.62) * 8.0)
+        c = mix3(c, deep, ui.clamp01(1.0 - std.f32.abs(lift + 0.5) * 9.0) * 0.8)
+    }
+    let gx = (d - 1.02) / 0.04
+    let gy = (lift + 0.06) / 0.2
+    mix3(bloodshot.v3(2.0, 4.0, 14.0), c, (std.f32.sqrt(gx * gx + gy * gy) - 0.7) * 2.5)
+}
+
+priv fn paint(mut g: bloodshot.Geometry3D, w: u32, h: u32, jaw: bool) -> bloodshot.Map3D fails { bloodshot.Error } {
+    let bytes: Vec<u8> = Vec.with_capacity<u8>(w.to_u64() * h.to_u64() * 4u64)
+    for y in 0..h {
+        let v = 1.0 - (y.to_f32() + 0.5) / h.to_f32()
+        let d = if jaw { v * 0.74 } else { v * HIDE_LEN }
+        for x in 0..w {
+            let c = pelt((x.to_f32() + 0.5) / w.to_f32(), d, jaw)
+            bytes.push(std.f32.min(c.x, 255.0).to_u8())
+            bytes.push(std.f32.min(c.y, 255.0).to_u8())
+            bytes.push(std.f32.min(c.z, 255.0).to_u8())
+            bytes.push(255u8)
+        }
+    }
+    g.image(w, h, bytes.view_of())?
 }
 
 priv fn boulder() -> bloodshot.Mesh3D {
-    let m = bloodshot.Mesh3D.sphere(1.0, 4)
+    let m = bloodshot.Mesh3D.sphere(1.0, 5)
     for i in 0..m.positions.len() {
         let p = m.positions[i]
-        let bump = 1.0 + 0.16 * std.f32.sin(p.x * 3.1 + 1.0) * std.f32.sin(p.y * 4.3) * std.f32.sin(p.z * 3.7 + 2.0)
-            + 0.07 * std.f32.sin(p.x * 7.0 + p.y * 5.0) * std.f32.sin(p.z * 8.0 - p.y * 3.0)
+        let bump = 1.0 + 0.2 * std.f32.sin(p.x * 3.1 + 1.0) * std.f32.sin(p.y * 4.3) * std.f32.sin(p.z * 3.7 + 2.0)
+            + 0.08 * std.f32.sin(p.x * 7.0 + p.y * 5.0) * std.f32.sin(p.z * 8.0 - p.y * 3.0)
         m.positions[i] = p.mul(bump)
     }
     bloodshot.mesh_recompute_normals(mut m)
@@ -146,20 +278,26 @@ priv fn boulder() -> bloodshot.Mesh3D {
 }
 
 priv fn moray(mut g: bloodshot.Geometry3D) -> Moray fails { bloodshot.Error } {
-    let tooth = bloodshot.Mesh3D.lathe([bloodshot.profile3d(0.0, 0.0), bloodshot.profile3d(1.0, 0.0), bloodshot.profile3d(0.0, 1.0)], 10)
+    let tooth = bloodshot.Mesh3D.lathe([bloodshot.profile3d(0.0, 0.0), bloodshot.profile3d(1.0, 0.0), bloodshot.profile3d(0.55, 0.45), bloodshot.profile3d(0.0, 1.0)], 10)
+    let hide = paint(mut g, 320u32, 1600u32, false)?
+    let lip = paint(mut g, 256u32, 256u32, true)?
     Moray {
-        body: g.add_dynamic_mesh(hose(), false)?
-        fin: g.add_dynamic_mesh(hose(), false)?
-        tail: g.add_dynamic_mesh(hose(), false)?
-        head: g.add(skull())
-        jaw: g.add(chin())
+        body: g.add_dynamic_mesh(sleeve(0u8), false)?
+        fin: g.add_dynamic_mesh(sleeve(1u8), false)?
+        jaw: g.add_dynamic_mesh(sleeve(3u8), false)?
         tooth: g.add(move tooth)
         rock: g.add(boulder())
+        hide
+        lip
     }
 }
 
 priv fn matte(r: f32, g: f32, b: f32, rough: f32, coat: f32) -> bloodshot.Material3D {
     bloodshot.Material3D { albedo: bloodshot.v3(r, g, b), roughness: rough, clearcoat: coat, coat_roughness: 0.1 }
+}
+
+priv fn wet(map: bloodshot.Map3D) -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo: bloodshot.v3(1.0, 1.0, 1.0), albedo_map: map, roughness: 0.42, clearcoat: 0.6, coat_roughness: 0.14 }
 }
 
 priv fn placed(origin: bloodshot.V3, x: bloodshot.V3, y: bloodshot.V3, z: bloodshot.V3) -> bloodshot.Transform3D {
@@ -170,88 +308,90 @@ priv fn blob(p: Props, mut s: bloodshot.Scene3D, at: bloodshot.V3, rx: f32, ry: 
     s.instance(p.ball, placed(at, bloodshot.v3(rx, 0.0, 0.0), bloodshot.v3(0.0, ry, 0.0), bloodshot.v3(0.0, 0.0, rz)), mat)
 }
 
-@derive(Copy)
-priv struct Frame { at: bloodshot.V3, fwd: bloodshot.V3, up: bloodshot.V3, right: bloodshot.V3 }
+priv fn fang(p: Props, mut s: bloodshot.Scene3D, root: bloodshot.V3, tip: bloodshot.V3, mat: bloodshot.Material3D) {
+    let y = tip.sub(root)
+    let x = y.cross(bloodshot.v3(0.0, 0.0, 1.0)).unit()
+    let z = x.cross(y).unit()
+    let r = y.length() * 0.16
+    s.instance(p.eel.tooth, placed(root, x.mul(r), y, z.mul(r)), mat)
+}
 
-priv fn spot(h: Frame, x: f32, y: f32, z: f32) -> bloodshot.V3 {
-    h.at.add(h.fwd.mul(x)).add(h.up.mul(y)).add(h.right.mul(z))
+priv fn point(h: Head, d: f32, y: f32, z: f32) -> bloodshot.V3 {
+    h.snout.sub(h.fwd.mul(d)).add(h.up.mul(y)).add(h.right.mul(z))
 }
 
 priv fn hero_eel(p: Props, mut s: bloodshot.Scene3D, t: u64, a: u64, secs: f32) {
-    let out = bloodshot.ease_at(bloodshot.Ease.Smoothstep, bloodshot.ramp(t, a + bloodshot.ms(150), bloodshot.ms(1900)))
-    let body = Limb { part: 0u8, secs, out }
-    let fin = Limb { part: 1u8, secs, out }
-    let tail = Limb { part: 2u8, secs, out }
+    let out = bloodshot.ease_at(bloodshot.Ease.Smoothstep, bloodshot.ramp(t, a + bloodshot.ms(100), bloodshot.ms(2100)))
+    let slide = (1.0 - out) * 3.7
+    let gape = 0.34 + 0.17 * std.f32.sin(secs * 2.4)
+    let body = Limb { part: 0u8, secs, slide, gape }
+    let fin = Limb { part: 1u8, secs, slide, gape }
+    let jaw = Limb { part: 3u8, secs, slide, gape }
     let still = bloodshot.Transform3D { x: bloodshot.v3(1.0, 0.0, 0.0), y: bloodshot.v3(0.0, 1.0, 0.0), z: bloodshot.v3(0.0, 0.0, 1.0), origin: bloodshot.v3(0.0, 0.0, 0.0) }
-    let hide = matte(0.035, 0.22, 0.9, 0.3, 0.6)
-    let bright = matte(0.12, 0.5, 1.0, 0.3, 0.5)
-    let pale = matte(0.75, 0.8, 0.86, 0.2, 0.8)
-    let ink = matte(0.004, 0.006, 0.014, 0.12, 1.0)
-    s.dynamic_instance(p.eel.body, body, t, still, hide)
-    s.dynamic_instance(p.eel.fin, fin, t, still, bright)
-    s.dynamic_instance(p.eel.tail, tail, t, still, hide)
+    s.dynamic_instance(p.eel.body, body, t, still, wet(p.eel.hide))
+    s.dynamic_instance(p.eel.fin, fin, t, still, matte(0.03, 0.17, 0.66, 0.36, 0.55))
+    s.dynamic_instance(p.eel.jaw, jaw, t, still, wet(p.eel.lip))
 
-    for i in 0..34u64 {
-        let k = i.to_f32()
-        let u = 0.3 + 0.64 * std.f32.fract(k * 0.618034)
-        let turn = 0.25 + 1.1 * std.f32.fract(k * 0.381966 + 0.2) * (if i % 2u64 == 0u64 { 1.0 } else { -1.0 })
-        let around = if i % 4u64 < 2u64 { turn } else { 3.14159 - turn }
-        if station(body, u) > 0.05 {
-            let at = skin(body, u, around)
-            let lift = at.sub(spine(body, station(body, u)).at).unit()
-            let r = 0.028 + 0.02 * std.f32.fract(k * 0.77)
-            blob(p, mut s, at.sub(lift.mul(r * 0.62)), r, r, r, bright)
-        }
-    }
+    let h = spine(body, HINGE)
+    let snout = spine(body, 0.0).at
+    let fwd = snout.sub(h.at).unit()
+    let up = h.up
+    let right = h.side
+    let face = Head { snout, fwd, up, right }
+    let iris = matte(0.85, 0.78, 0.3, 0.15, 1.0)
+    let ink = matte(0.002, 0.003, 0.008, 0.08, 1.0)
+    let dark = matte(0.008, 0.025, 0.11, 0.35, 0.6)
+    let glint = bloodshot.Material3D { albedo: bloodshot.v3(0.9, 0.95, 1.0), emission: bloodshot.v3(1.4, 1.5, 1.7) }
+    let ivory = matte(0.82, 0.82, 0.74, 0.22, 0.8)
 
-    let neck = spine(body, station(body, 1.0))
-    let gaze = std.f32.sin(secs * 1.1) * 0.22
-    let fwd = neck.along.add(bloodshot.v3(0.0, 0.14 + 0.08 * std.f32.sin(secs * 1.7), 0.38 + gaze)).unit()
-    let up = bloodshot.v3(0.0, 1.0, 0.0).sub(fwd.mul(fwd.y)).unit()
-    let right = fwd.cross(up).unit()
-    let face = Frame { at: neck.at, fwd, up, right }
-    s.instance(p.eel.head, placed(neck.at, fwd, up, right), hide)
-
-    let gape = 0.34 + 0.16 * std.f32.sin(secs * 3.0)
+    let blink = std.f32.fract(secs * 0.23 + 0.55)
+    let lid = if blink < 0.04 { 0.25 } else { 1.0 }
     let cg = std.f32.cos(gape)
     let sg = std.f32.sin(gape)
     let jx = fwd.mul(cg).sub(up.mul(sg))
     let jy = fwd.mul(sg).add(up.mul(cg))
-    let hinge = spot(face, 0.06, -0.14, 0.0)
-    s.instance(p.eel.jaw, placed(hinge, jx, jy, right), hide)
-
-    let blink = std.f32.fract(secs * 0.29 + 0.55)
-    let lid = if blink < 0.05 { 0.2 } else { 1.0 }
+    let hinge = h.at.sub(up.mul(0.012))
     for i in 0..2u64 {
         let w = if i == 0u64 { 1.0 } else { -1.0 }
-        blob(p, mut s, spot(face, 0.33, 0.24, w * 0.165), 0.1, 0.1 * lid, 0.1, pale)
-        blob(p, mut s, spot(face, 0.385, 0.245, w * 0.235), 0.048, 0.048 * lid, 0.048, ink)
-        blob(p, mut s, spot(face, 0.408, 0.265, w * 0.268), 0.014, 0.014 * lid, 0.014, pale)
-        blob(p, mut s, spot(face, 0.7, 0.15, w * 0.045), 0.026, 0.05, 0.026, bright)
-        for j in 0..3u64 {
+        blob(p, mut s, loom(body, 0.3, point(face, 0.3, 0.17, w * 0.134)), 0.086 * 1.26, 0.086 * 1.26, 0.062 * 1.26, dark)
+        blob(p, mut s, loom(body, 0.294, point(face, 0.294, 0.173, w * 0.164)), 0.06 * 1.26, 0.06 * 1.26 * lid, 0.048 * 1.26, iris)
+        blob(p, mut s, loom(body, 0.28, point(face, 0.28, 0.173, w * 0.203)), 0.027 * 1.26, 0.034 * 1.26 * lid, 0.017 * 1.26, ink)
+        blob(p, mut s, loom(body, 0.266, point(face, 0.266, 0.19, w * 0.219)), 0.01 * 1.26, 0.01 * 1.26 * lid, 0.007 * 1.26, glint)
+        fang(p, mut s, loom(body, 0.07, point(face, 0.07, 0.09, w * 0.055)), loom(body, 0.07, point(face, 0.045, 0.135, w * 0.07)), dark)
+
+        for j in 0..6u64 {
             let k = j.to_f32()
-            let x = 0.42 + k * 0.11
-            let z = w * (0.12 - k * 0.028)
-            s.instance(p.eel.tooth, placed(spot(face, x, -0.055 + k * 0.012, z), right.mul(0.022), up.mul(-0.085 + k * 0.012), fwd.mul(0.022)), pale)
-            let low = hinge.add(jx.mul(x - 0.1)).add(jy.mul(0.02)).add(right.mul(z * 0.9))
-            s.instance(p.eel.tooth, placed(low, right.mul(0.018), jy.mul(0.065), jx.mul(0.018)), pale)
+            let d = 0.06 + k * 0.072
+            let c = skull_cut(d)
+            let long = if j == 0u64 { 0.14 } else if j % 2u64 == 1u64 { 0.1 } else { 0.066 }
+            let root = point(face, d, 0.0 - c.low * 0.55, w * c.wide * 0.76)
+            fang(p, mut s, loom(body, d, root), loom(body, d, root.sub(up.mul(long)).sub(fwd.mul(long * 0.28))), ivory)
+        }
+        for j in 0..5u64 {
+            let k = j.to_f32()
+            let x = 0.56 - k * 0.078
+            let long = if j == 0u64 { 0.12 } else if j % 2u64 == 0u64 { 0.09 } else { 0.058 }
+            let root = hinge.add(jx.mul(x)).add(right.mul(w * jaw_cut(x).wide * 0.74))
+            fang(p, mut s, loom(body, 0.0, root), loom(body, 0.0, root.add(jy.mul(long)).sub(jx.mul(long * 0.3))), ivory)
         }
     }
 
-    let stone = matte(0.028, 0.04, 0.085, 0.75, 0.1)
-    let dim = matte(0.016, 0.024, 0.055, 0.8, 0.05)
-    s.instance(p.eel.rock, placed(bloodshot.v3(0.82, -1.42, 0.05), bloodshot.v3(0.82, 0.0, 0.0), bloodshot.v3(0.0, 0.62, 0.0), bloodshot.v3(0.0, 0.0, 0.66)), stone)
-    s.instance(p.eel.rock, placed(bloodshot.v3(-0.05, -1.72, 0.3), bloodshot.v3(0.0, 0.0, -0.46), bloodshot.v3(0.0, 0.36, 0.0), bloodshot.v3(0.52, 0.0, 0.0)), dim)
-    s.instance(p.eel.rock, placed(bloodshot.v3(1.65, -1.6, 0.1), bloodshot.v3(-0.55, 0.0, 0.0), bloodshot.v3(0.0, 0.5, 0.0), bloodshot.v3(0.0, 0.0, -0.5)), dim)
-    s.instance(p.eel.rock, placed(bloodshot.v3(0.3, -1.75, -0.55), bloodshot.v3(0.0, 0.0, 0.6), bloodshot.v3(0.0, 0.55, 0.0), bloodshot.v3(-0.7, 0.0, 0.0)), stone)
+    let stone = matte(0.022, 0.03, 0.062, 0.82, 0.04)
+    let dim = matte(0.01, 0.015, 0.036, 0.85, 0.02)
+    s.instance(p.eel.rock, placed(bloodshot.v3(1.0, -1.72, 0.08), bloodshot.v3(0.82, 0.0, 0.0), bloodshot.v3(0.0, 0.54, 0.0), bloodshot.v3(0.0, 0.0, 0.66)), stone)
+    s.instance(p.eel.rock, placed(bloodshot.v3(0.05, -1.95, 0.3), bloodshot.v3(0.0, 0.0, -0.45), bloodshot.v3(0.0, 0.36, 0.0), bloodshot.v3(0.55, 0.0, 0.0)), dim)
+    s.instance(p.eel.rock, placed(bloodshot.v3(1.85, -1.8, 0.05), bloodshot.v3(-0.55, 0.0, 0.0), bloodshot.v3(0.0, 0.5, 0.0), bloodshot.v3(0.0, 0.0, -0.5)), dim)
 
     let water = matte(0.35, 0.6, 0.95, 0.08, 1.0)
-    for i in 0..7u64 {
+    for i in 0..6u64 {
         let k = i.to_f32()
-        let age = std.f32.fract(secs * 0.22 + k * 0.618034)
-        let r = (0.022 + 0.03 * std.f32.fract(k * 0.43)) * ui.clamp01(age * 6.0) * ui.clamp01((1.0 - age) * 5.0) * out
+        let age = std.f32.fract(secs * 0.2 + k * 0.618034)
+        let r = (0.014 + 0.022 * std.f32.fract(k * 0.43)) * ui.clamp01(age * 6.0) * ui.clamp01((1.0 - age) * 5.0) * out
         if r > 0.003 {
-            blob(p, mut s, bloodshot.v3(-1.25 + 0.1 * std.f32.sin(age * 9.0 + k), 0.4 + age * 1.5, 0.55 - 0.2 * std.f32.fract(k * 0.31)), r, r, r, water)
+            blob(p, mut s, bloodshot.v3(-1.22 + 0.08 * std.f32.sin(age * 9.0 + k), 0.55 + age * 1.3, 0.5), r, r, r, water)
         }
     }
+    s.area_light(p.card, bloodshot.v3(0.5, 3.0, -3.2), bloodshot.v3(0.2, 0.0, 0.0), bloodshot.v3(0.0, 1.0, 0.0), 2.4, 0.8, bloodshot.v3(90.0, 150.0, 260.0))
+    s.area_light(p.card, bloodshot.v3(-1.6, 1.8, 3.4), bloodshot.v3(0.3, 0.2, 0.0), bloodshot.v3(0.0, 1.0, 0.0), 1.2, 1.2, bloodshot.v3(60.0, 70.0, 90.0))
+    s.area_light(p.card, bloodshot.v3(-3.0, -0.6, 2.2), bloodshot.v3(0.0, 0.0, 0.0), bloodshot.v3(0.0, 1.0, 0.0), 1.6, 1.6, bloodshot.v3(12.0, 20.0, 45.0))
 }
