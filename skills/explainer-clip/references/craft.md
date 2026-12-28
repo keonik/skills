@@ -1,0 +1,57 @@
+# Craft
+
+Bloodshot's own skill covers Blood, cameras, spacing, sound mastering and QA. This is what it leaves to the film.
+
+## Picture
+
+- **One object, camera transitions.** The object stays in the world and the camera travels to the next part of the story.
+  No frame is empty on the way.
+- **Weight.** Things fall, land, push and settle. A landing has a pose before it, the contact and the result.
+- **Reading time.** After the last word of a line settles, hold at least `max(0.6, words / 3.5)` seconds, longer when two
+  things are being compared. The hold keeps a slow camera drift or some other life.
+- **Comparisons to scale.** Where height, width or volume carries a number, measure it in the stills: perspective and top
+  faces inflate a bar.
+- **Losing numbers** get the same size, colour weight and hold as winning ones.
+- **Phone.** Judge every still at about 400 px wide.
+- **Each aspect has its own layout.** 4:5 moves and resizes things; it is never a crop of 9:16.
+
+## Numbers in the film
+
+Keep the values the film draws in one block of constants, written from `<name>.claims.json` or checked against it, so a
+new measurement is one edit and bar sizes cannot drift from their labels.
+
+## Flashes
+
+At most 2 in any sliding second. Draw frames at full size and shrink them for the scan; a frame drawn small has
+different edges and hides flicker. `check.ts film` does this on the decoded MP4. The usual causes are bright text rushing
+past the camera, a hard cut between dark and light, and fine bright detail moving fast. Slow it, dim it, or move the
+words out of the way before the camera dives.
+
+## Sound
+
+Synthesise it from a script committed with the film, with cue times taken from the film's own constants. A low bed that
+ducks before each key hit; an effect only where the picture has a moment that matters. Keep it nearly mono and give low
+hits some overtones, so a phone speaker plays them. Master once to -14 LUFS with true peak under -1 dBTP.
+
+## Loop
+
+Drive the return from the film's clock so the camera, objects, drift and sound each arrive with the speed they leave
+with. Sound built from whole cycles over the film's length meets itself; let a tail that runs past the end wrap onto the
+start.
+
+To check it, play the file twice (`ffplay -loop 2 film.mp4`) and look at the frames either side of the join.
+`check.ts film` on a 9:16 film compares the last-to-first step with the steps around it, scans for flashes across the
+join and compares the sound at both ends. It cannot hear a click or see that a slow move changes direction.
+
+## Render and deliver
+
+- Render stills and short ranges until they are right. A long 3D render goes in pieces (`--from f0 --to f600`) that are
+  kept and joined without re-encoding, with the sound added once at the end.
+- Scan the file you deliver, after encoding.
+- Phone copy, when the film is 10 MB or more:
+
+  ```sh
+  ffmpeg -i film.mp4 -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart film.phone.mp4
+  ```
+
+  Raise `-crf` until it fits.

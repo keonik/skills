@@ -1,6 +1,6 @@
 ---
 name: product-demo
-description: Build or revise a customer-facing demo video or live walkthrough that follows one user through a complete journey. Use for a product demo, a customer or stakeholder walkthrough, or a revision of one. For evidence that a PR works, use prove-it.
+description: Build or revise a customer-facing demo video or live walkthrough that follows one user through a complete journey. Use for a product demo, a customer or stakeholder walkthrough, or a revision of one. For evidence that a PR works, use prove-it; for a short motion-graphics film announcing a product, explainer-clip.
 ---
 
 # Product demo
