@@ -25,7 +25,7 @@ one the user records: [references/voice.md](references/voice.md).
 - Early on, name what it replaces, and show how it performs against it with checked numbers, including where it is worse.
   A well-known competitor stays in the comparison.
 - Show a real use case where the product applies, and say which job it is for rather than every job.
-- End on how to install, or "Learn more on GitHub" with the repo link.
+- End on how to install, or "Learn more on GitHub" with the repo link. The ending sends people to the repo, never to an article or write-up.
 
 **Screen.** Viewers scan.
 - One idea and one focus per scene, in few words. One thing moves at a time.
