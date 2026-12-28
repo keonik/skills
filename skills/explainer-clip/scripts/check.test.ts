@@ -57,15 +57,32 @@ describe.skipIf(!hasBloodshot || !Bun.which("ffmpeg"))("film", () => {
     sh("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", picture,
       ...(sound ? ["-f", "lavfi", "-i", sound] : []),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "35", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", name]);
-  const moving = "testsrc2=s=1080x1920:r=60:d=4";
-  const bed = "sine=f=220:r=48000:d=4,volume=5dB,afade=t=in:d=0.05,afade=t=out:st=3.9:d=0.1";
+  const bed = "sine=f=220:r=48000:d=4,volume=5dB";
+  const faded = `${bed},afade=t=in:d=0.3,afade=t=out:st=3.7:d=0.3`;
+  const orbit = (period: number) => "color=0x202830:s=1080x1920:r=60:d=4[bg];color=white:s=400x400:r=60:d=4[box];"
+    + `[bg][box]overlay=x='340+300*sin(2*PI*n/${period})':y='760+300*cos(2*PI*n/${period})'`;
 
-  test("passes a moving vertical 60 fps film at -14 LUFS and saves its first frame", () => {
-    encode("good.mp4", moving, bed);
+  test("passes a looping vertical 60 fps film at -14 LUFS and saves its first frame", () => {
+    encode("good.mp4", orbit(240), bed);
     const r = check("film", "good.mp4");
     expect(r.out).not.toContain("FAIL");
     expect(r.code).toBe(0);
     expect(existsSync(join(dir, "good.first.png"))).toBe(true);
+  });
+
+  test("fails a short that jumps back to its start and fades its sound out", () => {
+    encode("jump.mp4", orbit(480), faded);
+    const r = check("film", "jump.mp4");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("(it jumps)");
+    expect(r.out).toContain("FAIL loop sound");
+  });
+
+  test("fails a short that repeats its first frame at the end", () => {
+    encode("stall.mp4", orbit(239), bed);
+    const r = check("film", "stall.mp4");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("(it stalls)");
   });
 
   test("fails a flashing, landscape, silent film", () => {

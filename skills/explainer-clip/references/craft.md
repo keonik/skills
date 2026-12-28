@@ -33,6 +33,16 @@ Synthesise it from a script committed with the film, with cue times taken from t
 ducks before each key hit; an effect only where the picture has a moment that matters. Keep it nearly mono and give low
 hits some overtones, so a phone speaker plays them. Master once to -14 LUFS with true peak under -1 dBTP.
 
+## Loop
+
+Drive the return from the film's clock so the camera, objects, drift and sound each arrive with the speed they leave
+with. Sound built from whole cycles over the film's length meets itself; let a tail that runs past the end wrap onto the
+start.
+
+To check it, play the file twice (`ffplay -loop 2 film.mp4`) and look at the frames either side of the join.
+`check.ts film` on a 9:16 film compares the last-to-first step with the steps around it, scans for flashes across the
+join and compares the sound at both ends. It cannot hear a click or see that a slow move changes direction.
+
 ## Render and deliver
 
 - Render stills and short ranges until they are right. A long 3D render goes in pieces (`--from f0 --to f600`) that are

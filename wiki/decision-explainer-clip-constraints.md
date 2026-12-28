@@ -14,6 +14,8 @@ Claims are as of 2026-12-28, against Bloodshot `ff7732d` (v0.1.1) and Blood 0.0.
 - **No synthetic voice.** A film ships without a voice and reads with the sound off; only the person posting records one.
 - **The check script wraps `bloodshot qa`.** It decodes the delivered MP4, shrinks the full-size frames and leaves
   flashes, frozen spans and loudness to Bloodshot. It adds the size, frame rate, first frame and phone copy.
+- **A 9:16 film must loop.** `check.ts film` compares the last-to-first step with the ten steps either side of the
+  join, counting pixels that change by more than 16 levels so encoding noise is not motion. 4:5 films are not held to it.
 - **Small-patch flashes fail.** The limit is 2 in any second, so `--max-flashes 2 --strict-small-patch`.
 - **A still picture fails past 3 s.** Bloodshot records any frozen half second, which a reading hold can be.
 - **The number check reads digits.** It matches each shown number to one on a committed line, allowing rounding and

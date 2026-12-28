@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -68,6 +68,25 @@ function bloodshot() {
   return process.env.BLOODSHOT || (existsSync(fetched) ? fetched : "bloodshot");
 }
 
+const frameName = (i: number) => `${String(i).padStart(6, "0")}.png`;
+
+function joinSteps(work: string, count: number) {
+  const around = 10;
+  const dir = join(work, "join");
+  mkdirSync(dir);
+  for (let i = 0; i < 2 * (around + 1); i++) {
+    const from = (count - around - 1 + i) % count;
+    copyFileSync(join(work, frameName(from)), join(dir, frameName(i)));
+  }
+  const changed = must("ffmpeg", ["-v", "error", "-start_number", "0", "-i", join(dir, "%06d.png"), "-vf",
+    "format=gray,tblend=all_mode=difference,lutyuv=y='if(gt(val,16),255,0)',signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-",
+    "-f", "null", "-"]);
+  const steps = [...changed.matchAll(/YAVG=([\d.]+)/g)].map((m) => Number(m[1]) / 255);
+  const [seam] = steps.splice(around, 1);
+  const sorted = steps.toSorted((a, b) => a - b);
+  return { seam, median: sorted[Math.floor(sorted.length / 2)], largest: sorted.at(-1)! };
+}
+
 function film(path: string, sizes: string[], maxStill: number) {
   if (!existsSync(path)) stop(`no such file: ${path}`);
   let passed = true;
@@ -91,14 +110,25 @@ function film(path: string, sizes: string[], maxStill: number) {
   const first = path.replace(/\.[^.]+$/, "") + ".first.png";
   must("ffmpeg", ["-v", "error", "-y", "-i", path, "-frames:v", "1", "-update", "1", first]);
 
+  const loops = video.width * 16 === video.height * 9;
   const work = mkdtempSync(join(tmpdir(), "film-check-"));
   try {
     must("ffmpeg", ["-v", "error", "-threads", "2", "-i", path, "-map", "0:v:0", "-vf", "scale=iw/2:-2:flags=area",
       "-fps_mode", "passthrough", "-start_number", "0", join(work, "%06d.png")]);
+    if (loops) {
+      const count = readdirSync(work).length;
+      const { seam, median, largest } = joinSteps(work, count);
+      const share = (v: number) => `${(100 * v).toFixed(2)}%`;
+      const jumps = seam > 1.5 * largest + 0.001;
+      const stalls = median > 0.001 && seam < 0.2 * median;
+      report(!jumps && !stalls, `loop picture: ${share(seam)} of pixels change across the join, ${share(median)} in a usual step beside it`
+        + (jumps ? " (it jumps)" : stalls ? " (it stalls)" : ""));
+      for (let i = 0; i < Math.min(60, count); i++) copyFileSync(join(work, frameName(i)), join(work, frameName(count + i)));
+    }
     const args = ["qa", "--frames", work, "--fps", String(fps), "--max-flashes", "2", "--strict-small-patch", "--json"];
     if (hasAudio) {
       must("ffmpeg", ["-v", "error", "-i", path, "-map", "0:a:0", "-c:a", "pcm_s16le", join(work, "mix.wav")]);
-      args.push("--audio", join(work, "mix.wav"));
+      args.push("--audio", join(work, "mix.wav"), ...(loops ? ["--loop"] : []));
     }
     const qa = run(bloodshot(), args);
     const json = qa.stdout.split("\n").find((l) => l.startsWith("{"));
@@ -120,7 +150,12 @@ function film(path: string, sizes: string[], maxStill: number) {
     else {
       report(Math.abs(audio.integrated_lufs + 14) <= 0.5, `loudness ${audio.integrated_lufs} LUFS (want -14)`);
       report(audio.true_peak_dbtp <= -1, `true peak ${audio.true_peak_dbtp} dBTP (want -1 or lower)`);
-      const flagged = Object.keys(audio.checks).filter((k) => k !== "lufs" && !audio.checks[k]);
+      if (loops) {
+        const ends = [audio.sof.rms_dbfs, audio.eof.rms_dbfs];
+        const meets = audio.checks.seam && Math.min(...ends) > audio.rms_dbfs - 20 && Math.abs(ends[0] - ends[1]) <= 6;
+        report(meets, `loop sound: ${ends[0]} dBFS at the start, ${ends[1]} dBFS at the end${audio.checks.seam ? "" : ", and a step at the join"}`);
+      }
+      const flagged = Object.keys(audio.checks).filter((k) => !["lufs", "seam"].includes(k) && !audio.checks[k]);
       if (flagged.length) console.log(`WARN bloodshot audio checks to listen for: ${flagged.join(", ")}`);
     }
   } finally {

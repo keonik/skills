@@ -33,6 +33,14 @@ one the user records: [references/voice.md](references/voice.md).
 - Calm pace: every scene moves on once read, and something is always alive. Transitions are short, and a list keeps its order.
 - Bright text is flat and a little softer than white, with no strong glow.
 
+**Loop.** A short (9:16) ends where it began, so it replays without a seam.
+- Once the end card has had its full reading time, what is not on the first frame fades out, what is on it fades in, and
+  the camera and objects travel back to their first positions.
+- The motion matches too: the step from the last frame to the first is the size of any other step. The first frame is
+  shown once, so the last frame is the one just before it.
+- The first frame is still the hook and the cover. Plan the opening and the ending together, before building.
+- The sound loops: the same level and phase at both ends, with no fade to silence and no hit or tail cut at the join.
+
 **Claims.**
 - Every number on screen has a committed source. A ratio you worked out is committed before it is shown.
 - A difference of about 4% or less is "about the same".
@@ -58,7 +66,7 @@ one the user records: [references/voice.md](references/voice.md).
    covers the comparison, losses included.
 
 3. **Write the story**: the object, then one line per scene saying what it does and the few words on screen. For a short,
-   20 to 45 seconds. Done when the rules above hold on paper.
+   20 to 45 seconds, with the last scene leading back into the first. Done when the rules above hold on paper.
 
 4. **Build it**, reading [references/craft.md](references/craft.md) first. Go in this order, and fix before going on:
    one visible change drawn as before, contact and result; stills of every scene; a short range watched at full speed;
@@ -66,7 +74,7 @@ one the user records: [references/voice.md](references/voice.md).
    for its own frame, at 60 fps and -14 LUFS, plus a copy under 10 MB named `<film>.phone.mp4`.
 
 5. **Check the encoded file**: `bun <skill>/scripts/check.ts film <film.mp4>`, on each size. Fix every `FAIL`, open the
-   first frame it saves, then look at the stills at phone size and watch and listen in real time. Done when it passes and
+   first frame it saves, then look at the stills at phone size and watch and listen in real time, a short twice in a row. Done when it passes and
    you have looked; say plainly what you did not watch or hear.
 
 6. **Hand over** the films, the source, the check output, the claims that show the product losing, and what is still weak.
