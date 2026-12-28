@@ -44,7 +44,7 @@ one the user records: [references/voice.md](references/voice.md).
 **Claims.**
 - Every number on screen has a committed source. A ratio you worked out is committed before it is shown.
 - A difference of about 4% or less is "about the same".
-- A speed names the machine it was measured on.
+- A speed names the machine it was measured on, beside the speed: in the same frame, in every scene that shows one.
 - CPU and memory results stay CPU and memory results; energy is claimed only when energy was measured.
 
 **The maker decides** layout and style alone and shows a finished film. Nothing is posted or uploaded without the user's yes.
@@ -74,10 +74,11 @@ one the user records: [references/voice.md](references/voice.md).
    for its own frame, at 60 fps and -14 LUFS, plus a copy under 10 MB named `<film>.phone.mp4`.
 
 5. **Check the encoded file**: `bun <skill>/scripts/check.ts film <film.mp4>`, on each size. Fix every `FAIL`, open the
-   first frame it saves, then look at the stills at phone size and watch and listen in real time, a short twice in a row. Done when it passes and
+   first frame it saves, then look at the stills at phone size and watch and listen in real time, a short twice in a row. Compare consecutive frames
+   in each slow hold for shivering text ([references/craft.md](references/craft.md), Jitter). Done when it passes and
    you have looked; say plainly what you did not watch or hear.
 
-6. **Hand over** the films, the source, the check output, the claims that show the product losing, and what is still weak.
+6. **Hand over** the films, the source, the `check.ts film` output pasted as it printed, the claims that show the product losing, and what is still weak.
 
 **The verifier stays on.** `bloodshot verify` reaches `CLEAN` and `--no-verify` is never passed: fix the film.
 
