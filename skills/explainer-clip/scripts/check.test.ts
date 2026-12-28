@@ -1,0 +1,87 @@
+import { beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const script = join(import.meta.dir, "check.ts");
+const dir = mkdtempSync(join(tmpdir(), "check-test-"));
+const sh = (cmd: string, args: string[]) => {
+  const r = spawnSync(cmd, args, { cwd: dir, encoding: "utf8" });
+  return { code: r.status, out: (r.stdout ?? "") + (r.stderr ?? "") };
+};
+const check = (...args: string[]) => sh("bun", [script, ...args]);
+setDefaultTimeout(180_000);
+
+describe("sources", () => {
+  const line = "| tinyq 0.4 | 18,240 | 3.1 ms |";
+  const claims = (list: object[]) => writeFileSync(join(dir, "claims.json"), JSON.stringify(list));
+
+  beforeAll(() => {
+    writeFileSync(join(dir, "results.md"), `# Results\n\n${line}\n`);
+    sh("git", ["init", "-q"]);
+    sh("git", ["add", "results.md"]);
+    sh("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "results"]);
+  });
+
+  test("passes numbers that are, or round to, numbers on a committed line", () => {
+    claims([{ shown: "18k jobs/s, 3 ms", file: "results.md", line }]);
+    expect(check("sources", "claims.json")).toMatchObject({ code: 0 });
+  });
+
+  test("fails a number the line does not hold", () => {
+    claims([{ shown: "24,900 jobs/s", file: "results.md", line }]);
+    const r = check("sources", "claims.json");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("24,900 is not on the quoted line");
+  });
+
+  test("fails a line that is only part of a committed line, or not committed", () => {
+    claims([
+      { shown: "18", file: "results.md", line: "| tinyq 0.4 | 18" },
+      { shown: "1", file: "uncommitted.md", line: "1" },
+    ]);
+    const r = check("sources", "claims.json");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("no committed line");
+    expect(r.out).toContain("uncommitted.md is not committed");
+  });
+});
+
+const cache = process.env.EXPLAINER_CLIP_HOME || join(homedir(), ".cache/explainer-clip");
+const hasBloodshot =
+  !!process.env.BLOODSHOT || existsSync(join(cache, "bloodshot/scripts/bloodshot")) || !!Bun.which("bloodshot");
+
+describe.skipIf(!hasBloodshot || !Bun.which("ffmpeg"))("film", () => {
+  const encode = (name: string, picture: string, sound: string | null) =>
+    sh("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", picture,
+      ...(sound ? ["-f", "lavfi", "-i", sound] : []),
+      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "35", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", name]);
+  const moving = "testsrc2=s=1080x1920:r=60:d=4";
+  const bed = "sine=f=220:r=48000:d=4,volume=5dB,afade=t=in:d=0.05,afade=t=out:st=3.9:d=0.1";
+
+  test("passes a moving vertical 60 fps film at -14 LUFS and saves its first frame", () => {
+    encode("good.mp4", moving, bed);
+    const r = check("film", "good.mp4");
+    expect(r.out).not.toContain("FAIL");
+    expect(r.code).toBe(0);
+    expect(existsSync(join(dir, "good.first.png"))).toBe(true);
+  });
+
+  test("fails a flashing, landscape, silent film", () => {
+    encode("flash.mp4", "color=black:s=640x360:r=60:d=3,geq=lum='if(lt(mod(N,8),4),16,235)':cb=128:cr=128", null);
+    const r = check("film", "flash.mp4");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("FAIL size 640x360");
+    expect(r.out).toContain("FAIL flashes");
+    expect(r.out).toContain("FAIL no audio track");
+  });
+
+  test("fails a picture that stops moving and starts black", () => {
+    encode("still.mp4", "color=black:s=1080x1350:r=60:d=4", bed);
+    const r = check("film", "still.mp4");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("FAIL nothing moves for over 3 s");
+    expect(r.out).toContain("FAIL black frames at the start");
+  });
+});

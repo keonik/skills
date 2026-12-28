@@ -42,9 +42,7 @@ Probes: `command -v ffmpeg vhs`; `ffmpeg -filters | grep -w ass`; the repo's Pla
 
 ## explainer-clip (repo)
 
-- `Theme:` `night`, `paper`, `terminal` or a theme file beside the manifests. Default `night`.
-- `Voice:` a Kokoro voice. Default `af_heart`.
-- `Clip dir:` where manifests live; renders go in `out/` under it. Default `media/clip/`.
+- `Clip dir:` where film sources, claims and sound scripts live; renders go in `out/` under it. Default `media/clip/`.
 
 ## benchmark (repo)
 

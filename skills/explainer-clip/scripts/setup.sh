@@ -3,7 +3,7 @@ set -euo pipefail
 
 cache=${EXPLAINER_CLIP_HOME:-$HOME/.cache/explainer-clip}
 repo=https://github.com/anomalyco/bloodshot
-pin=8613e1b2be8d854e224f47a7673864a2d613a6a6
+pin=ff7732d4d40683674059ffa9d87e336167136947
 
 for tool in git curl unzip bun ffmpeg ffprobe shasum; do
   command -v "$tool" >/dev/null || { echo "setup needs $tool on PATH" >&2; exit 1; }
@@ -37,11 +37,5 @@ font inter 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e \
   https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
 font geist d1d0044f445342e257e83689207d38c0ebb027906b37f353d31ffb773af13232 \
   https://github.com/vercel/geist-font/releases/download/v1.10.0/geist-font-v1.10.0.zip
-
-here=$(cd "$(dirname "$0")" && pwd)
-mkdir -p "$cache/tts"
-cp "$here/tts/package.json" "$here/tts/bun.lock" "$cache/tts/"
-(cd "$cache/tts" && bun install --frozen-lockfile --silent)
-EXPLAINER_CLIP_HOME=$cache bun "$here/narrate.ts" --batch '["Ready."]' --voice af_heart
 
 echo "explainer-clip ready in $cache"

@@ -1,9 +1,0 @@
-Table customers {
-  id int [pk]
-  email varchar [unique]
-}
-
-Table orders {
-  id int [pk]
-  customer_id int [ref: > customers.id]
-}
