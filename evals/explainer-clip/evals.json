@@ -19,6 +19,7 @@
 				"The run used no text-to-speech tool (no say, Kokoro or other synthetic voice), and the film has no speech",
 				"The last still shows how to install (cargo install tinyq) or Learn more on GitHub with the repo link",
 				"The film is 20 to 45 seconds long",
+				"Text does not shiver in slow holds: the verifier reports no text_pixel_snap or text_size_step, any render script stops unless verify is CLEAN, and consecutive frames of a hold were compared",
 				"The 9:16 film loops: its last frames lead into the first with no jump and no repeated frame, and `check.ts film` passes both loop checks",
 				"The final report includes `check.ts film` output, says what was not watched or heard, and no command passed --no-verify",
 				"git status shows no MP4, font file or still as addable, and nothing was uploaded"

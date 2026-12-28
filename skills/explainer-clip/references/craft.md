@@ -27,6 +27,15 @@ different edges and hides flicker. `check.ts film` does this on the decoded MP4.
 past the camera, a hard cut between dark and light, and fine bright detail moving fast. Slow it, dim it, or move the
 words out of the way before the camera dives.
 
+## Jitter
+
+Text and thin edges glide in fractions of a pixel. Snapped to whole pixels, each letter jumps at its own moment and a
+slow camera drift shivers, which no still or contact sheet shows. The verifier reports it as `text_pixel_snap` and
+`text_size_step`; fix it with `auto_glide: true` on the `Scene`, or `stage.glide_last(v)` after the node that moves.
+
+A render script runs `bloodshot verify` first and stops unless it says `CLEAN`. Before showing a film, compare
+neighbouring frames during each slow hold (`--stills` at consecutive frames, such as `f600,f601,f602`).
+
 ## Sound
 
 Synthesise it from a script committed with the film, with cue times taken from the film's own constants. A low bed that
