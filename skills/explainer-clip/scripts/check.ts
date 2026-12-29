@@ -138,7 +138,9 @@ function film(path: string, sizes: string[], maxStill: number) {
     const spans = (list: any[]) =>
       list.map((s) => `${(s.start_frame / fps).toFixed(1)}-${((s.end_frame + 1) / fps).toFixed(1)} s`).join(", ");
     report(picture.passed, picture.passed
-      ? `flashes: at most ${picture.peak_general_flashes_per_s} in any second`
+      ? picture.peak_general_flashes_per_s > 2
+        ? `flashes: no area large enough to count passes 2 in a second (smaller spots reach ${picture.peak_general_flashes_per_s})`
+        : `flashes: at most ${picture.peak_general_flashes_per_s} in any second`
       : `flashes: more than 2 in a second at ${spans(picture.flash_spans)}`);
     report(picture.black_head_frames === 0, `black frames at the start: ${picture.black_head_frames}`);
     const stuck = picture.frozen_spans.filter((s: any) => s.frames / fps > maxStill);
