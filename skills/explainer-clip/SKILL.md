@@ -17,21 +17,28 @@ Read `docs/agents/explainer-clip.md` (repo, then `~/.claude/docs/agents/`) for `
 
 **Voice.** No synthetic voice, at any stage, placeholders included. The film makes complete sense with the sound off.
 Under it goes a plain background bed of our own making, with effects on key moments only; no borrowed music. A voice is
-one the user records: [references/voice.md](references/voice.md).
+one the user records, with no steady hum under it: [references/voice.md](references/voice.md).
 
 **Story.**
 - The first frame is a complete, clean picture, everything wholly in frame. It states something; it does not ask.
 - Within 3 seconds the viewer has the product's name and what it does.
 - Early on, name what it replaces, and show how it performs against it with checked numbers, including where it is worse.
   A well-known competitor stays in the comparison.
-- Show a real use case where the product applies, and say which job it is for rather than every job.
+- Show a real use case, taken from the project's own material (README, docs, code), and say which job it is for rather
+  than every job. When the project names none, leave it out of the film and say so in the report.
 - End on how to install, or "Learn more on GitHub" with the repo link. The ending sends people to the repo, never to an article or write-up.
 
 **Screen.** Viewers scan.
-- One idea and one focus per scene, in few words. One thing moves at a time.
+- One idea and one focus per scene, in few words. One thing moves at a time, and everything on screen stands still while
+  a chart is read.
+- Every moment has a headline or a complete picture: the next scene is readable before the old one has gone.
+- Words fade or move whole; a wipe never cuts through letters.
+- An object that stays on screen keeps its labels through transitions.
+- All text is readable at phone size, on a small copy of an object too. Remove what is not, or make it larger.
 - Each number appears once. A chart carries no small print under it.
-- Calm pace: every scene moves on once read, and something is always alive. Transitions are short, and a list keeps its order.
+- Calm pace: every scene moves on once read, so nothing sits as a static page. Transitions are short, and a list keeps its order.
 - Bright text is flat and a little softer than white, with no strong glow.
+- Mostly flat 2D graphics. 3D is for one or two big moments, 3 to 5 seconds each.
 
 **Loop.** A short (9:16) ends where it began, so it replays without a seam.
 - Once the end card has had its full reading time, what is not on the first frame fades out, what is on it fades in, and
@@ -47,7 +54,8 @@ one the user records: [references/voice.md](references/voice.md).
 - A speed names the machine it was measured on, beside the speed: in the same frame, in every scene that shows one.
 - CPU and memory results stay CPU and memory results; energy is claimed only when energy was measured.
 
-**The maker decides** layout and style alone and shows a finished film. Nothing is posted or uploaded without the user's yes.
+**The maker decides** layout and style alone. The user sees a rough cut with sound before any final render, and nothing is
+posted or uploaded without their yes.
 
 ## Steps
 
@@ -70,7 +78,8 @@ one the user records: [references/voice.md](references/voice.md).
 
 4. **Build it**, reading [references/craft.md](references/craft.md) first. Go in this order, and fix before going on:
    one visible change drawn as before, contact and result; stills of every scene; a short range watched at full speed;
-   the full render; the encoded file. Deliver 9:16 (1080x1920) for shorts and 4:5 (1080x1350) for LinkedIn, each laid out
+   a rough cut of the whole film with sound, shown to the user; the full render; the encoded file. When the user asked for
+   a finished film and nobody can answer during the run, keep the rough cut, go on, and say it was not reviewed. Deliver 9:16 (1080x1920) for shorts and 4:5 (1080x1350) for LinkedIn, each laid out
    for its own frame, at 60 fps and -14 LUFS, plus a copy under 10 MB named `<film>.phone.mp4`.
 
 5. **Check the encoded file**: `bun <skill>/scripts/check.ts film <film.mp4>`, on each size. Fix every `FAIL`, open the
@@ -78,7 +87,7 @@ one the user records: [references/voice.md](references/voice.md).
    in each slow hold for shivering text ([references/craft.md](references/craft.md), Jitter). Done when it passes and
    you have looked; say plainly what you did not watch or hear.
 
-6. **Hand over** the films, the source, the `check.ts film` output pasted as it printed, the claims that show the product losing, and what is still weak.
+6. **Hand over** the films, the source, the `check.ts film` output pasted as it printed, the claims that show the product losing, whether the project named a use case, and what is still weak.
 
 **The verifier stays on.** `bloodshot verify` reaches `CLEAN` and `--no-verify` is never passed: fix the film.
 

@@ -4,6 +4,10 @@ A small job queue that stores its jobs in one SQLite file. Install with `cargo i
 
 github.com/example/tinyq
 
+## Where it is used
+
+A photo-sharing site runs its thumbnail queue on tinyq, on one small server: each upload enqueues one resize job, and a worker on the same machine takes it.
+
 ## Benchmarks
 
 Jobs enqueued and acknowledged per second, one worker, 1 KB payload, median of 7 runs on an 8-core Linux box.

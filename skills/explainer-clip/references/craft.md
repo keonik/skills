@@ -5,15 +5,23 @@ Bloodshot's own skill covers Blood, cameras, spacing, sound mastering and QA. Th
 ## Picture
 
 - **One object, camera transitions.** The object stays in the world and the camera travels to the next part of the story.
-  No frame is empty on the way.
+  Bring the next headline in while the old scene is still there, so no frame on the way is bare.
+- **The object stays itself.** It keeps its labels while it travels and shrinks. Where a label would be too small to read,
+  draw the object larger or leave that copy out.
 - **Weight.** Things fall, land, push and settle. A landing has a pose before it, the contact and the result.
 - **Reading time.** After the last word of a line settles, hold at least `max(0.6, words / 3.5)` seconds, longer when two
-  things are being compared. The hold keeps a slow camera drift or some other life.
+  things are being compared. Keep the hold still and short, under 3 s;
+  move on rather than add motion to fill it.
 - **Comparisons to scale.** Where height, width or volume carries a number, measure it in the stills: perspective and top
   faces inflate a bar.
 - **Losing numbers** get the same size, colour weight and hold as winning ones.
 - **Phone.** Judge every still at about 400 px wide.
 - **Each aspect has its own layout.** 4:5 moves and resizes things; it is never a crop of 9:16.
+
+## Rough cut
+
+`--size 540x960 --scale 1` (540x675 for 4:5) on the built film's `--render` keeps the layout at half size and takes
+seconds. It carries the sound.
 
 ## Numbers in the film
 
@@ -41,6 +49,7 @@ neighbouring frames during each slow hold (`--stills` at consecutive frames, suc
 Synthesise it from a script committed with the film, with cue times taken from the film's own constants. A low bed that
 ducks before each key hit; an effect only where the picture has a moment that matters. Keep it nearly mono and give low
 hits some overtones, so a phone speaker plays them. Master once to -14 LUFS with true peak under -1 dBTP.
+Under a recorded voice there is no drone or held chord: only the effects.
 
 ## Loop
 

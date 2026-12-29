@@ -87,6 +87,25 @@ function joinSteps(work: string, count: number) {
   return { seam, median: sorted[Math.floor(sorted.length / 2)], largest: sorted.at(-1)! };
 }
 
+function bareSpans(work: string, fps: number) {
+  const out = must("ffmpeg", ["-v", "error", "-start_number", "0", "-i", join(work, "%06d.png"), "-vf",
+    "format=gray,sobel,lutyuv=y='if(gt(val,40),255,0)',signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-",
+    "-f", "null", "-"]);
+  const detail = [...out.matchAll(/YAVG=([\d.]+)/g)].map((m) => Number(m[1]));
+  const usual = detail.toSorted((a, b) => a - b)[Math.floor(detail.length / 2)];
+  const spans: { start_frame: number; end_frame: number }[] = [];
+  let start = -1;
+  [...detail, Infinity].forEach((d, i) => {
+    const bare = d < 0.3 * usual;
+    if (bare && start < 0) start = i;
+    if (!bare && start >= 0) {
+      if (i - start >= 0.2 * fps) spans.push({ start_frame: start, end_frame: i - 1 });
+      start = -1;
+    }
+  });
+  return spans;
+}
+
 function film(path: string, sizes: string[], maxStill: number) {
   if (!existsSync(path)) stop(`no such file: ${path}`);
   let passed = true;
@@ -115,6 +134,7 @@ function film(path: string, sizes: string[], maxStill: number) {
   try {
     must("ffmpeg", ["-v", "error", "-threads", "2", "-i", path, "-map", "0:v:0", "-vf", "scale=iw/2:-2:flags=area",
       "-fps_mode", "passthrough", "-start_number", "0", join(work, "%06d.png")]);
+    const bare = bareSpans(work, fps);
     if (loops) {
       const count = readdirSync(work).length;
       const { seam, median, largest } = joinSteps(work, count);
@@ -142,6 +162,7 @@ function film(path: string, sizes: string[], maxStill: number) {
         ? `flashes: no area large enough to count passes 2 in a second (smaller spots reach ${picture.peak_general_flashes_per_s})`
         : `flashes: at most ${picture.peak_general_flashes_per_s} in any second`
       : `flashes: more than 2 in a second at ${spans(picture.flash_spans)}`);
+    report(!bare.length, bare.length ? `nearly empty screen at ${spans(bare)}` : "no nearly empty screen");
     report(picture.black_head_frames === 0, `black frames at the start: ${picture.black_head_frames}`);
     const stuck = picture.frozen_spans.filter((s: any) => s.frames / fps > maxStill);
     report(!stuck.length, stuck.length

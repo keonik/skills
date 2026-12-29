@@ -94,6 +94,13 @@ describe.skipIf(!hasBloodshot || !Bun.which("ffmpeg"))("film", () => {
     expect(r.out).toContain("FAIL no audio track");
   });
 
+  test("fails a film that goes nearly empty between scenes", () => {
+    encode("gap.mp4", "testsrc2=s=1080x1350:r=60:d=4,drawbox=color=black:t=fill:enable='between(t,1.5,2.1)'", bed);
+    const r = check("film", "gap.mp4");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("FAIL nearly empty screen at 1.5-2.1 s");
+  });
+
   test("fails a picture that stops moving and starts black", () => {
     encode("still.mp4", "color=black:s=1080x1350:r=60:d=4", bed);
     const r = check("film", "still.mp4");
