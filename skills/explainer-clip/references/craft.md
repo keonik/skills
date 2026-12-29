@@ -5,7 +5,8 @@ Bloodshot's own skill covers Blood, cameras, spacing, sound mastering and QA. Th
 ## Picture
 
 - **One object, camera transitions.** The object stays in the world and the camera travels to the next part of the story.
-  Bring the next headline in while the old scene is still there, so no frame on the way is bare.
+  Swap the headline in place, in one frame or a few, while the rest of the old scene is still there: no frame shows two
+  headlines over each other, none, or a bare picture.
 - **The object stays itself.** It keeps its labels while it travels and shrinks. Where a label would be too small to read,
   draw the object larger or leave that copy out.
 - **Weight.** Things fall, land, push and settle. A landing has a pose before it, the contact and the result.

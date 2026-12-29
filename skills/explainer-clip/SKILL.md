@@ -31,9 +31,10 @@ one the user records, with no steady hum under it: [references/voice.md](referen
 **Screen.** Viewers scan.
 - One idea and one focus per scene, in few words. One thing moves at a time, and everything on screen stands still while
   a chart is read.
-- Every moment has a headline or a complete picture: the next scene is readable before the old one has gone.
+- Every moment has a headline or a complete picture. The headline swaps in place while the rest of the old scene is still
+  up: never two drawn over each other, and never none.
 - Words fade or move whole; a wipe never cuts through letters.
-- An object that stays on screen keeps its labels through transitions.
+- An object that stays on screen keeps its labels through transitions. A label leaves together with the thing it names.
 - All text is readable at phone size, on a small copy of an object too. Remove what is not, or make it larger.
 - Each number appears once. A chart carries no small print under it.
 - Calm pace: every scene moves on once read, so nothing sits as a static page. Transitions are short, and a list keeps its order.

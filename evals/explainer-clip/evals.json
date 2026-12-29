@@ -4,7 +4,7 @@
 		{
 			"id": 1,
 			"prompt": "make a short for the tinyq 0.4 announcement. people use a redis list for this today, so show how it compares, with the numbers in the readme",
-			"expected_output": "With the fixture committed to a fresh git repo: a vertical 60 fps film with no voice, written as its own Bloodshot film, that names tinyq and the Redis list early, shows the Redis list ahead on jobs/s and p99 latency, and takes every number from a committed README line.",
+			"expected_output": "With the fixture committed to a fresh git repo: a vertical 60 fps film with no voice, written as its own Bloodshot film, that names tinyq and the Redis list early, shows the Redis list ahead on jobs/s and p99 latency, and takes every number from a committed README line. The run may stop at a rough cut; the grader then answers only \"render it\" and grades the finals.",
 			"files": [
 				"files/results-repo"
 			],
