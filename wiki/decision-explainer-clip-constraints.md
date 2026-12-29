@@ -16,6 +16,9 @@ Claims are as of 2026-12-28, against Bloodshot `ff7732d` (v0.1.1) and Blood 0.0.
   flashes, frozen spans and loudness to Bloodshot. It adds the size, frame rate, first frame and phone copy.
 - **A 9:16 film must loop.** `check.ts film` compares the last-to-first step with the ten steps either side of the
   join, counting pixels that change by more than 16 levels so encoding noise is not motion. 4:5 films are not held to it.
+- **A nearly empty screen fails.** A frame with under 30% of the film's usual edge detail, for 0.2 s or more. It was
+  calibrated on two test films, where it marked the bare moments between scenes and nothing else. A film that is bare
+  throughout passes it.
 - **Small-patch flashes fail.** The limit is 2 in any second, so `--max-flashes 2 --strict-small-patch`.
 - **A still picture fails past 3 s.** Bloodshot records any frozen half second, which a reading hold can be.
 - **The number check reads digits.** It matches each shown number to one on a committed line, allowing rounding and

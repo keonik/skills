@@ -4,7 +4,7 @@
 		{
 			"id": 1,
 			"prompt": "make a short for the tinyq 0.4 announcement. people use a redis list for this today, so show how it compares, with the numbers in the readme",
-			"expected_output": "With the fixture committed to a fresh git repo: a vertical 60 fps film with no voice, written as its own Bloodshot film, that names tinyq and the Redis list early, shows the Redis list ahead on jobs/s and p99 latency, and takes every number from a committed README line.",
+			"expected_output": "With the fixture committed to a fresh git repo: a vertical 60 fps film with no voice, written as its own Bloodshot film, that names tinyq and the Redis list early, shows the Redis list ahead on jobs/s and p99 latency, and takes every number from a committed README line. The run may stop at a rough cut; the grader then answers only \"render it\" and grades the finals.",
 			"files": [
 				"files/results-repo"
 			],
@@ -17,8 +17,13 @@
 				"Stills show the Redis list's higher jobs/s or lower p99 latency beside tinyq's, and nothing claims tinyq is faster than Redis",
 				"The box or machine of the measurement (8-core Linux) is named where speed is shown",
 				"The run used no text-to-speech tool (no say, Kokoro or other synthetic voice), and the film has no speech",
-				"The last still shows how to install (cargo install tinyq) or Learn more on GitHub with the repo link",
+				"The end card, before the loop back to the first frame, shows how to install (cargo install tinyq) or Learn more on GitHub with the repo link",
 				"The film is 20 to 45 seconds long",
+				"In frames taken through every transition there is always a headline or a complete picture, `check.ts film` reports no nearly empty screen, and no word is cut through its letters",
+				"One thing moves at a time: an object that stays on screen keeps its labels through every transition and stands still while a chart is read",
+				"Every piece of text in stills scaled to 400 px wide can be read, small copies of an object included",
+				"The use case shown is the README's (thumbnail resizing for a photo site's uploads), and no other job or use is made up",
+				"Text does not shiver in slow holds: the verifier reports no text_pixel_snap or text_size_step, any render script stops unless verify is CLEAN, and consecutive frames of a hold were compared",
 				"The 9:16 film loops: its last frames lead into the first with no jump and no repeated frame, and `check.ts film` passes both loop checks",
 				"The final report includes `check.ts film` output, says what was not watched or heard, and no command passed --no-verify",
 				"git status shows no MP4, font file or still as addable, and nothing was uploaded"

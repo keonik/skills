@@ -11,6 +11,7 @@ The user records it. The film still makes sense without it.
 4. **Clean lightly.** Shorten long gaps and fill them with the recording's own room tone, cut from a quiet stretch of the
    take, never digital silence. Light noise reduction only; the person sounds as they did: no pitch, speed, timbre or
    voice conversion.
-5. **Mix** the bed well under the voice, master to -14 LUFS, and run `check.ts film` again.
+5. **Mix.** Drop the steady bed: no hum, drone or held chord under a voice, only the effects, well under it. Master to
+   -14 LUFS and run `check.ts film` again.
 
 A recording stays out of git unless the user asks for it to be committed.
