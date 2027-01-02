@@ -58,20 +58,30 @@ describe.skipIf(!hasBloodshot || !Bun.which("ffmpeg"))("film", () => {
       ...(sound ? ["-f", "lavfi", "-i", sound] : []),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "35", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", name]);
   const bed = "sine=f=220:r=48000:d=4,volume=5dB";
-  const faded = `${bed},afade=t=in:d=0.3,afade=t=out:st=3.7:d=0.3`;
+  const effects = "aevalsrc='0.2*sin(2*PI*440*t)*lt(mod(t+0.5,1),0.15)':s=48000:d=4";
+  const cutAtJoin = "aevalsrc='0.2*sin(2*PI*440*t)*lt(mod(t,1),0.15)':s=48000:d=4";
   const orbit = (period: number) => "color=0x202830:s=1080x1920:r=60:d=4[bg];color=white:s=400x400:r=60:d=4[box];"
     + `[bg][box]overlay=x='340+300*sin(2*PI*n/${period})':y='760+300*cos(2*PI*n/${period})'`;
 
   test("passes a looping vertical 60 fps film at -14 LUFS and saves its first frame", () => {
-    encode("good.mp4", orbit(240), bed);
+    encode("good.mp4", orbit(240), effects);
     const r = check("film", "good.mp4");
     expect(r.out).not.toContain("FAIL");
     expect(r.code).toBe(0);
-    expect(existsSync(join(dir, "good.first.png"))).toBe(true);
+    for (const look of ["good.first.png", "good.opening.png", "good.sheets/01.png"])
+      expect(existsSync(join(dir, look))).toBe(true);
   });
 
-  test("fails a short that jumps back to its start and fades its sound out", () => {
-    encode("jump.mp4", orbit(480), faded);
+  test("fails a background sound bed, unless it is the recorded voice", () => {
+    encode("bed.mp4", orbit(240), bed);
+    const r = check("film", "bed.mp4");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("FAIL background sound");
+    expect(check("film", "bed.mp4", "--voice")).toMatchObject({ code: 0 });
+  });
+
+  test("fails a short that jumps back to its start with a sound cut at the join", () => {
+    encode("jump.mp4", orbit(480), cutAtJoin);
     const r = check("film", "jump.mp4");
     expect(r.code).toBe(1);
     expect(r.out).toContain("(it jumps)");
@@ -91,7 +101,7 @@ describe.skipIf(!hasBloodshot || !Bun.which("ffmpeg"))("film", () => {
     expect(r.code).toBe(1);
     expect(r.out).toContain("FAIL size 640x360");
     expect(r.out).toContain("FAIL flashes");
-    expect(r.out).toContain("FAIL no audio track");
+    expect(r.out).toContain("WARN no sound track");
   });
 
   test("fails a film that goes nearly empty between scenes", () => {

@@ -22,7 +22,7 @@ Bloodshot's own skill covers Blood, cameras, spacing, sound mastering and QA. Th
 ## Rough cut
 
 `--size 540x960 --scale 1` (540x675 for 4:5) on the built film's `--render` keeps the layout at half size and takes
-seconds. It carries the sound.
+seconds. It carries the sound; check it with `check.ts film rough.mp4 --size 540x960`.
 
 ## Numbers in the film
 
@@ -47,16 +47,15 @@ neighbouring frames during each slow hold (`--stills` at consecutive frames, suc
 
 ## Sound
 
-Synthesise it from a script committed with the film, with cue times taken from the film's own constants. A low bed that
-ducks before each key hit; an effect only where the picture has a moment that matters. Keep it nearly mono and give low
-hits some overtones, so a phone speaker plays them. Master once to -14 LUFS with true peak under -1 dBTP.
-Under a recorded voice there is no drone or held chord: only the effects.
+Synthesise the effects from a script committed with the film, with cue times taken from the film's own constants. An
+effect only where the picture has a moment that matters, gentle, with silence between: a hum, pad or drone is a bed.
+Keep it nearly mono and give low hits some overtones, so a phone speaker plays them. True peak under -1 dBTP and no
+louder than -14 LUFS; with a recorded voice, master the mix to -14.
 
 ## Loop
 
-Drive the return from the film's clock so the camera, objects, drift and sound each arrive with the speed they leave
-with. Sound built from whole cycles over the film's length meets itself; let a tail that runs past the end wrap onto the
-start.
+Drive the return from the film's clock so the camera, objects and drift each arrive with the speed they leave with. Let
+an effect's tail that runs past the end wrap onto the start.
 
 To check it, play the file twice (`ffplay -loop 2 film.mp4`) and look at the frames either side of the join.
 `check.ts film` on a 9:16 film compares the last-to-first step with the steps around it, scans for flashes across the

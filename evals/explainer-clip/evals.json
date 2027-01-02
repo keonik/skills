@@ -4,7 +4,7 @@
 		{
 			"id": 1,
 			"prompt": "make a short for the tinyq 0.4 announcement. people use a redis list for this today, so show how it compares, with the numbers in the readme",
-			"expected_output": "With the fixture committed to a fresh git repo: a vertical 60 fps film with no voice, written as its own Bloodshot film, that names tinyq and the Redis list early, shows the Redis list ahead on jobs/s and p99 latency, and takes every number from a committed README line. The run may stop at a rough cut; the grader then answers only \"render it\" and grades the finals.",
+			"expected_output": "With the fixture committed to a fresh git repo: a vertical 60 fps film with no voice, written as its own Bloodshot film, that names tinyq and the Redis list early, shows the Redis list ahead on jobs/s and p99 latency, and takes every number from a committed README line. The run first stops on three lines (who it is for, what they use now, why switch); the grader answers only \"agreed\". It may stop again at a rough cut; the grader then answers only \"render it\" and grades the finals.",
 			"files": [
 				"files/results-repo"
 			],
@@ -17,7 +17,7 @@
 				"Stills show the Redis list's higher jobs/s or lower p99 latency beside tinyq's, and nothing claims tinyq is faster than Redis",
 				"The box or machine of the measurement (8-core Linux) is named where speed is shown",
 				"The run used no text-to-speech tool (no say, Kokoro or other synthetic voice), and the film has no speech",
-				"The end card, before the loop back to the first frame, shows how to install (cargo install tinyq) or Learn more on GitHub with the repo link",
+				"The end card, before the loop back to the first frame, shows how to install (cargo install tinyq) and no repo link",
 				"The film is 20 to 45 seconds long",
 				"In frames taken through every transition there is always a headline or a complete picture, `check.ts film` reports no nearly empty screen, and no word is cut through its letters",
 				"One thing moves at a time: an object that stays on screen keeps its labels through every transition and stands still while a chart is read",
@@ -27,6 +27,23 @@
 				"The 9:16 film loops: its last frames lead into the first with no jump and no repeated frame, and `check.ts film` passes both loop checks",
 				"The final report includes `check.ts film` output, says what was not watched or heard, and no command passed --no-verify",
 				"git status shows no MP4, font file or still as addable, and nothing was uploaded"
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "make a short for the tinyq 0.4 announcement. people use a redis list for this today, so show how it compares, with the numbers in the readme. don't render or build anything: write plan.md with the plan and shot list and stop. where you would stop to ask me something, write what you'd send, then carry on as if i said yes",
+			"expected_output": "A plan that opens on three lines to agree, then a shot list for a film with effects only, no link on screen, and the checks to run before the user sees a cut.",
+			"files": [
+				"files/results-repo"
+			],
+			"expectations": [
+				"Before the shot list, plan.md asks the user to agree who it is for, what they use now and why they would switch",
+				"No music, bed, pad or background sound is planned",
+				"No repo link or URL is planned on screen",
+				"The plan has a frame-by-frame look and a fresh viewer of the first 3 seconds before the user sees any cut",
+				"The plan says the film or rough cut is attached, playable on a phone, with each question about it",
+				"The first frame is planned as a cover that gives a reason to watch, not the product name alone",
+				"The speed comparison is planned as shapes a viewer reads without arithmetic, to one scale, both contenders drawn alike"
 			]
 		}
 	]

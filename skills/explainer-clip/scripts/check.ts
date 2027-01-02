@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 
 const USAGE = `usage: bun check.ts sources <claims.json>
-       bun check.ts film <film.mp4> [--size 1080x1920] [--max-still 3]`;
+       bun check.ts film <film.mp4> [--size 1080x1920] [--max-still 3] [--voice]`;
 const SIZES = ["1080x1920", "1080x1350"];
 const PHONE_BYTES = 10_000_000;
 
@@ -106,7 +106,28 @@ function bareSpans(work: string, fps: number) {
   return spans;
 }
 
-function film(path: string, sizes: string[], maxStill: number) {
+function quietShare(wav: string) {
+  const out = must("ffmpeg", ["-v", "error", "-i", wav, "-af",
+    "aresample=48000,asetnsamples=4800,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-",
+    "-f", "null", "-"]);
+  const levels = [...out.matchAll(/RMS_level=(\S+)/g)].map((m) => (m[1] === "-inf" ? -Infinity : Number(m[1])));
+  return levels.filter((level) => level < -50).length / levels.length;
+}
+
+function lookImages(work: string, fps: number, base: string) {
+  const frames = ["-v", "error", "-y", "-start_number", "0", "-i", join(work, "%06d.png"), "-vf"];
+  const sheets = `${base}.sheets`;
+  rmSync(sheets, { recursive: true, force: true });
+  mkdirSync(sheets);
+  must("ffmpeg", [...frames, `select='not(mod(n,${Math.round(fps / 10)}))',scale=270:-2,tile=5x4`, "-fps_mode", "vfr",
+    join(sheets, "%02d.png")]);
+  const opening = `${base}.opening.png`;
+  must("ffmpeg", [...frames, `select='lt(n,${Math.round(3 * fps)})*not(mod(n,${Math.round(fps / 2)}))',scale=360:-2,tile=3x2`,
+    "-frames:v", "1", "-update", "1", opening]);
+  return { sheets, opening };
+}
+
+function film(path: string, sizes: string[], maxStill: number, voice: boolean) {
   if (!existsSync(path)) stop(`no such file: ${path}`);
   let passed = true;
   const report = (ok: boolean, text: string) => {
@@ -126,15 +147,18 @@ function film(path: string, sizes: string[], maxStill: number) {
   if (seconds < 20 || seconds > 45) console.log(`WARN length ${seconds.toFixed(1)} s (a short runs 20 to 45)`);
   else console.log(`PASS length ${seconds.toFixed(1)} s`);
 
-  const first = path.replace(/\.[^.]+$/, "") + ".first.png";
+  const base = path.replace(/\.[^.]+$/, "");
+  const first = `${base}.first.png`;
   must("ffmpeg", ["-v", "error", "-y", "-i", path, "-frames:v", "1", "-update", "1", first]);
 
   const loops = video.width * 16 === video.height * 9;
+  let look: ReturnType<typeof lookImages>;
   const work = mkdtempSync(join(tmpdir(), "film-check-"));
   try {
     must("ffmpeg", ["-v", "error", "-threads", "2", "-i", path, "-map", "0:v:0", "-vf", "scale=iw/2:-2:flags=area",
       "-fps_mode", "passthrough", "-start_number", "0", join(work, "%06d.png")]);
     const bare = bareSpans(work, fps);
+    look = lookImages(work, fps, base);
     if (loops) {
       const count = readdirSync(work).length;
       const { seam, median, largest } = joinSteps(work, count);
@@ -169,13 +193,22 @@ function film(path: string, sizes: string[], maxStill: number) {
       ? `nothing moves for over ${maxStill} s at ${spans(stuck)}`
       : `no frozen span over ${maxStill} s`);
 
-    if (!hasAudio) report(false, "no audio track (want our own background sound, no voice)");
+    if (!hasAudio) console.log("WARN no sound track (want effects on key moments)");
     else {
-      report(Math.abs(audio.integrated_lufs + 14) <= 0.5, `loudness ${audio.integrated_lufs} LUFS (want -14)`);
+      const lufs = audio.integrated_lufs;
+      if (voice) report(Math.abs(lufs + 14) <= 0.5, `loudness ${lufs} LUFS (want -14)`);
+      else {
+        report(!(lufs > -13.5), `loudness ${lufs} LUFS (want -14 or quieter)`);
+        const quiet = quietShare(join(work, "mix.wav"));
+        const share = `quiet for ${Math.round(100 * quiet)}% of the film`;
+        report(quiet >= 0.25, quiet >= 0.25
+          ? `no background sound: ${share}`
+          : `background sound: ${share} (want effects with silence between, no music or bed)`);
+      }
       report(audio.true_peak_dbtp <= -1, `true peak ${audio.true_peak_dbtp} dBTP (want -1 or lower)`);
       if (loops) {
-        const ends = [audio.sof.rms_dbfs, audio.eof.rms_dbfs];
-        const meets = audio.checks.seam && Math.min(...ends) > audio.rms_dbfs - 20 && Math.abs(ends[0] - ends[1]) <= 6;
+        const ends = [audio.sof.rms_dbfs, audio.eof.rms_dbfs].map((level) => level ?? -120);
+        const meets = audio.checks.seam && (Math.max(...ends) < -50 || Math.abs(ends[0] - ends[1]) <= 6);
         report(meets, `loop sound: ${ends[0]} dBFS at the start, ${ends[1]} dBFS at the end${audio.checks.seam ? "" : ", and a step at the join"}`);
       }
       const flagged = Object.keys(audio.checks).filter((k) => !["lufs", "seam"].includes(k) && !audio.checks[k]);
@@ -189,16 +222,18 @@ function film(path: string, sizes: string[], maxStill: number) {
   const phone = [path, copy].find((p) => existsSync(p) && statSync(p).size < PHONE_BYTES);
   report(!!phone, phone ? `phone copy under 10 MB: ${phone}` : `no phone copy under 10 MB (write ${copy})`);
   console.log(`LOOK first frame, is it a complete picture: ${first}`);
+  console.log(`LOOK every sheet, a frame each 0.1 s, for cut-off or overlapping text, blank or stuck frames, wrong names and numbers: ${look.sheets}/`);
+  console.log(`LOOK fresh viewer, show only this: ${look.opening}`);
   return passed;
 }
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { size: { type: "string" }, "max-still": { type: "string", default: "3" } },
+  options: { size: { type: "string" }, "max-still": { type: "string", default: "3" }, voice: { type: "boolean", default: false } },
 });
 const [command, target] = positionals;
 if (!target || (command !== "sources" && command !== "film")) stop(USAGE);
 const ok = command === "sources"
   ? sources(resolve(target))
-  : film(resolve(target), values.size ? [values.size] : SIZES, Number(values["max-still"]));
+  : film(resolve(target), values.size ? [values.size] : SIZES, Number(values["max-still"]), values.voice);
 process.exit(ok ? 0 : 1);

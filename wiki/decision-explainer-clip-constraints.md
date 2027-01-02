@@ -16,6 +16,11 @@ Claims are as of 2026-12-28, against Bloodshot `ff7732d` (v0.1.1) and Blood 0.0.
   flashes, frozen spans and loudness to Bloodshot. It adds the size, frame rate, first frame and phone copy.
 - **A 9:16 film must loop.** `check.ts film` compares the last-to-first step with the ten steps either side of the
   join, counting pixels that change by more than 16 levels so encoding noise is not motion. 4:5 films are not held to it.
+- **A background sound bed fails.** A film with no `--voice` must be below -50 dBFS for a quarter of its length, since
+  effects leave silence and a hum, pad or music does not. Loudness is then only capped: sparse effects need not reach
+  -14 LUFS. A film with no sound track only warns.
+- **The looking is not scripted.** `check.ts film` writes a sheet of every tenth of a second and the first 3 seconds;
+  cut-off text, wrong names and a dull opening are for eyes.
 - **A nearly empty screen fails.** A frame with under 30% of the film's usual edge detail, for 0.2 s or more. It was
   calibrated on two test films, where it marked the bare moments between scenes and nothing else. A film that is bare
   throughout passes it.
